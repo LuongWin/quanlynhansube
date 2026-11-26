@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using HRM.Application.DTOs.XacThuc;
+using HRM.Application.Exceptions;
 using HRM.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +23,25 @@ namespace HRM.Api.Controllers
             _configuration = configuration;
             _environment = environment;
             _redis = redis;
+        }
+
+        [HttpPost("dang-ky")]
+        [AllowAnonymous]
+        public async Task<IActionResult> DangKy([FromBody] DangKyRequest request)
+        {
+            try
+            {
+                var response = await _xacThucService.DangKyAsync(request);
+                return StatusCode(StatusCodes.Status201Created, response);
+            }
+            catch (LoiNghiepVuException ex)
+            {
+                return StatusCode(ex.MaHttp, new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         [HttpPost("dang-nhap")]

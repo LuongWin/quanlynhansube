@@ -3,8 +3,10 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Google.Apis.Auth;
+using HRM.Application.Constants;
 using HRM.Application.DTOs.HeThong;
 using HRM.Application.DTOs.XacThuc;
+using HRM.Application.Exceptions;
 using HRM.Application.Interfaces;
 using HRM.Application.Interfaces.Services;
 using HRM.Domain.Entities;
@@ -39,6 +41,68 @@ namespace HRM.Application.Services
             _emailService = emailService;
             _jwtKeyManager = jwtKeyManager;
             _cacheService = cacheService;
+        }
+
+        public async Task<DangKyResponse> DangKyAsync(DangKyRequest request)
+        {
+            var tenDangNhap = request.TenDangNhap.Trim();
+            var email = request.Email.Trim().ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(tenDangNhap) || string.IsNullOrWhiteSpace(email))
+            {
+                throw new LoiNghiepVuException(400, "Tên đăng nhập và email không được để trống.");
+            }
+
+            PasswordHelper.KiemTraDoPhucTap(request.MatKhau);
+
+            var taiKhoanRepo = _donViCongViec.Repository<TaiKhoan>();
+            var daTonTai = await taiKhoanRepo.GetAsync(t =>
+                !t.DaXoa && (t.TenDangNhap.ToLower() == tenDangNhap.ToLower() || t.Email.ToLower() == email));
+
+            if (daTonTai.Any(t => string.Equals(t.TenDangNhap, tenDangNhap, StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new LoiNghiepVuException(409, "Tên đăng nhập đã tồn tại.");
+            }
+
+            if (daTonTai.Any(t => string.Equals(t.Email, email, StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new LoiNghiepVuException(409, "Email đã được sử dụng.");
+            }
+
+            // Luôn gán vai trò người dùng cơ bản, không cho người đăng ký tự cấp quyền quản trị.
+            var vaiTroMacDinh = (await _donViCongViec.Repository<VaiTro>()
+                .GetAsync(v => !v.DaXoa && v.MaVaiTro == HangSoVaiTro.USER))
+                .FirstOrDefault();
+
+            var taiKhoanMoi = new TaiKhoan
+            {
+                TenDangNhap = tenDangNhap,
+                Email = email,
+                MatKhauHash = BCrypt.Net.BCrypt.HashPassword(request.MatKhau),
+                TrangThai = true,
+                LaDangNhapLanDau = false,
+                NgayTao = DateTime.UtcNow
+            };
+
+            if (vaiTroMacDinh != null)
+            {
+                taiKhoanMoi.TaiKhoan_VaiTros.Add(new TaiKhoan_VaiTro
+                {
+                    TaiKhoanId = taiKhoanMoi.Id,
+                    VaiTroId = vaiTroMacDinh.Id
+                });
+            }
+
+            await taiKhoanRepo.AddAsync(taiKhoanMoi);
+            await _donViCongViec.SaveChangesAsync();
+
+            return new DangKyResponse
+            {
+                TaiKhoanId = taiKhoanMoi.Id,
+                TenDangNhap = taiKhoanMoi.TenDangNhap,
+                Email = taiKhoanMoi.Email,
+                VaiTro = vaiTroMacDinh?.MaVaiTro ?? HangSoVaiTro.USER,
+                NgayTao = taiKhoanMoi.NgayTao
+            };
         }
 
         public async Task<DangNhapResponse> DangNhapAsync(DangNhapRequest request)

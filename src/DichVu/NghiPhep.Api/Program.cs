@@ -60,6 +60,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         {
             if (!nguCanh.Request.Headers.ContainsKey("Authorization")) nguCanh.Token = nguCanh.Request.Cookies["AccessToken"];
             return Task.CompletedTask;
+        },
+        OnChallenge = async nguCanh =>
+        {
+            nguCanh.HandleResponse();
+            nguCanh.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await nguCanh.Response.WriteAsJsonAsync(new { message = "Phiên đăng nhập đã hết hạn hoặc chưa xác thực." });
+        },
+        OnForbidden = async nguCanh =>
+        {
+            nguCanh.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await nguCanh.Response.WriteAsJsonAsync(new { message = "Bạn không có quyền truy cập chức năng này." });
         }
     };
 });
@@ -125,7 +136,11 @@ app.Use(async (nguCanh, tiepTheo) =>
             var cache = nguCanh.RequestServices.GetRequiredService<IDistributedCache>();
             var bam = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
             if (await cache.GetStringAsync("blacklist_" + bam) != null)
-            { nguCanh.Response.StatusCode = 401; return; }
+            {
+                nguCanh.Response.StatusCode = 401;
+                await nguCanh.Response.WriteAsJsonAsync(new { message = "Phiên đăng nhập đã hết hạn hoặc bị thu hồi." });
+                return;
+            }
         }
     }
     await tiepTheo();

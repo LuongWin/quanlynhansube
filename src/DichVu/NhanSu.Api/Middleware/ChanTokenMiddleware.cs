@@ -35,7 +35,7 @@ namespace HRM.Api.Middleware
                 if (!string.IsNullOrEmpty(isBlacklisted))
                 {
                     context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-                    await context.Response.WriteAsync("Token đã bị thu hồi.");
+                    await context.Response.WriteAsJsonAsync(new { message = "Phiên đăng nhập đã hết hạn hoặc bị thu hồi." });
                     return;
                 }
             }

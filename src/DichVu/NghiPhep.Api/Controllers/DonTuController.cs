@@ -12,6 +12,27 @@ public sealed class DonTuController(IDonTuService donTu, ITienTrinhThongBaoServi
         ? id : throw new LoiNghiepVuException(403, "Tài khoản chưa gắn hồ sơ nhân viên.");
     private bool LaQuanTri => User.IsInRole("ADMIN") || User.IsInRole("DIRECTOR");
 
+    [HttpGet("danh-muc")]
+    public IActionResult LayDanhMuc() => Ok(new
+    {
+        loaiDon = new[]
+        {
+            new { ma = "NghiPhep", ten = "Nghỉ phép năm" },
+            new { ma = "NghiOm", ten = "Nghỉ ốm" },
+            new { ma = "NghiKhongLuong", ten = "Nghỉ không lương" },
+            new { ma = "CongTac", ten = "Công tác" },
+            new { ma = "NghiCheDo", ten = "Nghỉ chế độ" },
+            new { ma = "Khac", ten = "Khác" }
+        },
+        trangThaiDon = new[]
+        {
+            new { ma = "ChoXetDuyet", ten = "Chờ xét duyệt" },
+            new { ma = "DaDuyet", ten = "Đã duyệt" },
+            new { ma = "TuChoi", ten = "Từ chối" },
+            new { ma = "DaHuy", ten = "Đã hủy" }
+        }
+    });
+
     [HttpPost("tao-moi")]
     public async Task<IActionResult> TaoAsync(TaoDonTuRequest yeuCau, CancellationToken huy) =>
         Ok(await donTu.TaoAsync(NhanVienId, yeuCau, Request.Headers["Idempotency-Key"].FirstOrDefault(), huy));

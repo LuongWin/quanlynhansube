@@ -13,6 +13,16 @@ public sealed partial class DonTuRepository(DuLieuDichVu duLieu) : IDonTuReposit
             .AsNoTracking()
             .SingleOrDefaultAsync(d => d.NhanVienId == nhanVienId && d.MaYeuCau == maYeuCau, huy);
 
+    public Task<bool> CoDonTrungKhoangNgayAsync(Guid nhanVienId, DateTime tuNgay, DateTime denNgay, CancellationToken huy) =>
+        duLieu.DonTu
+            .AsNoTracking()
+            .AnyAsync(d =>
+                d.NhanVienId == nhanVienId &&
+                (d.TrangThaiDon == TrangThaiDon.ChoXetDuyet || d.TrangThaiDon == TrangThaiDon.DaDuyet) &&
+                d.TuNgay <= denNgay &&
+                d.DenNgay >= tuNgay,
+                huy);
+
     public async Task<(DonTu[] DanhSach, int Tong)> LayDanhSachAsync(
         Guid nhanVienId,
         bool choDuyet,

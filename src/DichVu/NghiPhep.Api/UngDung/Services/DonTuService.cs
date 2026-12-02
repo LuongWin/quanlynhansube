@@ -26,6 +26,8 @@ public sealed partial class DonTuService(
             yeuCau.DenNgay.Date < yeuCau.TuNgay.Date ||
             string.IsNullOrWhiteSpace(yeuCau.LyDo))
             throw new LoiNghiepVuException(400, "Loại đơn, khoảng ngày hoặc lý do không hợp lệ.");
+        if ((yeuCau.DenNgay.Date - yeuCau.TuNgay.Date).TotalDays + 1 > 365)
+            throw new LoiNghiepVuException(400, "Khoảng ngày nghỉ phép không được vượt quá 365 ngày.");
         if (maYeuCau != null && (maYeuCau.Length > 128 || string.IsNullOrWhiteSpace(maYeuCau)))
             throw new LoiNghiepVuException(400, "Idempotency-Key phải có từ 1 đến 128 ký tự.");
         var dauVanTay = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
@@ -45,6 +47,8 @@ public sealed partial class DonTuService(
         var nguoiNop = await nhanSu.LayNguoiNopAsync(huy);
         if (nguoiNop.NhanVienId != nhanVienId || nguoiNop.NguoiDuyetId == nhanVienId)
             throw new LoiNghiepVuException(422, "Danh tính hoặc người duyệt không hợp lệ.");
+        if (await khoDonTu.CoDonTrungKhoangNgayAsync(nhanVienId, yeuCau.TuNgay.Date, yeuCau.DenNgay.Date, huy))
+            throw new LoiNghiepVuException(409, "Bạn đã có đơn nghỉ phép trùng khoảng ngày này.");
         var don = new DonTu
         {
             NhanVienId = nhanVienId,

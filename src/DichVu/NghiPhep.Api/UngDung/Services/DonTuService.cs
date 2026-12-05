@@ -84,21 +84,35 @@ public sealed partial class DonTuService(
         return ChuyenResponse(don);
     }
 
+    public async Task<DonTuResponse> LayChiTietAsync(
+        Guid id,
+        Guid nhanVienId,
+        bool laQuanTri,
+        CancellationToken huy)
+    {
+        var don = await LayDonAsync(id, huy);
+        if (!laQuanTri && don.NhanVienId != nhanVienId && don.NguoiDuyetId != nhanVienId)
+            throw new LoiNghiepVuException(403, "Bạn không có quyền xem đơn nghỉ phép này.");
+        return ChuyenResponse(don);
+    }
+
     public async Task<object> LayCuaToiAsync(
         Guid nhanVienId,
+        TrangThaiDon? trangThai,
         int trang,
         int soLuong,
         CancellationToken huy) =>
-        await LayDanhSachAsync(nhanVienId, false, false, trang, soLuong, huy);
+        await LayDanhSachAsync(nhanVienId, false, false, trangThai, trang, soLuong, huy);
 
-    // Chỉ liệt kê đơn đang chờ thuộc trách nhiệm duyệt; admin/giám đốc có phạm vi công ty.
+    // Chỉ liệt kê đơn thuộc trách nhiệm duyệt (mặc định đang chờ); admin/giám đốc có phạm vi công ty.
     public async Task<object> LayChoDuyetAsync(
         Guid nhanVienId,
         bool laQuanTri,
+        TrangThaiDon? trangThai,
         int trang,
         int soLuong,
         CancellationToken huy) =>
-        await LayDanhSachAsync(nhanVienId, true, laQuanTri, trang, soLuong, huy);
+        await LayDanhSachAsync(nhanVienId, true, laQuanTri, trangThai, trang, soLuong, huy);
 
     // Phê duyệt/từ chối đơn đang chờ, ngăn tự duyệt và ghi đè quyết định đồng thời.
     public async Task<DonTuResponse> DuyetAsync(
@@ -210,13 +224,14 @@ public sealed partial class DonTuService(
         Guid nhanVienId,
         bool choDuyet,
         bool laQuanTri,
+        TrangThaiDon? trangThai,
         int trang,
         int soLuong,
         CancellationToken huy)
     {
         if (trang < 1 || trang > 100000 || soLuong < 1 || soLuong > 100)
             throw new LoiNghiepVuException(400, "Phân trang không hợp lệ (1–100 dòng).");
-        var (danhSach, tong) = await khoDonTu.LayDanhSachAsync(nhanVienId, choDuyet, laQuanTri, trang, soLuong, huy);
+        var (danhSach, tong) = await khoDonTu.LayDanhSachAsync(nhanVienId, choDuyet, laQuanTri, trangThai, trang, soLuong, huy);
         return new
         {
             danhSach = danhSach.Select(ChuyenResponse),

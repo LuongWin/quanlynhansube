@@ -2,6 +2,7 @@ using NghiPhep.Api.UngDung.Interfaces;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NghiPhep.Api.Mien;
 using NghiPhep.Api.UngDung;
 namespace NghiPhep.Api.Controllers;
 
@@ -37,13 +38,18 @@ public sealed class DonTuController(IDonTuService donTu, ITienTrinhThongBaoServi
     public async Task<IActionResult> TaoAsync(TaoDonTuRequest yeuCau, CancellationToken huy) =>
         Ok(await donTu.TaoAsync(NhanVienId, yeuCau, Request.Headers["Idempotency-Key"].FirstOrDefault(), huy));
 
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(DonTuResponse), 200)]
+    public async Task<IActionResult> LayChiTietAsync(Guid id, CancellationToken huy) =>
+        Ok(await donTu.LayChiTietAsync(id, NhanVienId, LaQuanTri, huy));
+
     [HttpGet("cua-toi")]
-    public async Task<IActionResult> LayCuaToiAsync(int trang = 1, int soLuong = 10, CancellationToken huy = default) =>
-        Ok(await donTu.LayCuaToiAsync(NhanVienId, trang, soLuong, huy));
+    public async Task<IActionResult> LayCuaToiAsync(TrangThaiDon? trangThai = null, int trang = 1, int soLuong = 10, CancellationToken huy = default) =>
+        Ok(await donTu.LayCuaToiAsync(NhanVienId, trangThai, trang, soLuong, huy));
 
     [HttpGet("cho-duyet")]
-    public async Task<IActionResult> LayChoDuyetAsync(int trang = 1, int soLuong = 10, CancellationToken huy = default) =>
-        Ok(await donTu.LayChoDuyetAsync(NhanVienId, LaQuanTri, trang, soLuong, huy));
+    public async Task<IActionResult> LayChoDuyetAsync(TrangThaiDon? trangThai = null, int trang = 1, int soLuong = 10, CancellationToken huy = default) =>
+        Ok(await donTu.LayChoDuyetAsync(NhanVienId, LaQuanTri, trangThai, trang, soLuong, huy));
 
     [HttpPut("{id:guid}/duyet")]
     public async Task<IActionResult> DuyetAsync(Guid id, DuyetDonTuRequest yeuCau, CancellationToken huy) =>

@@ -27,15 +27,19 @@ public sealed partial class DonTuRepository(DuLieuDichVu duLieu) : IDonTuReposit
         Guid nhanVienId,
         bool choDuyet,
         bool laQuanTri,
+        TrangThaiDon? trangThai,
         int trang,
         int soLuong,
         CancellationToken huy)
     {
+        var trangThaiLoc = choDuyet ? (trangThai ?? TrangThaiDon.ChoXetDuyet) : trangThai;
         var ds = duLieu.DonTu
             .AsNoTracking()
             .Where(d => choDuyet
-                ? d.TrangThaiDon == TrangThaiDon.ChoXetDuyet && (laQuanTri || d.NguoiDuyetId == nhanVienId)
+                ? (laQuanTri || d.NguoiDuyetId == nhanVienId)
                 : d.NhanVienId == nhanVienId);
+        if (trangThaiLoc.HasValue)
+            ds = ds.Where(d => d.TrangThaiDon == trangThaiLoc.Value);
         var tong = await ds.CountAsync(huy);
         return (await ds
             .OrderByDescending(d => d.NgayTao)

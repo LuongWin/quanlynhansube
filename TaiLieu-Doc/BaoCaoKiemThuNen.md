@@ -7,7 +7,7 @@ Môi trường: Windows, SQL Server 2022, Redis 7, RabbitMQ 3.13, .NET 8, Angula
 ## Kết quả
 
 - Ba container SQL Server, Redis và RabbitMQ chạy healthy. Xác thực SQL, Redis `PING` và RabbitMQ thành công.
-- Backend build solution thành công: 0 lỗi, 17 cảnh báo có sẵn (nullable reference và gọi `BuildServiceProvider` trong `Program.cs`).
+- Backend build solution từ clone sạch thành công: 0 lỗi, 18 cảnh báo có sẵn (nullable reference, thuộc tính `DuAn.NguoiTaoId` che khuất thuộc tính lớp cha và gọi `BuildServiceProvider` trong `Program.cs`).
 - API khởi động được, tự áp dụng migration và seed database mới `NhanSuMoiNen`. Tài khoản demo `admin` đăng nhập được.
 - Frontend build Angular thành công. Đã đăng nhập giao diện tại cổng `4200` và tải danh sách phòng ban từ API; CORS hoạt động.
 - Kịch bản `Scripts/KiemTraNen.ps1`: **43/43 kiểm tra đạt**.
@@ -23,9 +23,19 @@ Kịch bản API tạo dữ liệu riêng có mã ngẫu nhiên `KN...`, rồi k
 
 - `DonTuMoiEventConsumer` có mã nhưng chưa được đăng ký trong cấu hình MassTransit ở `HRM.Api/Program.cs`. Tạo đơn nghỉ vẫn chạy, nhưng không nên coi thông báo thời gian thực cho người duyệt là đã được kiểm chứng. Cần quyết định lại luồng sự kiện và nơi lưu thông báo khi tách service.
 - Việc nộp đơn lưu dữ liệu rồi mới publish event. Nếu RabbitMQ lỗi sau khi lưu, API có thể báo lỗi dù đơn đã tồn tại; retry có thể tạo đơn trùng. Cần xử lý bằng outbox/idempotency trong thiết kế mới.
-- 17 cảnh báo biên dịch còn lại là cảnh báo nullable và `BuildServiceProvider`; chưa chặn build nhưng nên được xử lý có kế hoạch.
+- 18 cảnh báo biên dịch chưa chặn build nhưng nên được xử lý có kế hoạch.
+- `npm ci` từ lockfile thành công nhưng audit đi kèm báo 83 vấn đề dependency: 4 low, 42 moderate, 31 high, 6 critical. Chưa tự nâng major version; cần rà soát phạm vi ảnh hưởng và nâng thư viện có kiểm chứng.
+- Angular build còn cảnh báo CSS sinh ra có khai báo `-: T;`; không chặn development hoặc production build.
 - Chưa kiểm tra Google OAuth, SMTP/email thật, TURN/cuộc gọi, sao lưu, tải đồng thời hoặc toàn bộ ma trận phân quyền API. Bộ smoke test tập trung các luồng chính đã nêu, không thay thế kiểm thử bảo mật toàn diện.
 
 ## Dựng lại từ clone sạch
 
-Đang thực hiện kiểm chứng clone sạch theo hướng dẫn trong README. Cập nhật kết quả tại đây trước khi gắn mốc Git `ban-nen-chay-on`.
+Đã clone hai repo local vào `.analysis-context/KiemTraClone/2026-12-09/`, không mang theo `.env`, cấu hình Development, `node_modules`, `bin` hoặc `obj`. Clone BE kiểm tra commit `f647248`; FE kiểm tra đến commit `5ef9fa2`.
+
+1. Script khởi tạo tạo mật khẩu và khóa mới riêng. Dùng `docker compose -p nhansu-moi-clone up -d --wait --wait-timeout 180` để có volume riêng; môi trường chính được dừng tạm nhằm dùng đúng các cổng trong README.
+2. `dotnet restore` và build solution thành công. API tạo database mới `NhanSuMoiNen`, áp dụng **23 migration** và seed thành công.
+3. Chạy lại `Scripts/KiemTraNen.ps1` trên database clone: **43 đạt, 0 lỗi**.
+4. FE chạy `npm ci` và `npm run build:dev` thành công. Đã đăng nhập UI và xem phòng ban từ database clone tại cổng `4200`. Production build trên repo chính cũng thành công sau khi tắt inline Google Fonts để không cần tải font lúc biên dịch.
+5. Đã dừng API/FE/container clone; giữ nguyên volume thử. Môi trường chính được khởi động lại để dùng tiếp.
+
+Máy kiểm tra thực tế dùng Node `24.0.2`, npm `11.3.0` và .NET SDK `10.0.404` biên dịch target `net8.0`. Việc clone sạch xác nhận không phụ thuộc file local thiếu trên Git; chưa thay thế việc xác nhận lại trên máy và hệ điều hành khác của thành viên.

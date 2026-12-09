@@ -84,6 +84,28 @@ namespace HRM.Application.Services
         {
             if (doiTuongIds == null || !doiTuongIds.Any()) return new List<Guid>();
 
+            var vaiTros = _currentUserService.Roles;
+            var laQuanTri = vaiTros.Any(vaiTro =>
+                vaiTro.Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
+                vaiTro.Equals("HR", StringComparison.OrdinalIgnoreCase) ||
+                vaiTro.Equals("Director", StringComparison.OrdinalIgnoreCase) ||
+                vaiTro.Equals("ADMIN", StringComparison.OrdinalIgnoreCase) ||
+                vaiTro.Contains("Quản trị", StringComparison.OrdinalIgnoreCase) ||
+                vaiTro.Contains("Giám đốc", StringComparison.OrdinalIgnoreCase));
+
+            var cacPhongBan = await _donViCongViec.Repository<PhongBan>()
+                .GetAsync(phongBan => doiTuongIds.Contains(phongBan.Id) && !phongBan.DaXoa);
+            if (cacPhongBan.Count != doiTuongIds.Distinct().Count())
+            {
+                throw new ArgumentException("Danh sách có chứa phòng ban không tồn tại hoặc đã ngừng sử dụng.");
+            }
+
+            if (!laQuanTri && (!_currentUserService.NhanVienId.HasValue ||
+                cacPhongBan.Any(phongBan => phongBan.TruongPhongId != _currentUserService.NhanVienId)))
+            {
+                throw new UnauthorizedAccessException("Chỉ quản trị viên, nhân sự, giám đốc hoặc trưởng phòng của các phòng ban đã chọn mới được gửi thông báo.");
+            }
+
             var nhanViens = await _donViCongViec.Repository<NhanVien>()
                 .GetAsync(nv => !nv.DaXoa && nv.PhongBanId.HasValue && doiTuongIds.Contains(nv.PhongBanId.Value));
 
@@ -97,10 +119,12 @@ namespace HRM.Application.Services
     public class BoPhanGiaiNguoiNhanToanCongTy : IRecipientResolver
     {
         private readonly IDonViCongViec _donViCongViec;
+        private readonly ICurrentUserService _currentUserService;
 
-        public BoPhanGiaiNguoiNhanToanCongTy(IDonViCongViec donViCongViec)
+        public BoPhanGiaiNguoiNhanToanCongTy(IDonViCongViec donViCongViec, ICurrentUserService currentUserService)
         {
             _donViCongViec = donViCongViec;
+            _currentUserService = currentUserService;
         }
 
         public LoaiDoiTuongNhan SupportedType => LoaiDoiTuongNhan.ToanCongTy;
@@ -110,6 +134,20 @@ namespace HRM.Application.Services
         /// </summary>
         public async Task<List<Guid>> ResolveRecipientsAsync(List<Guid> doiTuongIds)
         {
+            var vaiTros = _currentUserService.Roles;
+            var laQuanTri = vaiTros.Any(vaiTro =>
+                vaiTro.Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
+                vaiTro.Equals("HR", StringComparison.OrdinalIgnoreCase) ||
+                vaiTro.Equals("Director", StringComparison.OrdinalIgnoreCase) ||
+                vaiTro.Equals("ADMIN", StringComparison.OrdinalIgnoreCase) ||
+                vaiTro.Contains("Quản trị", StringComparison.OrdinalIgnoreCase) ||
+                vaiTro.Contains("Giám đốc", StringComparison.OrdinalIgnoreCase));
+
+            if (!laQuanTri)
+            {
+                throw new UnauthorizedAccessException("Chỉ quản trị viên, nhân sự hoặc giám đốc mới được gửi thông báo toàn công ty.");
+            }
+
             var nhanViens = await _donViCongViec.Repository<NhanVien>().GetAsync(nv => !nv.DaXoa);
             return nhanViens.Select(nv => nv.Id).Distinct().ToList();
         }
@@ -131,7 +169,7 @@ namespace HRM.Application.Services.RecipientResolvers
     }
     public class ToanCongTyRecipientResolver : HRM.Application.Services.BoPhanGiaiNguoiNhanToanCongTy
     {
-        public ToanCongTyRecipientResolver(IDonViCongViec donViCongViec) : base(donViCongViec) { }
+        public ToanCongTyRecipientResolver(IDonViCongViec donViCongViec, ICurrentUserService currentUserService) : base(donViCongViec, currentUserService) { }
     }
 }
 

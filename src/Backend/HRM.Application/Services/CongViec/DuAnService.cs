@@ -77,11 +77,8 @@ namespace HRM.Application.Services
                 return;
             }
 
-            var userIdStr = user.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier || c.Type == "sub")?.Value;
-            Guid? userId = Guid.TryParse(userIdStr, out var uId) ? uId : null;
-
             var duAn = await _donViCongViec.Repository<DuAn>().GetByIdAsync(duAnId);
-            if (duAn != null && userId.HasValue && duAn.NguoiTaoId == userId)
+            if (duAn != null && nhanVienId != Guid.Empty && duAn.NguoiTaoId == nhanVienId)
             {
                 return;
             }
@@ -113,9 +110,6 @@ namespace HRM.Application.Services
             else
             {
                 var empId = GetNhanVienIdFromUser(user);
-                var userIdStr = user.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier || c.Type == "sub")?.Value;
-                Guid? userId = Guid.TryParse(userIdStr, out var uId) ? uId : null;
-
                 var tvRepo = _donViCongViec.Repository<ThanhVienDuAn>();
                 
                 // 1. Lấy các dự án mà user là thành viên
@@ -123,8 +117,8 @@ namespace HRM.Application.Services
                 var memberProjects = tvs.Where(x => x.DuAn != null && !x.DuAn.DaXoa).Select(x => x.DuAn!).ToList();
 
                 // 2. Lấy các dự án do chính user này tạo
-                var createdProjects = userId.HasValue
-                    ? (await duAnRepo.GetAsync(x => x.NguoiTaoId == userId && !x.DaXoa)).ToList()
+                var createdProjects = empId != Guid.Empty
+                    ? (await duAnRepo.GetAsync(x => x.NguoiTaoId == empId && !x.DaXoa)).ToList()
                     : new List<DuAn>();
                 
                 // 3. Lấy các dự án Công khai (Public)
@@ -182,9 +176,7 @@ namespace HRM.Application.Services
 
             var isSysAdmin = IsSystemAdmin(user);
             var empId = GetNhanVienIdFromUser(user);
-            var userIdStr = user.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier || c.Type == "sub")?.Value;
-            Guid? userId = Guid.TryParse(userIdStr, out var uId) ? uId : null;
-            var isCreator = userId.HasValue && project.NguoiTaoId == userId;
+            var isCreator = empId != Guid.Empty && project.NguoiTaoId == empId;
 
             var tvRepo = _donViCongViec.Repository<ThanhVienDuAn>();
             var tvs = await tvRepo.GetAsync(x => x.DuAnId == id && x.NhanVienId == empId && !x.DaXoa);
@@ -221,6 +213,16 @@ namespace HRM.Application.Services
             if (Guid.TryParse(userIdStr, out var parsed)) userId = parsed;
 
             var empId = GetNhanVienIdFromUser(user);
+            if (empId == Guid.Empty)
+            {
+                throw new InvalidOperationException("Tài khoản đăng nhập chưa được gắn với hồ sơ nhân viên.");
+            }
+
+            var nhanVien = await _donViCongViec.Repository<NhanVien>().GetByIdAsync(empId);
+            if (nhanVien == null || nhanVien.DaXoa)
+            {
+                throw new InvalidOperationException("Không tìm thấy hồ sơ nhân viên đang hoạt động để tạo dự án.");
+            }
 
             var duAn = new DuAn
             {
@@ -230,15 +232,15 @@ namespace HRM.Application.Services
                 NgayKetThucDuKien = request.NgayKetThucDuKien,
                 TrangThaiDuAn = request.TrangThaiDuAn,
                 LoaiDuAn = request.LoaiDuAn,
-                NguoiTaoId = userId
+                NguoiTaoId = empId
             };
 
-            await _donViCongViec.Repository<DuAn>().AddAsync(duAn);
-            await _donViCongViec.SaveChangesAsync();
-
-            // Tự động thêm người tạo làm Project Manager trong bảng ThanhVienDuAn
-            if (empId != Guid.Empty)
+            await _donViCongViec.BeginTransactionAsync();
+            try
             {
+                await _donViCongViec.Repository<DuAn>().AddAsync(duAn);
+
+                // Tự động thêm người tạo làm Project Manager trong bảng ThanhVienDuAn
                 var thanhVien = new ThanhVienDuAn
                 {
                     DuAnId = duAn.Id,
@@ -249,6 +251,13 @@ namespace HRM.Application.Services
                 };
                 await _donViCongViec.Repository<ThanhVienDuAn>().AddAsync(thanhVien);
                 await _donViCongViec.SaveChangesAsync();
+
+                await _donViCongViec.CommitTransactionAsync();
+            }
+            catch
+            {
+                await _donViCongViec.RollbackTransactionAsync();
+                throw;
             }
 
             return new DuAnDto

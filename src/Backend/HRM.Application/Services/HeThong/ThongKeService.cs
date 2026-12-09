@@ -126,10 +126,10 @@ namespace HRM.Application.Services
                 );
 
                 response.DanhSachDuAnCuaToi = myProjects
-                    .Where(da => da.NguoiTaoId == taiKhoanId || da.ThanhVienDuAns.Any(tv => !tv.DaXoa && tv.NhanVienId == nhanVienId))
+                    .Where(da => da.NguoiTaoId == nhanVienId || da.ThanhVienDuAns.Any(tv => !tv.DaXoa && tv.NhanVienId == nhanVienId))
                     .Select(da => {
                         var myMember = da.ThanhVienDuAns.FirstOrDefault(tv => !tv.DaXoa && tv.NhanVienId == nhanVienId);
-                        var role = da.NguoiTaoId == taiKhoanId ? "Quản lý / Người tạo" : (myMember?.VaiTro == VaiTroDuAn.PM ? "Project Manager" : "Thành viên");
+                        var role = da.NguoiTaoId == nhanVienId ? "Quản lý / Người tạo" : (myMember?.VaiTro == VaiTroDuAn.PM ? "Project Manager" : "Thành viên");
                         return new DuAnLichDto
                         {
                             Id = da.Id,

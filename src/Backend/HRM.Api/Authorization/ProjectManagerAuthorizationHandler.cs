@@ -46,20 +46,16 @@ namespace HRM.Api.Authorization
                 return;
             }
 
-            var userIdStr = user.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier || c.Type == "sub")?.Value;
-            if (!string.IsNullOrEmpty(userIdStr) && Guid.TryParse(userIdStr, out var userId))
-            {
-                var duAn = await _donViCongViec.Repository<DuAn>().GetByIdAsync(duAnId);
-                if (duAn != null && duAn.NguoiTaoId == userId)
-                {
-                    context.Succeed(requirement);
-                    return;
-                }
-            }
-
             var empIdClaim = user.Claims.FirstOrDefault(c => c.Type == "NhanVienId" || c.Type == "EmployeeId")?.Value;
             if (string.IsNullOrEmpty(empIdClaim) || !Guid.TryParse(empIdClaim, out var empId))
             {
+                return;
+            }
+
+            var duAn = await _donViCongViec.Repository<DuAn>().GetByIdAsync(duAnId);
+            if (duAn != null && duAn.NguoiTaoId == empId)
+            {
+                context.Succeed(requirement);
                 return;
             }
 

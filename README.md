@@ -30,6 +30,8 @@ API: `http://localhost:5214`; Swagger: `http://localhost:5214/swagger`. Khi kh�
 
 Compose dùng project `nhansu-moi` và volume riêng. Nếu cổng bị chiếm, đổi đồng thời cổng trong Compose và cấu hình Development. `docker compose stop` dừng container và giữ dữ liệu. Không dùng `down -v` nếu muốn giữ dữ liệu.
 
+SQL Server, Redis và RabbitMQ đều có healthcheck. Lệnh `docker compose up -d --wait` chỉ hoàn tất khi cả ba sẵn sàng. Xem trạng thái bằng `docker compose ps`. Trên môi trường phát triển này đã xác nhận SQL chạy `SELECT 1` từ Windows qua cổng 14335, Redis xác thực và trả `PONG`, RabbitMQ hoạt động và API quản trị đăng nhập được. Database ứng dụng `NhanSuMoiNen` sẽ được tạo khi chạy migration ở bước khởi động backend; chưa có dữ liệu nghiệp vụ tại mốc hạ tầng.
+
 Compose hiện chỉ khởi động hạ tầng; BE và FE chạy bằng SDK/Node. Đóng gói toàn bộ 4 service và Gateway thuộc giai đoạn sau. Coturn là chức năng cũ tùy chọn: `docker compose --profile cuoc-goi up -d`; chưa kiểm chứng cuộc gọi khác máy. Google OAuth, SMTP và sao lưu tự động chưa cấu hình cho dự án mới. Các script/tài liệu cũ có thể mô tả máy và chức năng của base trước; dùng README này để chạy bản mới.
 
 ## Làm việc qua Git

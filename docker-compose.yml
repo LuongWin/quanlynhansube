@@ -24,6 +24,12 @@ services:
       - "127.0.0.1:6381:6379"
     volumes:
       - dulieu-redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$MAT_KHAU_REDIS\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
   rabbitmq:
     image: rabbitmq:3-management-alpine
     environment:
@@ -34,6 +40,12 @@ services:
       - "127.0.0.1:15674:15672"
     volumes:
       - dulieu-rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
   coturn:
     profiles: ["cuoc-goi"]
     image: coturn/coturn:latest

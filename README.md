@@ -2,6 +2,8 @@
 
 Bản nền dự án mới của nhóm 4 người, kế thừa mã nguồn HRM. Backend hiện vẫn dùng một API và database nền; **chưa tách 4 service**. Kiến trúc đích gồm Nhân sự, Nghỉ phép, Dự án và công việc, Thông báo, cùng API Gateway.
 
+Bản phân chia đã đối chiếu code/database và thứ tự triển khai nằm tại [Phân chia bốn service](TaiLieu-Doc/PhanChiaBonService.md). Tài liệu ghi rõ phần đã rà soát và các bước triển khai còn lại.
+
 ## Chuẩn bị trên từng máy
 
 Cần Git, .NET SDK 8 và runtime ASP.NET Core 8, PowerShell 7, Docker Desktop chạy Linux containers. Clone BE và repo `quanlynhanfe` thành hai thư mục cạnh nhau. Mỗi máy tự tạo dữ liệu và mật khẩu; không sao chép `.env` hoặc database của người khác.

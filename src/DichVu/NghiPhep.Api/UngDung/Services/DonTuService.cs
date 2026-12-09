@@ -128,9 +128,12 @@ public sealed partial class DonTuService(
             throw new LoiNghiepVuException(403, "Bạn không có quyền duyệt đơn này.");
         if (yeuCau.TrangThai is not (TrangThaiDon.DaDuyet or TrangThaiDon.TuChoi))
             throw new LoiNghiepVuException(400, "Quyết định chỉ được là Duyệt hoặc Từ chối.");
+        if (yeuCau.TrangThai == TrangThaiDon.TuChoi && string.IsNullOrWhiteSpace(yeuCau.GhiChu))
+            throw new LoiNghiepVuException(400, "Vui lòng nhập lý do khi từ chối đơn.");
         KiemTraPhienBan(don, phienBan);
         if (don.TrangThaiDon != TrangThaiDon.ChoXetDuyet)
             throw new LoiNghiepVuException(409, "Đơn đã được xử lý hoặc hủy.");
+        don.NguoiDuyetId = nguoiDuyetId;
         don.TrangThaiDon = yeuCau.TrangThai;
         don.NgayDuyet = DateTime.UtcNow;
         don.GhiChuCuaNguoiDuyet = yeuCau.GhiChu?.Trim();

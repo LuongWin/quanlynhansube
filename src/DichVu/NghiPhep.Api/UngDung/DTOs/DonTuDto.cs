@@ -6,6 +6,7 @@ namespace NghiPhep.Api.UngDung;
 public sealed record TaoDonTuRequest(LoaiDon LoaiDon, DateTime TuNgay, DateTime DenNgay,
     [Required, StringLength(500)] string LyDo);
 public sealed record DuyetDonTuRequest(TrangThaiDon TrangThai, [StringLength(1000)] string? GhiChu);
+public sealed record TuChoiDonTuRequest([Required(ErrorMessage = "Vui lòng nhập lý do từ chối."), StringLength(1000)] string GhiChu);
 public sealed record DonTuResponse(Guid Id, Guid NhanVienId, string TenNhanVien, string MaNhanVien,
     string TenPhongBan, string? TenChucVu, bool LaQuanLy, Guid NguoiDuyetId, string TenNguoiDuyet,
     string LoaiDon, DateTime TuNgay, DateTime DenNgay, double SoNgayNghi, string LyDo,

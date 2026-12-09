@@ -55,6 +55,16 @@ public sealed class DonTuController(IDonTuService donTu, ITienTrinhThongBaoServi
     public async Task<IActionResult> DuyetAsync(Guid id, DuyetDonTuRequest yeuCau, CancellationToken huy) =>
         Ok(await donTu.DuyetAsync(id, NhanVienId, LaQuanTri, yeuCau, Request.Headers.IfMatch.FirstOrDefault(), huy));
 
+    [HttpPut("{id:guid}/tu-choi")]
+    public async Task<IActionResult> TuChoiAsync(Guid id, TuChoiDonTuRequest yeuCau, CancellationToken huy) =>
+        Ok(await donTu.DuyetAsync(
+            id,
+            NhanVienId,
+            LaQuanTri,
+            new DuyetDonTuRequest(TrangThaiDon.TuChoi, yeuCau.GhiChu),
+            Request.Headers.IfMatch.FirstOrDefault(),
+            huy));
+
     [HttpPut("{id:guid}/huy")]
     public async Task<IActionResult> HuyAsync(Guid id, CancellationToken huy)
     {

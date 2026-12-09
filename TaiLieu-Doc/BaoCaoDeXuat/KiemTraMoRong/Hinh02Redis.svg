@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1050" viewBox="0 0 1800 1050">
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <title>TRA CỨU DANH MỤC QUA REDIS</title>
+  <desc>Ví dụ danh mục phòng ban • Kiểm quyền trước cache • SQL là nguồn dữ liệu chính</desc>
+  <text x="70" y="84" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#162C43" text-anchor="start">
+    <tspan x="70" dy="0">TRA CỨU DANH MỤC QUA REDIS</tspan>
+  </text>
+  <text x="70" y="130" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#4D6277" text-anchor="start">
+    <tspan x="70" dy="0">Ví dụ danh mục phòng ban • Kiểm quyền trước cache • SQL là nguồn dữ liệu chính</tspan>
+  </text>
+  <rect x="50" y="185" width="430" height="135" rx="13" fill="#ECF6F8" stroke="#9CB1C4" stroke-width="2" />
+  <text x="265.0" y="222.0" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="265.0" dy="0">1 Angular → Gateway</tspan>
+  </text>
+  <text x="265.0" y="270.0" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="265.0" dy="0">Yêu cầu xem phòng ban</tspan>
+    <tspan x="265.0" dy="35">Thông tin xác thực</tspan>
+  </text>
+  <rect x="690" y="185" width="465" height="135" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="922.5" y="223.0" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="922.5" dy="0">2 Service Nhân sự</tspan>
+  </text>
+  <text x="922.5" y="270.0" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="922.5" dy="0">Kiểm JWT và quyền tra cứu</tspan>
+    <tspan x="922.5" dy="34">Đọc khóa danh mục trong Redis</tspan>
+  </text>
+  <polyline points="480,250 690,250" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="690,250 674.6835292456589,257.3760235649985 674.6835292456589,242.6239764350015" fill="#31648D" />
+  <rect x="1300" y="185" width="450" height="135" rx="13" fill="#ECF6F8" stroke="#9CB1C4" stroke-width="2" />
+  <text x="1525.0" y="223.0" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="1525.0" dy="0">3 Redis</tspan>
+  </text>
+  <text x="1525.0" y="270.0" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1525.0" dy="0">Đọc bản cache danh mục</tspan>
+    <tspan x="1525.0" dy="34">Có dữ liệu còn hạn?</tspan>
+  </text>
+  <polyline points="1155,250 1300,250" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1300,250 1284.683529245659,257.3760235649985 1284.683529245659,242.6239764350015" fill="#31648D" />
+  <rect x="50" y="515" width="620" height="145" rx="13" fill="#EDF6EF" stroke="#9CB1C4" stroke-width="2" />
+  <text x="360.0" y="557.0" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="360.0" dy="0">4A HIT</tspan>
+  </text>
+  <text x="360.0" y="605.0" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="360.0" dy="0">Trả dữ liệu cache cho service</tspan>
+    <tspan x="360.0" dy="35">Không truy vấn SQL ở nhánh này</tspan>
+  </text>
+  <rect x="1110" y="515" width="640" height="145" rx="13" fill="#EDF6EF" stroke="#9CB1C4" stroke-width="2" />
+  <text x="1430.0" y="557.0" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="1430.0" dy="0">4B MISS hoặc Redis lỗi</tspan>
+  </text>
+  <text x="1430.0" y="605.0" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1430.0" dy="0">Service đọc danh mục từ SQL</tspan>
+    <tspan x="1430.0" dy="35">SQL lỗi → trả lỗi phù hợp</tspan>
+  </text>
+  <polyline points="1525,320 1525,410 360,410 360,515" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="360,515 352.6239764350015,499.68352924565886 367.3760235649985,499.68352924565886" fill="#31648D" />
+  <rect x="778.0" y="362" width="144.0" height="41" fill="#FFFFFF" />
+  <text x="850" y="392" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="850" dy="0">Có dữ liệu</tspan>
+  </text>
+  <polyline points="1525,320 1525,515" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1525,515 1517.6239764350016,499.68352924565886 1532.3760235649984,499.68352924565886" fill="#31648D" />
+  <rect x="1426.5" y="437" width="247.0" height="40" fill="#FFFFFF" />
+  <text x="1550" y="466" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1550" dy="0">Không có / lỗi cache</tspan>
+  </text>
+  <rect x="1110" y="825" width="640" height="175" rx="13" fill="#ECF6F8" stroke="#9CB1C4" stroke-width="2" />
+  <text x="1430.0" y="866.0" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="1430.0" dy="0">5B Nạp lại cache</tspan>
+  </text>
+  <text x="1430.0" y="913.0" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1430.0" dy="0">Nếu Redis hoạt động: lưu bản cache có hạn</tspan>
+    <tspan x="1430.0" dy="34">TTL minh họa 5 phút, có thể cấu hình</tspan>
+    <tspan x="1430.0" dy="34">Sau đó trả dữ liệu cho service</tspan>
+  </text>
+  <polyline points="1430,660 1430,825" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1430,825 1422.6239764350016,809.6835292456589 1437.3760235649984,809.6835292456589" fill="#31648D" />
+  <rect x="50" y="825" width="620" height="175" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="360.0" y="865.5" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="360.0" dy="0">6 Nhân sự → Gateway → Angular</tspan>
+  </text>
+  <text x="360.0" y="911.5" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="360.0" dy="0">Trả danh mục khi tra cứu thành công</tspan>
+    <tspan x="360.0" dy="34">Nguồn trả về: cache hoặc SQL</tspan>
+    <tspan x="360.0" dy="34">Chỉ trả trường dữ liệu được phép</tspan>
+  </text>
+  <polyline points="360,660 360,825" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="360,825 352.6239764350015,809.6835292456589 367.3760235649985,809.6835292456589" fill="#31648D" />
+  <polyline points="1110,900 670,900" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="670,900 685.3164707543411,892.6239764350015 685.3164707543411,907.3760235649985" fill="#31648D" />
+  <rect x="780.5" y="842" width="219.0" height="40" fill="#FFFFFF" />
+  <text x="890" y="871" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="890" dy="0">Dữ liệu sau MISS</tspan>
+  </text>
+</svg>

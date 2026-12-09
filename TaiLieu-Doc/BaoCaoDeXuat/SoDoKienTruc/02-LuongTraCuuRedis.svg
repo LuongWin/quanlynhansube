@@ -1,0 +1,139 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1900" viewBox="0 0 2560 1900">
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <title>02  LUỒNG TRA CỨU DANH MỤC QUA GATEWAY VÀ REDIS</title>
+  <desc>Ví dụ GET /api/phong-ban • JWT đã được cấp sau đăng nhập • Cache-aside • API và TTL là thiết kế minh họa</desc>
+  <text x="70" y="84" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#162C43" text-anchor="start">
+    <tspan x="70" dy="0">02  LUỒNG TRA CỨU DANH MỤC QUA GATEWAY VÀ REDIS</tspan>
+  </text>
+  <text x="70" y="130" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#4D6277" text-anchor="start">
+    <tspan x="70" dy="0">Ví dụ GET /api/phong-ban • JWT đã được cấp sau đăng nhập • Cache-aside • API và TTL là thiết kế minh họa</tspan>
+  </text>
+  <polyline points="240,275 240,1650" fill="none" stroke="#BECAD5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <rect x="65.0" y="165" width="350" height="110" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="240.0" y="208.5" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="240.0" dy="0">Angular</tspan>
+  </text>
+  <text x="240.0" y="251.5" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="240.0" dy="0">Người dùng có JWT</tspan>
+  </text>
+  <polyline points="720,275 720,1650" fill="none" stroke="#BECAD5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <rect x="545.0" y="165" width="350" height="110" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="720.0" y="208.5" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="720.0" dy="0">API Gateway</tspan>
+  </text>
+  <text x="720.0" y="251.5" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="720.0" dy="0">Định tuyến + JWT</tspan>
+  </text>
+  <polyline points="1200,275 1200,1650" fill="none" stroke="#BECAD5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <rect x="1015.0" y="165" width="370" height="110" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="1200.0" y="208.5" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="1200.0" dy="0">Service Nhân sự</tspan>
+  </text>
+  <text x="1200.0" y="251.5" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1200.0" dy="0">Quyền và nghiệp vụ</tspan>
+  </text>
+  <polyline points="1760,275 1760,1650" fill="none" stroke="#BECAD5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <rect x="1585.0" y="165" width="350" height="110" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="1760.0" y="208.5" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="1760.0" dy="0">Redis</tspan>
+  </text>
+  <text x="1760.0" y="251.5" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1760.0" dy="0">Bản sao có thời hạn</tspan>
+  </text>
+  <polyline points="2280,275 2280,1650" fill="none" stroke="#BECAD5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <rect x="2105.0" y="165" width="350" height="110" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="2280.0" y="208.5" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="2280.0" dy="0">DB Nhân sự</tspan>
+  </text>
+  <text x="2280.0" y="251.5" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="2280.0" dy="0">Nguồn dữ liệu gốc</tspan>
+  </text>
+  <polyline points="240,395 720,395" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="720,395 704.6835292456589,402.3760235649985 704.6835292456589,387.6239764350015" fill="#31648D" />
+  <rect x="266.0" y="345" width="428.0" height="38" fill="#FFFFFF" />
+  <text x="480.0" y="373" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="480.0" dy="0">1 GET /api/phong-ban + Bearer JWT</tspan>
+  </text>
+  <polyline points="720,520 1200,520" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1200,520 1184.683529245659,527.3760235649985 1184.683529245659,512.6239764350015" fill="#31648D" />
+  <rect x="774.5234375" y="438" width="370.953125" height="70" fill="#FFFFFF" />
+  <text x="960.0" y="466" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="960.0" dy="0">2 Kiểm JWT; chuyển route kèm</tspan>
+    <tspan x="960.0" dy="32">CorrelationId</tspan>
+  </text>
+  <rect x="980" y="560" width="440" height="100" rx="13" fill="#FFF5DC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="1200.0" y="598.0" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="1200.0" dy="0">3 Kiểm JWT và quyền</tspan>
+  </text>
+  <text x="1200.0" y="642.0" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1200.0" dy="0">Trước khi sử dụng cache</tspan>
+  </text>
+  <polyline points="1200,755 1760,755" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1760,755 1744.683529245659,762.3760235649985 1744.683529245659,747.6239764350015" fill="#31648D" />
+  <rect x="1260.0" y="705" width="440.0" height="38" fill="#FFFFFF" />
+  <text x="1480.0" y="733" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1480.0" dy="0">4 GET nhan-su:phong-ban:danh-sach</tspan>
+  </text>
+  <rect x="1040" y="810" width="900" height="190" fill="none" stroke="#9CB1C4" stroke-width="2" />
+  <rect x="1049" y="817" width="531.921875" height="38" fill="#FFFFFF" />
+  <text x="1058" y="845" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#162C43" text-anchor="start">
+    <tspan x="1058" dy="0">NHÁNH A • HIT: có dữ liệu và khóa còn hạn</tspan>
+  </text>
+  <polyline points="1760,945 1200,945" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polygon points="1200,945 1215.316470754341,937.6239764350015 1215.316470754341,952.3760235649985" fill="#31648D" />
+  <rect x="1321.515625" y="895" width="316.96875" height="38" fill="#FFFFFF" />
+  <text x="1480.0" y="923" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1480.0" dy="0">5A Trả danh mục từ cache</tspan>
+  </text>
+  <rect x="1040" y="1045" width="1430" height="435" fill="none" stroke="#9CB1C4" stroke-width="2" />
+  <rect x="1049" y="1052" width="591.0" height="38" fill="#FFFFFF" />
+  <text x="1058" y="1080" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#162C43" text-anchor="start">
+    <tspan x="1058" dy="0">NHÁNH B • MISS: chưa có khóa hoặc đã hết hạn</tspan>
+  </text>
+  <polyline points="1760,1160 1200,1160" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polygon points="1200,1160 1215.316470754341,1152.6239764350016 1215.316470754341,1167.3760235649984" fill="#31648D" />
+  <rect x="1318.5" y="1110" width="323.0" height="38" fill="#FFFFFF" />
+  <text x="1480.0" y="1138" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1480.0" dy="0">5B Không có dữ liệu cache</tspan>
+  </text>
+  <polyline points="1200,1260 2280,1260" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="2280,1260 2264.683529245659,1267.3760235649984 2264.683529245659,1252.6239764350016" fill="#31648D" />
+  <rect x="1473.0" y="1210" width="534.0" height="38" fill="#FFFFFF" />
+  <text x="1740.0" y="1238" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1740.0" dy="0">6B SELECT danh mục đã được phép truy cập</tspan>
+  </text>
+  <polyline points="2280,1350 1200,1350" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polygon points="1200,1350 1215.316470754341,1342.6239764350016 1215.316470754341,1357.3760235649984" fill="#31648D" />
+  <rect x="1522.015625" y="1300" width="435.96875" height="38" fill="#FFFFFF" />
+  <text x="1740.0" y="1328" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1740.0" dy="0">7B Trả dữ liệu hiện tại từ SQL Server</tspan>
+  </text>
+  <polyline points="1200,1440 1760,1440" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1760,1440 1744.683529245659,1447.3760235649984 1744.683529245659,1432.6239764350016" fill="#31648D" />
+  <rect x="1266.0078125" y="1390" width="427.984375" height="38" fill="#FFFFFF" />
+  <text x="1480.0" y="1418" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1480.0" dy="0">8B SET khóa + TTL minh họa 5 phút</tspan>
+  </text>
+  <polyline points="1200,1560 720,1560" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polygon points="720,1560 735.3164707543411,1552.6239764350016 735.3164707543411,1567.3760235649984" fill="#31648D" />
+  <rect x="752.015625" y="1510" width="415.96875" height="38" fill="#FFFFFF" />
+  <text x="960.0" y="1538" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="960.0" dy="0">9 Dữ liệu từ nhánh A hoặc nhánh B</tspan>
+  </text>
+  <polyline points="720,1660 240,1660" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polygon points="240,1660 255.3164707543411,1652.6239764350016 255.31647075434114,1667.3760235649984" fill="#31648D" />
+  <rect x="275.0" y="1610" width="410.0" height="38" fill="#FFFFFF" />
+  <text x="480.0" y="1638" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="480.0" dy="0">10 HTTP 200 → Hiển thị danh mục</tspan>
+  </text>
+  <text x="80" y="1756" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="start">
+    <tspan x="80" dy="0">Redis không sẵn sàng: bỏ qua cache, đọc SQL và trả dữ liệu; ghi log lỗi cache. Không trả thành công nếu SQL cũng thất bại.</tspan>
+  </text>
+  <text x="80" y="1805" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="start">
+    <tspan x="80" dy="0">Khi sửa danh mục: lưu SQL thành công → DEL khóa liên quan. TTL giới hạn dữ liệu cũ; cache chỉ phù hợp với dữ liệu chấp nhận trễ.</tspan>
+  </text>
+  <text x="80" y="1855" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="start">
+    <tspan x="80" dy="0">Không dùng cache danh mục này để quyết định quyền duyệt, trạng thái hồ sơ hoặc kết quả giao dịch; các kiểm tra đó đọc nguồn có thẩm quyền.</tspan>
+  </text>
+</svg>

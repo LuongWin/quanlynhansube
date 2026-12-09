@@ -1,0 +1,214 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="1710" viewBox="0 0 2600 1710">
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <title>01  KIẾN TRÚC TỔNG THỂ HỆ THỐNG HRM</title>
+  <desc>Phương án đề xuất cho nhóm 4 người • 4 service nghiệp vụ • API Gateway riêng • Các API minh họa</desc>
+  <text x="70" y="84" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#162C43" text-anchor="start">
+    <tspan x="70" dy="0">01  KIẾN TRÚC TỔNG THỂ HỆ THỐNG HRM</tspan>
+  </text>
+  <text x="70" y="130" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#4D6277" text-anchor="start">
+    <tspan x="70" dy="0">Phương án đề xuất cho nhóm 4 người • 4 service nghiệp vụ • API Gateway riêng • Các API minh họa</tspan>
+  </text>
+  <rect x="80" y="200" width="330" height="135" rx="13" fill="#FFFFFF" stroke="#9CB1C4" stroke-width="2" />
+  <text x="245.0" y="238.0" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="245.0" dy="0">Người dùng</tspan>
+  </text>
+  <text x="245.0" y="285.0" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="245.0" dy="0">HR • Quản lý</tspan>
+    <tspan x="245.0" dy="34">Nhân viên</tspan>
+  </text>
+  <rect x="520" y="200" width="440" height="135" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="740.0" y="238.0" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="740.0" dy="0">Giao diện Angular</tspan>
+  </text>
+  <text x="740.0" y="285.0" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="740.0" dy="0">Hồ sơ • Đơn nghỉ • Dự án</tspan>
+    <tspan x="740.0" dy="34">Hộp thư thông báo</tspan>
+  </text>
+  <rect x="1090" y="180" width="760" height="175" rx="13" fill="#ECF6F8" stroke="#9CB1C4" stroke-width="2" />
+  <text x="1470.0" y="238.0" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="1470.0" dy="0">API Gateway</tspan>
+  </text>
+  <text x="1470.0" y="285.0" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1470.0" dy="0">Định tuyến • Kiểm tra JWT • CorrelationId</tspan>
+    <tspan x="1470.0" dy="34">Giới hạn thời gian chờ • Chuẩn hóa lỗi</tspan>
+  </text>
+  <rect x="2010" y="185" width="510" height="165" rx="13" fill="#FFFFFF" stroke="#9CB1C4" stroke-width="2" />
+  <text x="2265.0" y="239.5" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="2265.0" dy="0">Vận hành dùng chung</tspan>
+  </text>
+  <text x="2265.0" y="285.5" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="2265.0" dy="0">Docker Compose • Mạng nội bộ</tspan>
+    <tspan x="2265.0" dy="32">Nhật ký theo CorrelationId • /health</tspan>
+  </text>
+  <polyline points="410,267 520,267" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="520,267 504.68352924565886,274.3760235649985 504.68352924565886,259.6239764350015" fill="#31648D" />
+  <polyline points="960,267 1090,267" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1090,267 1074.683529245659,274.3760235649985 1074.683529245659,259.6239764350015" fill="#31648D" />
+  <rect x="934.0" y="362" width="182.0" height="37" fill="#FFFFFF" />
+  <text x="1025" y="389" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1025" dy="0">HTTPS / REST</tspan>
+  </text>
+  <polyline points="1470,355 1470,450 330,450" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polyline points="1470,450 2250,450" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polyline points="330,450 330,540" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="330,540 322.6239764350015,524.6835292456589 337.3760235649985,524.6835292456589" fill="#31648D" />
+  <polyline points="970,450 970,540" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="970,540 962.6239764350015,524.6835292456589 977.3760235649985,524.6835292456589" fill="#31648D" />
+  <polyline points="1610,450 1610,540" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1610,540 1602.6239764350016,524.6835292456589 1617.3760235649984,524.6835292456589" fill="#31648D" />
+  <polyline points="2250,450 2250,540" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="2250,540 2242.6239764350016,524.6835292456589 2257.3760235649984,524.6835292456589" fill="#31648D" />
+  <rect x="80" y="540" width="500" height="220" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="330.0" y="606.5" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="330.0" dy="0">Nhân sự và tổ chức</tspan>
+  </text>
+  <text x="330.0" y="652.5" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="330.0" dy="0">/api/xac-thuc • /api/nhan-vien</tspan>
+    <tspan x="330.0" dy="32">/api/phong-ban • /api/chuc-vu</tspan>
+    <tspan x="330.0" dy="32">Hồ sơ • Tài khoản • Tiếp nhận</tspan>
+  </text>
+  <polyline points="330,760 330,885" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="330,885 322.6239764350015,869.6835292456589 337.3760235649985,869.6835292456589" fill="#31648D" />
+  <rect x="242.0078125" y="795" width="175.984375" height="37" fill="#FFFFFF" />
+  <text x="330" y="822" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="330" dy="0">SQL / EF Core</tspan>
+  </text>
+  <rect x="80" y="885" width="500" height="160" rx="13" fill="#EDF6EF" stroke="#9CB1C4" stroke-width="2" />
+  <text x="330.0" y="937.0" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="330.0" dy="0">Database Nhân sự</tspan>
+  </text>
+  <text x="330.0" y="983.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="330.0" dy="0">Nhân viên • Tổ chức • Tài khoản</tspan>
+    <tspan x="330.0" dy="32">Tiến trình tiếp nhận • Outbox</tspan>
+  </text>
+  <rect x="720" y="540" width="500" height="220" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="970.0" y="606.5" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="970.0" dy="0">Nghỉ phép</tspan>
+  </text>
+  <text x="970.0" y="652.5" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="970.0" dy="0">/api/nghi-phep</tspan>
+    <tspan x="970.0" dy="32">Đơn • Người duyệt • Quyết định</tspan>
+    <tspan x="970.0" dy="32">Kiểm tra quyền và trạng thái</tspan>
+  </text>
+  <polyline points="970,760 970,885" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="970,885 962.6239764350015,869.6835292456589 977.3760235649985,869.6835292456589" fill="#31648D" />
+  <rect x="882.0078125" y="795" width="175.984375" height="37" fill="#FFFFFF" />
+  <text x="970" y="822" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="970" dy="0">SQL / EF Core</tspan>
+  </text>
+  <rect x="720" y="885" width="500" height="160" rx="13" fill="#EDF6EF" stroke="#9CB1C4" stroke-width="2" />
+  <text x="970.0" y="937.0" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="970.0" dy="0">Database Nghỉ phép</tspan>
+  </text>
+  <text x="970.0" y="983.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="970.0" dy="0">Đơn nghỉ • Lịch sử quyết định</tspan>
+    <tspan x="970.0" dy="32">Phiên bản dữ liệu • Outbox</tspan>
+  </text>
+  <rect x="1360" y="540" width="500" height="220" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="1610.0" y="606.5" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="1610.0" dy="0">Dự án và công việc</tspan>
+  </text>
+  <text x="1610.0" y="652.5" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1610.0" dy="0">/api/du-an • /api/nhiem-vu</tspan>
+    <tspan x="1610.0" dy="32">Thành viên • Giao việc • Tiến độ</tspan>
+    <tspan x="1610.0" dy="32">Kết quả và đánh giá</tspan>
+  </text>
+  <polyline points="1610,760 1610,885" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1610,885 1602.6239764350016,869.6835292456589 1617.3760235649984,869.6835292456589" fill="#31648D" />
+  <rect x="1522.0078125" y="795" width="175.984375" height="37" fill="#FFFFFF" />
+  <text x="1610" y="822" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1610" dy="0">SQL / EF Core</tspan>
+  </text>
+  <rect x="1360" y="885" width="500" height="160" rx="13" fill="#EDF6EF" stroke="#9CB1C4" stroke-width="2" />
+  <text x="1610.0" y="937.0" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="1610.0" dy="0">Database Dự án</tspan>
+  </text>
+  <text x="1610.0" y="983.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1610.0" dy="0">Dự án • Thành viên • Nhiệm vụ</tspan>
+    <tspan x="1610.0" dy="32">Mã yêu cầu • Kết quả • Outbox</tspan>
+  </text>
+  <rect x="2000" y="540" width="500" height="220" rx="13" fill="#EAF2FC" stroke="#9CB1C4" stroke-width="2" />
+  <text x="2250.0" y="606.5" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="2250.0" dy="0">Thông báo nội bộ</tspan>
+  </text>
+  <text x="2250.0" y="652.5" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="2250.0" dy="0">/api/thong-bao</tspan>
+    <tspan x="2250.0" dy="32">Gửi tin • Hộp thư • Đã đọc</tspan>
+    <tspan x="2250.0" dy="32">Nhận sự kiện và chống trùng</tspan>
+  </text>
+  <polyline points="2250,760 2250,885" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="2250,885 2242.6239764350016,869.6835292456589 2257.3760235649984,869.6835292456589" fill="#31648D" />
+  <rect x="2162.0078125" y="795" width="175.984375" height="37" fill="#FFFFFF" />
+  <text x="2250" y="822" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="2250" dy="0">SQL / EF Core</tspan>
+  </text>
+  <rect x="2000" y="885" width="500" height="160" rx="13" fill="#EDF6EF" stroke="#9CB1C4" stroke-width="2" />
+  <text x="2250.0" y="937.0" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="2250.0" dy="0">Database Thông báo</tspan>
+  </text>
+  <text x="2250.0" y="983.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="2250.0" dy="0">Nội dung • Người nhận • Đã đọc</tspan>
+    <tspan x="2250.0" dy="32">Lịch sử • Mã sự kiện đã xử lý</tspan>
+  </text>
+  <rect x="80" y="1240" width="820" height="200" rx="13" fill="#ECF6F8" stroke="#9CB1C4" stroke-width="2" />
+  <text x="490.0" y="1293.5" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="490.0" dy="0">Redis • Bộ nhớ đệm dùng chung</tspan>
+  </text>
+  <text x="490.0" y="1340.5" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="490.0" dy="0">Cache-aside: danh mục phòng ban / chức vụ</tspan>
+    <tspan x="490.0" dy="34">Khóa có tiền tố nhan-su: • TTL • Xóa cache sau cập nhật</tspan>
+    <tspan x="490.0" dy="34">Redis lỗi → service đọc SQL Server</tspan>
+  </text>
+  <polyline points="80,650 35,650 35,1340 80,1340" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polygon points="80,1340 64.68352924565887,1347.3760235649984 64.68352924565887,1332.6239764350016" fill="#31648D" />
+  <rect x="228.5" y="1147" width="213.0" height="40" fill="#FFFFFF" />
+  <text x="335" y="1176" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="335" dy="0">GET / SET / DEL</tspan>
+  </text>
+  <rect x="1230" y="1240" width="810" height="200" rx="13" fill="#F2ECF9" stroke="#9CB1C4" stroke-width="2" />
+  <text x="1635.0" y="1293.5" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#162C43" text-anchor="middle">
+    <tspan x="1635.0" dy="0">RabbitMQ • Trao đổi sự kiện</tspan>
+  </text>
+  <text x="1635.0" y="1340.5" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1635.0" dy="0">Exchange theo chủ đề → Hàng đợi Thông báo</tspan>
+    <tspan x="1635.0" dy="34">Outbox → Publish confirm → Consumer → ACK</tspan>
+    <tspan x="1635.0" dy="34">Gửi lại có giới hạn • Hàng đợi lỗi DLQ</tspan>
+  </text>
+  <polyline points="580,700 630,700 630,1145" fill="none" stroke="#7957A4" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polyline points="1220,700 1270,700 1270,1145" fill="none" stroke="#7957A4" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polyline points="1860,700 1910,700 1910,1145" fill="none" stroke="#7957A4" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polyline points="630,1145 1910,1145" fill="none" stroke="#7957A4" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polyline points="1635,1145 1635,1240" fill="none" stroke="#7957A4" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polygon points="1635,1240 1627.6239764350016,1224.683529245659 1642.3760235649984,1224.683529245659" fill="#7957A4" />
+  <rect x="1205.5" y="1090" width="589.0" height="37" fill="#FFFFFF" />
+  <text x="1500" y="1117" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="1500" dy="0">Sự kiện từ 3 service • Có Outbox trong từng database</tspan>
+  </text>
+  <polyline points="2040,1340 2550,1340 2550,650 2500,650" fill="none" stroke="#7957A4" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polygon points="2500,650 2515.316470754341,642.6239764350015 2515.316470754341,657.3760235649985" fill="#7957A4" />
+  <rect x="2130.5" y="1207" width="309.0" height="70" fill="#FFFFFF" />
+  <text x="2285" y="1235" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="middle">
+    <tspan x="2285" dy="0">Consumer của Thông báo</tspan>
+    <tspan x="2285" dy="32">Lưu DB xong mới ACK</tspan>
+  </text>
+  <text x="80" y="1530" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#162C43" text-anchor="start">
+    <tspan x="80" dy="0">REST nội bộ: Nghỉ phép → Nhân sự để xác định người duyệt; Nhân sự ↔ Dự án để tiếp nhận và kiểm tra thành viên.</tspan>
+  </text>
+  <text x="80" y="1582" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#162C43" text-anchor="start">
+    <tspan x="80" dy="0">Các service kiểm tra quyền với tài nguyên; chỉ service sở hữu được ghi database tương ứng. SQL Server có thể chứa 4 database riêng.</tspan>
+  </text>
+  <polyline points="80,1640 175,1640" fill="none" stroke="#31648D" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="175,1640 159.68352924565886,1647.3760235649984 159.68352924565886,1632.6239764350016" fill="#31648D" />
+  <text x="195" y="1648" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="start">
+    <tspan x="195" dy="0">Yêu cầu / dữ liệu đồng bộ</tspan>
+  </text>
+  <polyline points="800,1640 895,1640" fill="none" stroke="#7957A4" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" />
+  <polygon points="895,1640 879.6835292456589,1647.3760235649984 879.6835292456589,1632.6239764350016" fill="#7957A4" />
+  <text x="915" y="1648" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#162C43" text-anchor="start">
+    <tspan x="915" dy="0">Sự kiện bất đồng bộ</tspan>
+  </text>
+  <text x="1650" y="1648" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#4D6277" text-anchor="start">
+    <tspan x="1650" dy="0">Gateway không thực hiện quyết định nghiệp vụ</tspan>
+  </text>
+</svg>

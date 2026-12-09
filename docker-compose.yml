@@ -1,0 +1,49 @@
+name: nhansu-moi
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MAT_KHAU_SQL:?Chay Scripts/KhoiTaoMoiTruong.ps1 truoc}
+    ports:
+      - "127.0.0.1:14335:1433"
+    volumes:
+      - dulieu-sql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+  redis:
+    image: redis:7-alpine
+    environment:
+      MAT_KHAU_REDIS: ${MAT_KHAU_REDIS:?Chay Scripts/KhoiTaoMoiTruong.ps1 truoc}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$MAT_KHAU_REDIS\""]
+    ports:
+      - "127.0.0.1:6381:6379"
+    volumes:
+      - dulieu-redis:/data
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: nhansu
+      RABBITMQ_DEFAULT_PASS: ${MAT_KHAU_RABBITMQ:?Chay Scripts/KhoiTaoMoiTruong.ps1 truoc}
+    ports:
+      - "127.0.0.1:5673:5672"
+      - "127.0.0.1:15674:15672"
+    volumes:
+      - dulieu-rabbitmq:/var/lib/rabbitmq
+  coturn:
+    profiles: ["cuoc-goi"]
+    image: coturn/coturn:latest
+    ports:
+      - "127.0.0.1:3479:3478/tcp"
+      - "127.0.0.1:3479:3478/udp"
+      - "127.0.0.1:49160-49200:49160-49200/udp"
+    volumes:
+      - ./docker/coturn/turnserver.local.conf:/etc/coturn/turnserver.conf:ro
+volumes:
+  dulieu-sql:
+  dulieu-redis:
+  dulieu-rabbitmq:

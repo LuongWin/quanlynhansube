@@ -1,0 +1,41 @@
+# Quản lý nhân sự — Backend
+
+Bản nền dự án mới của nhóm 4 người, kế thừa mã nguồn HRM. Backend hiện vẫn dùng một API và database nền; **chưa tách 4 service**. Kiến trúc đích gồm Nhân sự, Nghỉ phép, Dự án và công việc, Thông báo, cùng API Gateway.
+
+## Chuẩn bị trên từng máy
+
+Cần Git, .NET SDK 8 và runtime ASP.NET Core 8, PowerShell, Docker Desktop chạy Linux containers. Clone BE và repo `quanlynhanfe` thành hai thư mục cạnh nhau. Mỗi máy tự tạo dữ liệu và mật khẩu; không sao chép `.env` hoặc database của người khác.
+
+Tại thư mục gốc BE, chạy bằng PowerShell:
+
+```powershell
+./Scripts/KhoiTaoMoiTruong.ps1
+docker compose up -d --wait
+dotnet restore src/Backend/QuanLyNhanSuHRM.sln
+dotnet build src/Backend/QuanLyNhanSuHRM.sln --no-restore
+Set-Location src/Backend/HRM.Api
+dotnet run --launch-profile http
+```
+
+Script sinh mật khẩu/khóa ngẫu nhiên, tạo `.env`, `appsettings.Development.json` và `turnserver.local.conf`. Chạy lại không đổi cấu hình đã tạo. Cấu hình Development cũ được sao lưu vào `KiemTraChay/` trước khi tạo mới. Không commit các file local này.
+
+API: `http://localhost:5214`; Swagger: `http://localhost:5214/swagger`. Khi khởi động, API tự chạy migration và seed; cấu hình mới dùng database `NhanSuMoiNen`. Tài khoản demo được seed là `admin` / `Admin@123`, chỉ phục vụ phát triển cục bộ.
+
+| Thành phần | Địa chỉ trên máy |
+| --- | --- |
+| SQL Server | `127.0.0.1,14335` |
+| Redis | `127.0.0.1:6381` |
+| RabbitMQ | `127.0.0.1:5673` |
+| RabbitMQ quản trị | `http://127.0.0.1:15674`, tài khoản `nhansu`, mật khẩu trong `.env` |
+
+Compose dùng project `nhansu-moi` và volume riêng. Nếu cổng bị chiếm, đổi đồng thời cổng trong Compose và cấu hình Development. `docker compose stop` dừng container và giữ dữ liệu. Không dùng `down -v` nếu muốn giữ dữ liệu.
+
+Compose hiện chỉ khởi động hạ tầng; BE và FE chạy bằng SDK/Node. Đóng gói toàn bộ 4 service và Gateway thuộc giai đoạn sau. Coturn là chức năng cũ tùy chọn: `docker compose --profile cuoc-goi up -d`; chưa kiểm chứng cuộc gọi khác máy. Google OAuth, SMTP và sao lưu tự động chưa cấu hình cho dự án mới. Các script/tài liệu cũ có thể mô tả máy và chức năng của base trước; dùng README này để chạy bản mới.
+
+## Làm việc qua Git
+
+Mỗi người cấu hình đúng tên/email, cập nhật `main`, tạo nhánh theo công việc, commit và mở Pull Request. Không đẩy mật khẩu, token, `.env`, backup database, file upload, `bin/`, `obj/` hay thư viện tải về. Giữ migration và cấu hình mẫu trong Git.
+
+## Trạng thái
+
+Đây là mốc chuẩn bị mã nguồn và cấu hình để chia sẻ. Build không đồng nghĩa đã kiểm thử tích hợp SQL Server/RabbitMQ; cần xác nhận chạy và đăng nhập trước khi tách service.

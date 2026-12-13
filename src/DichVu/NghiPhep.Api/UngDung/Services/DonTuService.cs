@@ -159,7 +159,7 @@ public sealed partial class DonTuService(
         await donViCongViec.LuuAsync(huy);
     }
 
-    public async Task<object> LayLichSuAsync(
+    public async Task<LichSuDonTuResponse[]> LayLichSuAsync(
         Guid id,
         Guid nhanVienId,
         bool laQuanTri,
@@ -169,15 +169,19 @@ public sealed partial class DonTuService(
         if (!laQuanTri && don.NhanVienId != nhanVienId && don.NguoiDuyetId != nhanVienId)
             throw new LoiNghiepVuException(403, "Bạn không có quyền xem lịch sử đơn này.");
         return (await khoDonTu.LayLichSuAsync(id, huy))
-            .Select(l => new
-            {
+            .Select(l => new LichSuDonTuResponse(
                 l.Id,
+                l.DonTuId,
                 l.NguoiThucHienId,
+                l.NguoiThucHienId == don.NhanVienId
+                    ? don.TenNhanVien
+                    : l.NguoiThucHienId == don.NguoiDuyetId && !string.IsNullOrWhiteSpace(don.TenNguoiDuyet)
+                        ? don.TenNguoiDuyet
+                        : "Quản trị viên",
                 l.HanhDong,
-                TrangThai = l.TrangThai.ToString(),
+                l.TrangThai.ToString(),
                 l.GhiChu,
-                l.ThoiDiem
-            })
+                l.ThoiDiem))
             .ToArray();
     }
 

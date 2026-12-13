@@ -11,5 +11,5 @@ public interface IDonTuService
     Task<object> LayChoDuyetAsync(Guid nhanVienId, bool laQuanTri, TrangThaiDon? trangThai, int trang, int soLuong, CancellationToken huy);
     Task<DonTuResponse> DuyetAsync(Guid id, Guid nguoiDuyetId, bool laQuanTri, DuyetDonTuRequest yeuCau, string? phienBan, CancellationToken huy);
     Task HuyAsync(Guid id, Guid nhanVienId, string? phienBan, CancellationToken huy);
-    Task<object> LayLichSuAsync(Guid id, Guid nhanVienId, bool laQuanTri, CancellationToken huy);
+    Task<LichSuDonTuResponse[]> LayLichSuAsync(Guid id, Guid nhanVienId, bool laQuanTri, CancellationToken huy);
 }

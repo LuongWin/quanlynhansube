@@ -12,6 +12,8 @@ public sealed record DonTuResponse(Guid Id, Guid NhanVienId, string TenNhanVien,
     string LoaiDon, DateTime TuNgay, DateTime DenNgay, double SoNgayNghi, string LyDo,
     string TrangThaiDon, DateTime? NgayDuyet, string? GhiChuCuaNguoiDuyet, DateTime NgayTao,
     string PhienBan);
+public sealed record LichSuDonTuResponse(Guid Id, Guid DonTuId, Guid NguoiThucHienId,
+    string TenNguoiThucHien, string HanhDong, string TrangThai, string? GhiChu, DateTime ThoiDiem);
 
 public sealed class LoiNghiepVuException(int maHttp, string thongBao) : Exception(thongBao)
 {

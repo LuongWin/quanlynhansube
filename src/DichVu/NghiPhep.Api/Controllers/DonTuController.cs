@@ -73,6 +73,7 @@ public sealed class DonTuController(IDonTuService donTu, ITienTrinhThongBaoServi
     }
 
     [HttpGet("{id:guid}/lich-su")]
+    [ProducesResponseType(typeof(LichSuDonTuResponse[]), 200)]
     public async Task<IActionResult> LayLichSuAsync(Guid id, CancellationToken huy) =>
         Ok(await donTu.LayLichSuAsync(id, NhanVienId, LaQuanTri, huy));
 

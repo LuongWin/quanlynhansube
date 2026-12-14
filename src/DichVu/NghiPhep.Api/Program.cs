@@ -7,6 +7,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.IdentityModel.Tokens;
 using NghiPhep.Api;
 using NghiPhep.Api.UngDung;
+using NghiPhep.Api.TiepNhan;
 
 var builder = WebApplication.CreateBuilder(args);
 var dangKhoiTao = args.Contains("--khoi-tao-db");
@@ -24,6 +25,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<DonTuService>();
+builder.Services.AddScoped<TienTrinhThongBaoService>();
 builder.Services.AddHttpClient<NhanSuClient>(http =>
 {
     http.BaseAddress = new Uri(builder.Configuration["LienService:NhanSuUrl"] ?? "http://localhost:5215/");
@@ -57,16 +59,26 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 builder.Services.AddAuthorization();
 builder.Services.AddMassTransit(cauHinh =>
 {
+    cauHinh.AddConsumer<XacNhanThongBaoConsumer>();
     cauHinh.AddEntityFrameworkOutbox<DuLieuDichVu>(outbox =>
     {
         outbox.UseSqlServer(); outbox.UseBusOutbox(); outbox.QueryDelay = TimeSpan.FromSeconds(1);
     });
-    cauHinh.UsingRabbitMq((nguCanh, bus) => bus.Host(builder.Configuration["RabbitMq:Host"]!,
+    cauHinh.UsingRabbitMq((nguCanh, bus) =>
+    {
+        bus.Host(builder.Configuration["RabbitMq:Host"]!,
         builder.Configuration.GetValue<ushort>("RabbitMq:Port"), "/", taiKhoan =>
         {
             taiKhoan.Username(builder.Configuration["RabbitMq:Username"]!);
             taiKhoan.Password(builder.Configuration["RabbitMq:Password"]!);
-        }));
+        });
+        bus.ReceiveEndpoint("nhansu-moi-nghiphep-xacnhan-thongbao", hangDoi =>
+        {
+            hangDoi.UseMessageRetry(r => r.Intervals(200, 1000, 3000));
+            hangDoi.UseEntityFrameworkOutbox<DuLieuDichVu>(nguCanh);
+            hangDoi.ConfigureConsumer<XacNhanThongBaoConsumer>(nguCanh);
+        });
+    });
 });
 var app = builder.Build();
 app.Use(async (nguCanh, tiepTheo) =>

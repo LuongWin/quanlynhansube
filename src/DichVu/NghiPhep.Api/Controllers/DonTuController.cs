@@ -6,7 +6,7 @@ namespace NghiPhep.Api.Controllers;
 
 /// <summary>API đơn từ tương thích FE; định danh lấy từ JWT, không nhận người nộp từ body.</summary>
 [ApiController, Authorize, Route("api/don-tu")]
-public sealed class DonTuController(DonTuService donTu) : ControllerBase
+public sealed class DonTuController(DonTuService donTu, TienTrinhThongBaoService tienTrinh) : ControllerBase
 {
     private Guid NhanVienId => Guid.TryParse(User.FindFirstValue("NhanVienId"), out var id) && id != Guid.Empty
         ? id : throw new LoiNghiepVuException(403, "Tài khoản chưa gắn hồ sơ nhân viên.");
@@ -44,4 +44,20 @@ public sealed class DonTuController(DonTuService donTu) : ControllerBase
     [HttpGet("{id:guid}/lich-su")]
     public async Task<IActionResult> LayLichSuAsync(Guid id, CancellationToken huy) =>
         Ok(await donTu.LayLichSuAsync(id, NhanVienId, LaQuanTri, huy));
+
+    /// <summary>Tra cứu trạng thái chờ hoặc hoàn tất của từng bước gửi thông báo.</summary>
+    [HttpGet("{id:guid}/tien-trinh-thong-bao")]
+    [ProducesResponseType(typeof(TienTrinhThongBaoResponse[]), 200)]
+    public async Task<IActionResult> LayTienTrinhAsync(Guid id, CancellationToken huy) =>
+        Ok(await tienTrinh.LayAsync(id, NhanVienId, LaQuanTri, huy));
+
+    /// <summary>Thử lại một bước chưa xác nhận bằng cùng mã sự kiện; trả 202 nếu còn chờ.</summary>
+    [HttpPost("{id:guid}/tien-trinh-thong-bao/{maSuKien:guid}/thu-lai")]
+    [ProducesResponseType(typeof(TienTrinhThongBaoResponse), 202)]
+    [ProducesResponseType(typeof(TienTrinhThongBaoResponse), 200)]
+    public async Task<IActionResult> ThuLaiThongBaoAsync(Guid id, Guid maSuKien, CancellationToken huy)
+    {
+        var kq = await tienTrinh.ThuLaiAsync(id, maSuKien, NhanVienId, LaQuanTri, huy);
+        return kq.TrangThai == "COMPLETED" ? Ok(kq) : AcceptedAtAction(nameof(LayTienTrinhAsync).Replace("Async", ""), new { id }, kq);
+    }
 }

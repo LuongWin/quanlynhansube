@@ -1,6 +1,6 @@
 # Chạy Gateway và bốn API — mốc chuyển Nhân sự
 
-Cập nhật 14/12/2026. Đã chuyển đăng nhập, tài khoản, hồ sơ, phòng ban, chức vụ và cấu hình tổ chức sang API Nhân sự. Ba API Nghỉ phép, Dự án, Thông báo có khung/database/migration/healthcheck, chưa có nghiệp vụ; route tương ứng trả HTTP 501. Bản nền nguyên khối vẫn ở `src/Backend/` và tag `ban-nen-chay-on`.
+Cập nhật 14/12/2026. Đã chuyển đăng nhập, tài khoản, hồ sơ, phòng ban, chức vụ và cấu hình tổ chức sang API Nhân sự; đã chuyển nộp/duyệt/từ chối/hủy đơn và lịch sử sang API Nghỉ phép. Dự án và Thông báo còn là khung, route nghiệp vụ trả 501. Bản nền nguyên khối vẫn ở `src/Backend/` và tag `ban-nen-chay-on`.
 
 ## Dựng bằng Docker
 
@@ -24,14 +24,14 @@ npm ci
 npm start
 ```
 
-Mở **http://localhost:4200**, demo **admin / Admin@123** (chỉ phát triển). FE gọi **http://localhost:5214/api** qua Gateway. `chiNhanSu: true` trong hai file môi trường FE đưa người dùng vào trang Nhân sự, ngừng gọi dashboard/SignalR chưa chuyển và hiển thị trạng thái cho các trang sắp mở.
+Mở **http://localhost:4200**, demo **admin / Admin@123** (chỉ phát triển). FE gọi **http://localhost:5214/api** qua Gateway. `chiNhanSu: true` vẫn giữ chế độ chuyển từng phần (không gọi dashboard/SignalR chưa có); `moNghiPhep: true` mở trang Đơn từ. Muốn thử nộp đơn, tạo nhân viên có quản lý trực tiếp hoặc trưởng phòng hợp lệ; tài khoản admin seed chưa có người duyệt nên không dùng làm người nộp mẫu.
 
 ## Dữ liệu và cấu hình
 
 | API | Database | Trạng thái |
 | --- | --- | --- |
 | Nhân sự | `NhanSuMoiNhanSu` | 9 bảng ứng dụng + 3 bảng MassTransit + lịch sử migration; seed demo riêng |
-| Nghỉ phép | `NhanSuMoiNghiPhep` | Chỉ migration khởi tạo, chưa có bảng nghiệp vụ |
+| Nghỉ phép | `NhanSuMoiNghiPhep` | DonTu, LichSuDonTu, ba bảng MassTransit và lịch sử migration; hai migration |
 | Dự án | `NhanSuMoiDuAn` | Chỉ migration khởi tạo, chưa có bảng nghiệp vụ |
 | Thông báo | `NhanSuMoiThongBao` | Chỉ migration khởi tạo, chưa có bảng nghiệp vụ |
 
@@ -47,9 +47,18 @@ SQL Server local `127.0.0.1,14335`; Redis `127.0.0.1:6381`; RabbitMQ `127.0.0.1:
 docker compose --env-file .env.bon-service -f docker-compose.yml -f docker-compose.bon-service.yml ps -a
 docker compose --env-file .env.bon-service -f docker-compose.yml -f docker-compose.bon-service.yml logs --tail 80 nhansu gateway
 pwsh -NoProfile -File ./Scripts/KiemTraNhanSu.ps1
+pwsh -NoProfile -File ./Scripts/KiemTraNghiPhep.ps1
 ```
 
 Gateway: `/health/live`; `/health/nhansu`, `/health/nghiphep`, `/health/duan`, `/health/thongbao` đi tới probe DB từng API. Probe xác nhận HTTP/database, không thay thế kiểm tra toàn bộ bus/cache/nghiệp vụ. Script smoke tạo dữ liệu thử `KN...` trong DB Nhân sự; lưu kết quả local ở `KiemTraChay/KetQuaKiemTraNhanSu.json`. Không dùng trên dữ liệu thật.
+
+Kịch bản Nghỉ phép tạo cả dữ liệu giả lập trong DB Nhân sự và DB Nghỉ phép, lưu kết quả tại `KiemTraChay/KetQuaKiemTraNghiPhep.json`. Sau khi chạy kịch bản đó, có thể thử ngắt riêng các phụ thuộc trên stack Docker phát triển:
+
+```powershell
+pwsh -NoProfile -File ./Scripts/KiemTraPhuThuocNghiPhep.ps1 -ThuNgatPhuThuoc
+```
+
+Script tạm dừng Nhân sự/RabbitMQ của project `nhansu-moi` và tự khôi phục trong `finally`; chỉ chạy khi không ai đang dùng môi trường này. Không chạy đồng thời với các bộ test khác. Kết quả nằm ở `KiemTraChay/KetQuaPhuThuocNghiPhep.json`; fixture/tokens ở `NghiPhepLocal.json` không commit.
 
 Dừng các API Docker, giữ hạ tầng/dữ liệu:
 
@@ -75,9 +84,14 @@ Muốn tạo migration tiếp theo, vào `src/DichVu`, chạy `dotnet tool resto
 
 - `src/DichVu/BonService.sln`: solution năm API, không tham chiếu project nguyên khối.
 - `NhanSu.Api/`: Controllers, UngDung, Mien, HaTang, DuLieu, Migrations. Giữ namespace HRM của base nhưng biên dịch mã riêng, bỏ entity/navigation xuyên biên.
+- `NghiPhep.Api/`: xử lý đơn/lịch sử/outbox trên DB riêng. `HopDong.LienService/` chỉ chứa DTO và sự kiện, không chứa entity/repository.
 - `docker-compose.bon-service.yml`, `docker/Dockerfile.DichVu`: đóng gói cùng Compose hạ tầng.
 - [Kết quả kiểm chứng](KetQuaTachNhanSu.md); [bản chia dữ liệu/API](PhanChiaBonService.md).
 
-Chưa chuyển Nghỉ phép/Dự án/Thông báo, dashboard tổng hợp hoặc chat/cuộc gọi/chấm công/sao lưu. Chưa kiểm thử đầy đủ upload/Excel, SMTP/OAuth thật hay scan file trên Linux. Khi mở ba API còn lại phải tích hợp xác minh JWT, thu hồi token và quyền theo tài nguyên.
+Chưa chuyển Dự án/Thông báo, dashboard tổng hợp hoặc chat/cuộc gọi/chấm công/sao lưu. Chưa kiểm thử đầy đủ upload/Excel, SMTP/OAuth thật hay scan file trên Linux. Nghỉ phép đã tích hợp JWT/thu hồi token; khi mở hai API còn lại phải tích hợp tương tự và kiểm tra quyền theo tài nguyên.
 
-Mỗi thành viên dùng danh tính Git của mình, làm việc trên nhánh và commit phần mình. Bản tách đang lưu cục bộ; chưa push lên GitHub theo thống nhất.
+`KhoiTaoBonService.ps1` bổ sung khóa nội bộ Nghỉ phép nếu chưa có, giữ khóa/mật khẩu đã tạo. Nếu cập nhật từ mốc Nhân sự, chạy lại script này rồi rebuild Compose. Nhân sự và Nghỉ phép nhận `LienService__KhoaNghiPhep`; riêng Nghỉ phép nhận `LienService__NhanSuUrl`. Gateway không proxy `/noi-bo/*`. Chỉ người có cả JWT hợp lệ và khóa service mới gọi được endpoint nội bộ.
+
+Chi tiết quy tắc, idempotency, rowversion, lịch sử và giới hạn outbox: [kết quả chuyển Nghỉ phép](KetQuaTachNghiPhep.md).
+
+Mỗi thành viên dùng danh tính Git của mình, làm việc trên nhánh và commit phần mình. Mốc `khung-bon-service-nhan-su` đã push GitHub; phần Nghỉ phép mới lưu cục bộ theo yêu cầu, chưa push.

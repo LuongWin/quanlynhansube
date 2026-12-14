@@ -107,11 +107,18 @@ public sealed class DonTuService(DuLieuDichVu duLieu, NhanSuClient nhanSu, IPubl
     {
         duLieu.LichSuDonTu.Add(new LichSuDonTu { DonTuId = don.Id, NguoiThucHienId = nguoiThucHienId,
             HanhDong = hanhDong, TrangThai = don.TrangThaiDon, GhiChu = ghiChu?.Trim() });
-        await phatSuKien.Publish(new DonTuThayDoiEvent(Guid.NewGuid(), 1, DateTime.UtcNow, don.Id, hanhDong,
+        var suKien = new DonTuThayDoiEvent(Guid.NewGuid(), 1, DateTime.UtcNow, don.Id, hanhDong,
             don.NhanVienId, don.NguoiDuyetId, nguoiThucHienId,
             hanhDong == "Huy" ? new[] { don.NguoiDuyetId, don.NhanVienId }.Distinct().ToArray()
                 : [hanhDong == "Tao" ? don.NguoiDuyetId : don.NhanVienId],
-            don.TrangThaiDon.ToString(), don.MaYeuCau ?? don.Id.ToString()), huy);
+            don.TrangThaiDon.ToString(), don.MaYeuCau ?? don.Id.ToString());
+        duLieu.TienTrinhThongBaoDonTu.Add(new()
+        {
+            MaSuKien = suKien.MaSuKien, DonTuId = don.Id, HanhDong = hanhDong,
+            NgayTao = suKien.ThoiDiemPhatSinh, LanGuiCuoi = suKien.ThoiDiemPhatSinh,
+            NoiDungSuKien = JsonSerializer.Serialize(suKien)
+        });
+        await phatSuKien.Publish(suKien, huy);
     }
 
     /// <summary>Phân trang có giới hạn và thứ tự ổn định.</summary>

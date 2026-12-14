@@ -28,6 +28,10 @@ if (-not $biMat.ContainsKey('KhoaNoiBoDuAn')) {
     $biMat.KhoaNoiBoDuAn = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
     $biMat | ConvertTo-Json -Depth 8 | Set-Content $tepBiMat
 }
+if (-not $biMat.ContainsKey('KhoaNoiBoThongBao')) {
+    $biMat.KhoaNoiBoThongBao = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    $biMat | ConvertTo-Json -Depth 8 | Set-Content $tepBiMat
+}
 $lenhSql = [Collections.Generic.List[string]]::new()
 $lenhSql.Add('USE master;')
 $lenhSql.Add('GO')
@@ -37,6 +41,7 @@ $envDocker.Add("KHOA_JWT_BON_SERVICE=$($biMat.Jwt)")
 $envDocker.Add("KHOA_MA_HOA_BON_SERVICE=$($nen.Security.EncryptionKey)")
 $envDocker.Add("KHOA_NOI_BO_NGHI_PHEP=$($biMat.KhoaNoiBoNghiPhep)")
 $envDocker.Add("KHOA_NOI_BO_DU_AN=$($biMat.KhoaNoiBoDuAn)")
+$envDocker.Add("KHOA_NOI_BO_THONG_BAO=$($biMat.KhoaNoiBoThongBao)")
 foreach ($ten in @('NhanSu','NghiPhep','DuAn','ThongBao')) {
     $database = "NhanSuMoi$ten"
     $taiKhoan = "api_$ten"
@@ -60,7 +65,7 @@ foreach ($ten in @('NhanSu','NghiPhep','DuAn','ThongBao')) {
         ConnectionStrings = @{ DefaultConnection = "Server=127.0.0.1,14335;Database=$database;User Id=$taiKhoan;Password=$matKhau;TrustServerCertificate=True;Encrypt=False"; Redis=$nen.ConnectionStrings.Redis }
         Jwt = @{ Key=$biMat.Jwt; Issuer='NhanSuMoi.NhanSu'; Audience='NhanSuMoi.BonService'; ExpireMinutes=60 }
         Security = $nen.Security; EncryptionSettings=$nen.EncryptionSettings; RabbitMq=$nen.RabbitMq
-        LienService = @{KhoaNghiPhep=$biMat.KhoaNoiBoNghiPhep;KhoaDuAn=$biMat.KhoaNoiBoDuAn;NhanSuUrl='http://localhost:5215/'}
+        LienService = @{KhoaNghiPhep=$biMat.KhoaNoiBoNghiPhep;KhoaDuAn=$biMat.KhoaNoiBoDuAn;KhoaThongBao=$biMat.KhoaNoiBoThongBao;NhanSuUrl='http://localhost:5215/';DuAnUrl='http://localhost:5217/'}
     }
     $local | ConvertTo-Json -Depth 12 | Set-Content (Join-Path $gocDuAn "src/DichVu/$ten.Api/appsettings.Development.json")
     $envDocker.Add("MAT_KHAU_API_$($ten.ToUpperInvariant())=$matKhau")
@@ -76,3 +81,4 @@ try {
     Write-Host 'Đã chuẩn bị bốn database và bốn cặp user ứng dụng/migration.'
 }
 finally { Pop-Location }
+

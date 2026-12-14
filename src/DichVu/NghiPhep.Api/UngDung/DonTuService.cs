@@ -109,7 +109,9 @@ public sealed class DonTuService(DuLieuDichVu duLieu, NhanSuClient nhanSu, IPubl
             HanhDong = hanhDong, TrangThai = don.TrangThaiDon, GhiChu = ghiChu?.Trim() });
         await phatSuKien.Publish(new DonTuThayDoiEvent(Guid.NewGuid(), 1, DateTime.UtcNow, don.Id, hanhDong,
             don.NhanVienId, don.NguoiDuyetId, nguoiThucHienId,
-            [hanhDong == "Tao" ? don.NguoiDuyetId : don.NhanVienId], don.TrangThaiDon.ToString(), don.MaYeuCau ?? don.Id.ToString()), huy);
+            hanhDong == "Huy" ? new[] { don.NguoiDuyetId, don.NhanVienId }.Distinct().ToArray()
+                : [hanhDong == "Tao" ? don.NguoiDuyetId : don.NhanVienId],
+            don.TrangThaiDon.ToString(), don.MaYeuCau ?? don.Id.ToString()), huy);
     }
 
     /// <summary>Phân trang có giới hạn và thứ tự ổn định.</summary>

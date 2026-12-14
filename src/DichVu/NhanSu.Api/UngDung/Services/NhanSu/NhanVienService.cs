@@ -12,6 +12,7 @@ using MassTransit;
 using HRM.Application.Events;
 using HRM.Application.DTOs.Excel;
 using Microsoft.Extensions.Logging;
+using NhanSuMoi.HopDong;
 
 /// <summary>
 /// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ NhanVienService.
@@ -749,39 +750,11 @@ namespace HRM.Application.Services
                 await nhatKyRepo.AddAsync(nhatKy);
                 await _donViCongViec.SaveChangesAsync();
 
+                // Thông báo chào mừng thuộc service Thông báo; outbox lưu cùng hồ sơ, không phát thông tin đăng nhập.
+                await _publishEndpoint.Publish(new NhanSuThayDoiEvent(Guid.NewGuid(), 1, DateTime.UtcNow,
+                    nhanVien.Id, "Tao", [nhanVien.Id], nhanVien.Id.ToString()));
+                await _donViCongViec.SaveChangesAsync();
                 await _donViCongViec.CommitTransactionAsync();
-
-                // 6. Gửi email trực tiếp (không qua RabbitMQ để đảm bảo gửi được ngay)
-                _ = Task.Run(async () =>
-                {
-                    try
-                    {
-                        var subject = "Chào mừng bạn gia nhập công ty - HRM System";
-                        var body = $@"<h2>Xin chào <b>{nhanVien.HoTen}</b>,</h2>
-<p>Tài khoản của bạn đã được tạo thành công trên Hệ thống Quản lý Nhân sự <b>HRM</b>.</p>
-<table border='1' cellpadding='10' cellspacing='0' style='border-collapse:collapse; font-family:Arial;'>
-    <tr style='background:#f2f2f2;'><td><b>Tên đăng nhập</b></td><td><b>{taiKhoan.TenDangNhap}</b></td></tr>
-    <tr><td><b>Mật khẩu tạm thời</b></td><td><b>{rawPassword}</b></td></tr>
-</table>
-<br/><p style='color:red;'><b> Lưu ý:</b> Vui lòng đổi mật khẩu ngay trong lần đăng nhập đầu tiên.</p>
-<p>Trân trọng,<br/><b>HRM System</b></p>";
-                        await _emailService.SendEmailAsync(taiKhoan.Email, subject, body);
-                        _logger.LogInformation(" Gửi email chào mừng thành công tới {Email}", taiKhoan.Email);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, " Lỗi gửi email chào mừng tới {Email}", taiKhoan.Email);
-                    }
-                });
-
-                // 7. (Giữ lại) Publish event cho các consumer khác nếu cần
-                await _publishEndpoint.Publish(new TaiKhoanMoiDuocTaoEvent
-                {
-                    Email = taiKhoan.Email,
-                    HoTen = nhanVien.HoTen,
-                    TenDangNhap = taiKhoan.TenDangNhap
-                });
-
                 return new TaoNhanVienResponse
                 {
                     NhanVienId = nhanVien.Id,
@@ -1053,6 +1026,8 @@ namespace HRM.Application.Services
                 }
 
                 // Lưu tất cả thay đổi đồng bộ
+                await _publishEndpoint.Publish(new NhanSuThayDoiEvent(Guid.NewGuid(), 1, DateTime.UtcNow,
+                    nhanVien.Id, "CapNhat", [nhanVien.Id], nhanVien.Id.ToString()));
                 await _donViCongViec.SaveChangesAsync();
                 await _donViCongViec.CommitTransactionAsync();
 
@@ -1575,3 +1550,4 @@ namespace HRM.Application.Services
         }
     }
 }
+

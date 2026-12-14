@@ -9,6 +9,8 @@ using HRM.Application.Interfaces.Caching;
 using HRM.Application.Interfaces.Services;
 using HRM.Application.Helpers;
 using HRM.Domain.Entities;
+using MassTransit;
+using NhanSuMoi.HopDong;
 
 /// <summary>
 /// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ TaiKhoanService.
@@ -19,11 +21,13 @@ namespace HRM.Application.Services
     {
         private readonly IDonViCongViec _donViCongViec;
         private readonly ICacheService _cacheService;
+        private readonly IPublishEndpoint _phatSuKien;
 
-        public TaiKhoanService(IDonViCongViec donViCongViec, ICacheService cacheService)
+        public TaiKhoanService(IDonViCongViec donViCongViec, ICacheService cacheService, IPublishEndpoint phatSuKien)
         {
             _donViCongViec = donViCongViec;
             _cacheService = cacheService;
+            _phatSuKien = phatSuKien;
         }
 
         /// <summary>
@@ -83,9 +87,8 @@ namespace HRM.Application.Services
 
             // Lưu tài khoản
             await taiKhoanRepo.AddAsync(taiKhoanMoi);
-            await _donViCongViec.SaveChangesAsync();
 
-            // Tạo NhanVien liên kết
+            // Tạo Nhân viên liên kết và lưu cùng tài khoản/outbox trong một lần SaveChanges.
             await TaoNhanVienAsync(taiKhoanMoi.Id, request);
 
             return new TaoTaiKhoanResponse
@@ -487,6 +490,8 @@ namespace HRM.Application.Services
             }
 
             await nhanVienRepo.AddAsync(nhanVienMoi);
+            await _phatSuKien.Publish(new NhanSuThayDoiEvent(Guid.NewGuid(), 1, DateTime.UtcNow,
+                nhanVienMoi.Id, "Tao", [nhanVienMoi.Id], nhanVienMoi.Id.ToString()));
             await _donViCongViec.SaveChangesAsync();
         }
 

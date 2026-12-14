@@ -6,6 +6,7 @@ services:
       dockerfile: docker/Dockerfile.DichVu
       args: { DU_AN: NhanSu.Api }
     environment:
+      LienService__KhoaThongBao: ${KHOA_NOI_BO_THONG_BAO}
       LienService__KhoaDuAn: ${KHOA_NOI_BO_DU_AN}
       LienService__KhoaNghiPhep: ${KHOA_NOI_BO_NGHI_PHEP}
       ASPNETCORE_ENVIRONMENT: Development
@@ -90,6 +91,7 @@ services:
       dockerfile: docker/Dockerfile.DichVu
       args: { DU_AN: DuAn.Api }
     environment:
+      LienService__KhoaThongBao: ${KHOA_NOI_BO_THONG_BAO}
       LienService__KhoaDuAn: ${KHOA_NOI_BO_DU_AN}
       LienService__NhanSuUrl: http://nhansu:8080/
       ASPNETCORE_ENVIRONMENT: Development
@@ -131,6 +133,9 @@ services:
       dockerfile: docker/Dockerfile.DichVu
       args: { DU_AN: ThongBao.Api }
     environment:
+      LienService__NhanSuUrl: http://nhansu:8080/
+      LienService__DuAnUrl: http://duan:8080/
+      LienService__KhoaThongBao: ${KHOA_NOI_BO_THONG_BAO}
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=NhanSuMoiThongBao;User Id=api_ThongBao;Password=${MAT_KHAU_API_THONGBAO};TrustServerCertificate=True"
       ConnectionStrings__Redis: "redis:6379,password=${MAT_KHAU_REDIS}"
@@ -187,3 +192,4 @@ services:
       retries: 12
 volumes:
   anh-nhan-su:
+

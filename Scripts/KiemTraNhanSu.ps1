@@ -83,7 +83,8 @@ try {
         GhiKiemTra "Gateway nối đúng database $ten" ($r.StatusCode -eq 200 -and ($r.Content|ConvertFrom-Json).database -eq $databaseMongDoi)
     }
     $null=GoiApi 'Chưa đăng nhập không xem đơn nghỉ phép' GET 'don-tu/cua-toi' -maMongDoi @(401)
-    foreach($duongDan in @('du-an','thong-bao/cua-toi')) {
+    $null=GoiApi 'Chưa đăng nhập không xem dự án' GET 'du-an' -maMongDoi @(401)
+    foreach($duongDan in @('thong-bao/cua-toi')) {
         $null=GoiApi "Khung $duongDan trả rõ chưa triển khai" GET $duongDan -maMongDoi @(501)
     }
     $cookie=[Microsoft.PowerShell.Commands.WebRequestSession]::new()

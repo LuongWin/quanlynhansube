@@ -49,7 +49,6 @@ services:
       dockerfile: docker/Dockerfile.DichVu
       args: { DU_AN: NghiPhep.Api }
     environment:
-      LienService__KhoaDuAn: ${KHOA_NOI_BO_DU_AN}
       LienService__KhoaNghiPhep: ${KHOA_NOI_BO_NGHI_PHEP}
       LienService__NhanSuUrl: http://nhansu:8080/
       ASPNETCORE_ENVIRONMENT: Development
@@ -188,5 +187,3 @@ services:
       retries: 12
 volumes:
   anh-nhan-su:
-
-

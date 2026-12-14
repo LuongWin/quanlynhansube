@@ -76,4 +76,3 @@ try {
     Write-Host 'Đã chuẩn bị bốn database và bốn cặp user ứng dụng/migration.'
 }
 finally { Pop-Location }
-

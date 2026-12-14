@@ -1,6 +1,6 @@
 # Phân chia bốn service từ bản nền HRM
 
-> Cập nhật 14/12/2026: đã thực hiện mốc Gateway/bốn DB, chuyển Nhân sự và Nghỉ phép. Xem [hướng dẫn hiện hành](HuongDanBonService.md), [mốc Nhân sự](KetQuaTachNhanSu.md), [mốc Nghỉ phép](KetQuaTachNghiPhep.md). Nội dung dưới đây là thiết kế ban đầu ngày 09/12/2026, gồm cả những bước tiếp theo chưa triển khai.
+> Cập nhật 14/12/2026: đã thực hiện mốc Gateway/bốn DB, chuyển Nhân sự, Nghỉ phép và Dự án/công việc. Xem [hướng dẫn hiện hành](HuongDanBonService.md), [mốc Nhân sự](KetQuaTachNhanSu.md), [mốc Nghỉ phép](KetQuaTachNghiPhep.md), [mốc Dự án/công việc](KetQuaTachDuAnCongViec.md). Nội dung dưới đây là thiết kế ban đầu ngày 09/12/2026, gồm cả những bước tiếp theo chưa triển khai.
 
 Ngày lập: 09/12/2026. Mốc đối chiếu: Git tag `ban-nen-chay-on` ở BE và FE.
 

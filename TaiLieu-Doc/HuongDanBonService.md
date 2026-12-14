@@ -1,6 +1,6 @@
-# Chạy Gateway và bốn API — mốc chuyển Nhân sự
+# Chạy Gateway và bốn API — mốc Dự án và công việc
 
-Cập nhật 14/12/2026. Đã chuyển đăng nhập, tài khoản, hồ sơ, phòng ban, chức vụ và cấu hình tổ chức sang API Nhân sự; đã chuyển nộp/duyệt/từ chối/hủy đơn và lịch sử sang API Nghỉ phép. Dự án và Thông báo còn là khung, route nghiệp vụ trả 501. Bản nền nguyên khối vẫn ở `src/Backend/` và tag `ban-nen-chay-on`.
+Cập nhật 14/12/2026. Nhân sự, Nghỉ phép, Dự án/công việc đã chạy API và database riêng. Thông báo còn là khung, route nghiệp vụ trả 501. Bản nền nguyên khối vẫn ở `src/Backend/` và tag `ban-nen-chay-on`.
 
 ## Dựng bằng Docker
 
@@ -32,7 +32,7 @@ Mở **http://localhost:4200**, demo **admin / Admin@123** (chỉ phát triển)
 | --- | --- | --- |
 | Nhân sự | `NhanSuMoiNhanSu` | 9 bảng ứng dụng + 3 bảng MassTransit + lịch sử migration; seed demo riêng |
 | Nghỉ phép | `NhanSuMoiNghiPhep` | DonTu, LichSuDonTu, ba bảng MassTransit và lịch sử migration; hai migration |
-| Dự án | `NhanSuMoiDuAn` | Chỉ migration khởi tạo, chưa có bảng nghiệp vụ |
+| Dự án | `NhanSuMoiDuAn` | DuAn, ThanhVienDuAn, GiaoViec, TepDinhKem, LichSuDuAn, ba bảng MassTransit và lịch sử migration |
 | Thông báo | `NhanSuMoiThongBao` | Chỉ migration khởi tạo, chưa có bảng nghiệp vụ |
 
 Giữ `NhanSuMoiNen` để đối chiếu; đợt này không chuyển dữ liệu thử từ DB nền sang DB mới. Không chạy nguyên bộ 23 migration cũ trên bốn DB mới.
@@ -88,10 +88,29 @@ Muốn tạo migration tiếp theo, vào `src/DichVu`, chạy `dotnet tool resto
 - `docker-compose.bon-service.yml`, `docker/Dockerfile.DichVu`: đóng gói cùng Compose hạ tầng.
 - [Kết quả kiểm chứng](KetQuaTachNhanSu.md); [bản chia dữ liệu/API](PhanChiaBonService.md).
 
-Chưa chuyển Dự án/Thông báo, dashboard tổng hợp hoặc chat/cuộc gọi/chấm công/sao lưu. Chưa kiểm thử đầy đủ upload/Excel, SMTP/OAuth thật hay scan file trên Linux. Nghỉ phép đã tích hợp JWT/thu hồi token; khi mở hai API còn lại phải tích hợp tương tự và kiểm tra quyền theo tài nguyên.
+Chưa chuyển Thông báo, dashboard tổng hợp hoặc chat/cuộc gọi/chấm công/sao lưu. Chưa kiểm thử đầy đủ upload/Excel, SMTP/OAuth thật hay scan file trên Linux. Nghỉ phép và Dự án đã tích hợp JWT/thu hồi token; khi mở Thông báo phải tích hợp tương tự và kiểm tra quyền theo tài nguyên.
 
 `KhoiTaoBonService.ps1` bổ sung khóa nội bộ Nghỉ phép nếu chưa có, giữ khóa/mật khẩu đã tạo. Nếu cập nhật từ mốc Nhân sự, chạy lại script này rồi rebuild Compose. Nhân sự và Nghỉ phép nhận `LienService__KhoaNghiPhep`; riêng Nghỉ phép nhận `LienService__NhanSuUrl`. Gateway không proxy `/noi-bo/*`. Chỉ người có cả JWT hợp lệ và khóa service mới gọi được endpoint nội bộ.
 
 Chi tiết quy tắc, idempotency, rowversion, lịch sử và giới hạn outbox: [kết quả chuyển Nghỉ phép](KetQuaTachNghiPhep.md).
 
-Mỗi thành viên dùng danh tính Git của mình, làm việc trên nhánh và commit phần mình. Mốc `khung-bon-service-nhan-su` đã push GitHub; phần Nghỉ phép mới lưu cục bộ theo yêu cầu, chưa push.
+Mỗi thành viên dùng danh tính Git của mình, làm việc trên nhánh và commit phần mình. Mốc Nhân sự và Nghỉ phép đã push GitHub. Đợt Dự án/công việc lưu cục bộ theo yêu cầu.
+
+## Dự án và công việc
+
+Cập nhật từ mốc Nghỉ phép: chạy lại `Scripts/KhoiTaoBonService.ps1` để bổ sung khóa nội bộ Dự án, sau đó chạy lệnh Compose đầy đủ với `--build`. Script giữ các mật khẩu/khóa cũ. Nhân sự và Dự án nhận `LienService__KhoaDuAn`; Dự án nhận URL Nhân sự qua HTTP. Các API `/noi-bo/du-an/*` yêu cầu cả JWT lẫn khóa service và không được Gateway công khai.
+
+FE bật `moDuAn: true` trong hai file môi trường; vẫn chạy cổng 4200. Luồng: tạo dự án → thêm thành viên → giao việc → nhận việc → nộp báo cáo → quản lý khác đánh giá 1–5 và đóng việc. Thành viên thường chỉ tự giao cho mình; PM/Team Lead hoặc quản trị được giao cho người khác. Quản lý được trả báo cáo về Đang làm qua API trạng thái. Không tự duyệt việc của mình. Không gỡ người tạo; không gỡ thành viên còn việc chưa đóng. Dự án tạm dừng/hoàn thành/hủy không nhận thao tác ghi công việc. Xóa dự án là xóa mềm, ẩn cả công việc nhưng giữ lịch sử.
+
+Dự án công khai cho phép người đăng nhập xem dự án/thành viên/công việc dưới vai trò Viewer; không được ghi. Dự án riêng kiểm tra thành viên/người tạo/quản trị ở mọi endpoint đọc, bao gồm báo cáo và lịch sử. Tạo dự án, thêm thành viên và giao việc xác nhận hồ sơ hoạt động qua Nhân sự. Đọc và xử lý việc đã giao sử dụng snapshot/ID trong DB Dự án.
+
+`Idempotency-Key` cho tạo dự án/việc: khóa tùy chọn, tối đa 128 ký tự; cùng người tạo và cùng payload trả cùng ID; đổi payload với khóa cũ trả 409. Gửi `If-Match: "<phienBan>"` khi sửa để phát hiện dữ liệu cũ. EF rowversion bảo vệ thao tác đồng thời kể cả khi client không gửi header. Lịch sử, dữ liệu và sự kiện lưu cùng transaction. Outbox gửi lại khi RabbitMQ trở lại; chưa có consumer Thông báo, chưa có thông báo/email đến người dùng ở mốc này.
+
+```powershell
+pwsh -NoProfile -File ./Scripts/KiemTraDuAn.ps1
+pwsh -NoProfile -File ./Scripts/KiemTraPhuThuocDuAn.ps1 -ThuNgatPhuThuoc
+```
+
+Chạy bộ phụ thuộc sau bộ Dự án, trên môi trường phát triển không có người khác đang dùng. Script thử request đồng thời, quyền DB, ngắt Nhân sự/RabbitMQ và khôi phục trong `finally`. Kết quả và tài khoản thử chỉ lưu trong `KiemTraChay/`, không lên Git. Bảng TepDinhKem là metadata dự phòng; chưa mở API upload tệp công việc.
+
+Chi tiết: [Kết quả tách Dự án và công việc](KetQuaTachDuAnCongViec.md).

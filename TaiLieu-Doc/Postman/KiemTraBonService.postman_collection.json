@@ -1,0 +1,419 @@
+{
+  "variable": [
+    {
+      "value": "http://localhost:5214",
+      "key": "gatewayUrl"
+    },
+    {
+      "value": "",
+      "key": "accessToken"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health nhansu",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/health/nhansu",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Health nghiphep",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/health/nghiphep",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Health duan",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/health/duan",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Health thongbao",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/health/thongbao",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Dang nhap admin",
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/xac-thuc/dang-nhap",
+        "body": {
+          "raw": "{\r\n  \"matKhau\": \"Admin@123\",\r\n  \"tenDangNhap\": \"admin\"\r\n}",
+          "mode": "raw"
+        },
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+            ]
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Ho so cua toi",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/nhan-vien/ho-so-cua-toi",
+        "header": []
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Danh muc phong ban",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/phong-ban",
+        "header": []
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Danh muc vai tro",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/vai-tro",
+        "header": []
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Danh sach du an",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/du-an",
+        "header": []
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Cong viec cua toi",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/giaoviec/danh-sach-cua-toi",
+        "header": []
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Don tu cua toi",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/don-tu/cua-toi",
+        "header": []
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Hop thu cua toi",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/thong-bao/cua-toi",
+        "header": []
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Chua dang nhap bi chan",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/thong-bao/cua-toi",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Du an ngay dao nguoc",
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/du-an",
+        "body": {
+          "raw": "{\r\n  \"loaiDuAn\": 0,\r\n  \"ngayBatDau\": \"2027-02-02\",\r\n  \"tenDuAn\": \"Kiểm tra dữ liệu lỗi\",\r\n  \"moTa\": \"\",\r\n  \"trangThaiDuAn\": 1,\r\n  \"ngayKetThucDuKien\": \"2027-02-01\"\r\n}",
+          "mode": "raw"
+        },
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ]
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Don tu enum khong hop le",
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/don-tu/tao-moi",
+        "body": {
+          "raw": "{\r\n  \"loaiDon\": 99,\r\n  \"tuNgay\": \"2027-02-01\",\r\n  \"lyDo\": \"Kiểm tra\",\r\n  \"denNgay\": \"2027-02-02\"\r\n}",
+          "mode": "raw"
+        },
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ]
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Thong bao thieu noi dung",
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/thong-bao/gui-tin",
+        "body": {
+          "raw": "{\r\n  \"loaiDoiTuong\": 1,\r\n  \"tieuDe\": \"\",\r\n  \"doiTuongIds\": [],\r\n  \"noiDung\": \"\"\r\n}",
+          "mode": "raw"
+        },
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ]
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Dang nhap lap de do cache",
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/xac-thuc/dang-nhap",
+        "body": {
+          "raw": "{\r\n  \"matKhau\": \"Admin@123\",\r\n  \"tenDangNhap\": \"admin\"\r\n}",
+          "mode": "raw"
+        },
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+            ]
+          },
+          "listen": "test"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "name": "Kiem tra bon service HRM"
+  },
+  "auth": {
+    "bearer": [
+      {
+        "type": "string",
+        "key": "token",
+        "value": "{{accessToken}}"
+      }
+    ],
+    "type": "bearer"
+  }
+}

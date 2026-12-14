@@ -94,7 +94,7 @@ Chưa chuyển dashboard tổng hợp hoặc chat/cuộc gọi/chấm công/sao 
 
 Chi tiết quy tắc, idempotency, rowversion, lịch sử và giới hạn outbox: [kết quả chuyển Nghỉ phép](KetQuaTachNghiPhep.md).
 
-Mỗi thành viên dùng danh tính Git của mình, làm việc trên nhánh và commit phần mình. Mốc Nhân sự và Nghỉ phép đã push GitHub. Mốc Dự án/công việc đã push. Đợt Thông báo lưu cục bộ theo yêu cầu.
+Mỗi thành viên dùng danh tính Git của mình, làm việc trên nhánh và commit phần mình. Các mốc Nhân sự, Nghỉ phép, Dự án/công việc và Thông báo đã push GitHub. Kiểm tra sau dọn và phần còn thiếu so với đề bài: [DoiChieuDeBaiBonService.md](DoiChieuDeBaiBonService.md).
 
 ## Dự án và công việc
 

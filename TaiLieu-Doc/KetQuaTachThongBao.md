@@ -2,6 +2,8 @@
 
 Ngày kiểm chứng: 14/12/2026. Mốc Dự án/công việc đã push GitHub ở cả BE và FE trước khi bắt đầu đợt này. Đợt Thông báo gồm **11 commit cục bộ: 9 BE + 2 FE**, có tag `thong-bao-chay-on` ở cả hai repo; phần mới chưa push.
 
+Cập nhật sau mốc trên: đã push BE `19de988`, FE `4e79ed2` và tag `thong-bao-chay-on` lên GitHub theo yêu cầu. Kết quả dọn dữ liệu, đo Redis/RabbitMQ và đối chiếu đề bài nằm tại [DoiChieuDeBaiBonService.md](DoiChieuDeBaiBonService.md).
+
 ## Phạm vi hoàn thành
 
 ThongBao.Api đã chạy độc lập, chỉ tham chiếu HopDong.LienService cho DTO/sự kiện. Không dùng entity, repository hoặc DbContext của service khác. Gateway giữ route `/api/thong-bao/*` và `/thongbaohub/*` cho FE. Cả bốn phân hệ trong kiến trúc đề tài đã có API và database riêng.

@@ -1,0 +1,14 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS bien-dich
+ARG DU_AN
+WORKDIR /nguon
+COPY src/DichVu/ src/DichVu/
+RUN dotnet publish src/DichVu/$DU_AN/$DU_AN.csproj -c Release -o /xuat
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+ARG DU_AN
+WORKDIR /ung-dung
+COPY --from=bien-dich /xuat .
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /ung-dung/wwwroot/uploads && chown -R $APP_UID:$APP_UID /ung-dung
+ENV DU_AN=$DU_AN ASPNETCORE_URLS=http://+:8080
+USER $APP_UID
+ENTRYPOINT ["sh", "-c", "exec dotnet $DU_AN.dll $THAM_SO"]

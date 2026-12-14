@@ -1,0 +1,183 @@
+# Dùng cùng docker-compose.yml và --env-file .env.bon-service.
+services:
+  nhansu:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.DichVu
+      args: { DU_AN: NhanSu.Api }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=NhanSuMoiNhanSu;User Id=api_NhanSu;Password=${MAT_KHAU_API_NHANSU};TrustServerCertificate=True"
+      ConnectionStrings__Redis: "redis:6379,password=${MAT_KHAU_REDIS}"
+      Jwt__Key: ${KHOA_JWT_BON_SERVICE}
+      Jwt__Issuer: NhanSuMoi.NhanSu
+      Jwt__Audience: NhanSuMoi.BonService
+      Security__EncryptionKey: ${KHOA_MA_HOA_BON_SERVICE}
+      EncryptionSettings__Key: ${KHOA_MA_HOA_BON_SERVICE}
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__Username: nhansu
+      RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      migration-nhansu: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    volumes:
+      - anh-nhan-su:/ung-dung/wwwroot/uploads
+  migration-nhansu:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.DichVu
+      args: { DU_AN: NhanSu.Api }
+    environment:
+      THAM_SO: --khoi-tao-db
+      ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiNhanSu;User Id=migration_NhanSu;Password=${MAT_KHAU_MIGRATION_NHANSU};TrustServerCertificate=True"
+    depends_on:
+      sqlserver: { condition: service_healthy }
+  nghiphep:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.DichVu
+      args: { DU_AN: NghiPhep.Api }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=NhanSuMoiNghiPhep;User Id=api_NghiPhep;Password=${MAT_KHAU_API_NGHIPHEP};TrustServerCertificate=True"
+      ConnectionStrings__Redis: "redis:6379,password=${MAT_KHAU_REDIS}"
+      Jwt__Key: ${KHOA_JWT_BON_SERVICE}
+      Jwt__Issuer: NhanSuMoi.NhanSu
+      Jwt__Audience: NhanSuMoi.BonService
+      Security__EncryptionKey: ${KHOA_MA_HOA_BON_SERVICE}
+      EncryptionSettings__Key: ${KHOA_MA_HOA_BON_SERVICE}
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__Username: nhansu
+      RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      migration-nghiphep: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+  migration-nghiphep:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.DichVu
+      args: { DU_AN: NghiPhep.Api }
+    environment:
+      THAM_SO: --khoi-tao-db
+      ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiNghiPhep;User Id=migration_NghiPhep;Password=${MAT_KHAU_MIGRATION_NGHIPHEP};TrustServerCertificate=True"
+    depends_on:
+      sqlserver: { condition: service_healthy }
+  duan:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.DichVu
+      args: { DU_AN: DuAn.Api }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=NhanSuMoiDuAn;User Id=api_DuAn;Password=${MAT_KHAU_API_DUAN};TrustServerCertificate=True"
+      ConnectionStrings__Redis: "redis:6379,password=${MAT_KHAU_REDIS}"
+      Jwt__Key: ${KHOA_JWT_BON_SERVICE}
+      Jwt__Issuer: NhanSuMoi.NhanSu
+      Jwt__Audience: NhanSuMoi.BonService
+      Security__EncryptionKey: ${KHOA_MA_HOA_BON_SERVICE}
+      EncryptionSettings__Key: ${KHOA_MA_HOA_BON_SERVICE}
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__Username: nhansu
+      RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      migration-duan: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+  migration-duan:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.DichVu
+      args: { DU_AN: DuAn.Api }
+    environment:
+      THAM_SO: --khoi-tao-db
+      ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiDuAn;User Id=migration_DuAn;Password=${MAT_KHAU_MIGRATION_DUAN};TrustServerCertificate=True"
+    depends_on:
+      sqlserver: { condition: service_healthy }
+  thongbao:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.DichVu
+      args: { DU_AN: ThongBao.Api }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=NhanSuMoiThongBao;User Id=api_ThongBao;Password=${MAT_KHAU_API_THONGBAO};TrustServerCertificate=True"
+      ConnectionStrings__Redis: "redis:6379,password=${MAT_KHAU_REDIS}"
+      Jwt__Key: ${KHOA_JWT_BON_SERVICE}
+      Jwt__Issuer: NhanSuMoi.NhanSu
+      Jwt__Audience: NhanSuMoi.BonService
+      Security__EncryptionKey: ${KHOA_MA_HOA_BON_SERVICE}
+      EncryptionSettings__Key: ${KHOA_MA_HOA_BON_SERVICE}
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__Username: nhansu
+      RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      migration-thongbao: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+  migration-thongbao:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.DichVu
+      args: { DU_AN: ThongBao.Api }
+    environment:
+      THAM_SO: --khoi-tao-db
+      ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiThongBao;User Id=migration_ThongBao;Password=${MAT_KHAU_MIGRATION_THONGBAO};TrustServerCertificate=True"
+    depends_on:
+      sqlserver: { condition: service_healthy }
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.DichVu
+      args: { DU_AN: Gateway.Api }
+    ports: ["127.0.0.1:5214:8080"]
+    environment:
+      ReverseProxy__Clusters__NhanSu__Destinations__chinh__Address: http://nhansu:8080/
+      ReverseProxy__Clusters__NghiPhep__Destinations__chinh__Address: http://nghiphep:8080/
+      ReverseProxy__Clusters__DuAn__Destinations__chinh__Address: http://duan:8080/
+      ReverseProxy__Clusters__ThongBao__Destinations__chinh__Address: http://thongbao:8080/
+    depends_on:
+      nhansu: { condition: service_healthy }
+      nghiphep: { condition: service_healthy }
+      duan: { condition: service_healthy }
+      thongbao: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+volumes:
+  anh-nhan-su:

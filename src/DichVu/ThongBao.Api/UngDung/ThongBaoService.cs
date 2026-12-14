@@ -87,7 +87,7 @@ public sealed class ThongBaoService(DuLieuDichVu duLieu, NguoiNhanClient nguoiNh
         var danhSach = duLieu.ThongBao.AsNoTracking().Where(t => t.NguoiGuiId == id && t.Nguon == "ThuCong");
         var tong = await danhSach.CountAsync(huy);
         var tin = await danhSach.OrderByDescending(t => t.NgayTao).ThenBy(t => t.Id).Skip((trang - 1) * soLuong).Take(soLuong)
-            .Select(t => new { t.Id, t.TieuDe, t.NoiDung, ThoiGianGui = t.NgayTao, SoNguoiNhan = t.NguoiNhan.Count }).ToArrayAsync(huy);
+            .Select(t => new { t.Id, t.TieuDe, t.NoiDung, ThoiGianGui = DateTime.SpecifyKind(t.NgayTao, DateTimeKind.Utc), SoNguoiNhan = t.NguoiNhan.Count }).ToArrayAsync(huy);
         return PhanTrang(tin, tong, trang, soLuong);
     }
 
@@ -125,7 +125,9 @@ public sealed class ThongBaoService(DuLieuDichVu duLieu, NguoiNhanClient nguoiNh
     private static object ChuyenKetQua(Mien.ThongBao tin) => new { tin.Id, SoNguoiNhan = tin.NguoiNhan.Count, Message = "Đã lưu thông báo." };
     /// <summary>Định dạng tương thích FE, ID đánh dấu đọc luôn là ID hộp thư riêng.</summary>
     private static object ChuyenTin(Mien.ThongBao t, ThongBaoNguoiNhan? n) => new { Id = n?.Id ?? t.Id, ThongBaoId = t.Id,
-        t.TieuDe, t.NoiDung, t.NgayTao, DaDoc = n?.DaDoc ?? true, NgayDoc = n?.NgayDoc, t.TenNguoiGui, t.LoaiThongBao,
+        t.TieuDe, t.NoiDung, NgayTao = DateTime.SpecifyKind(t.NgayTao, DateTimeKind.Utc), DaDoc = n?.DaDoc ?? true,
+        NgayDoc = n?.NgayDoc is DateTime ngayDoc ? DateTime.SpecifyKind(ngayDoc, DateTimeKind.Utc) : (DateTime?)null,
+        t.TenNguoiGui, t.LoaiThongBao,
         t.DuAnId, t.PhongBanId, t.TaiNguyenId, t.Nguon };
     /// <summary>Đóng gói phân trang thống nhất cho FE.</summary>
     private static object PhanTrang(object danhSach, int tong, int trang, int soLuong) => new {

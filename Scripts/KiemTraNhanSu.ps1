@@ -84,9 +84,7 @@ try {
     }
     $null=GoiApi 'Chưa đăng nhập không xem đơn nghỉ phép' GET 'don-tu/cua-toi' -maMongDoi @(401)
     $null=GoiApi 'Chưa đăng nhập không xem dự án' GET 'du-an' -maMongDoi @(401)
-    foreach($duongDan in @('thong-bao/cua-toi')) {
-        $null=GoiApi "Khung $duongDan trả rõ chưa triển khai" GET $duongDan -maMongDoi @(501)
-    }
+    $null=GoiApi 'Chưa đăng nhập không xem hộp thư' GET 'thong-bao/cua-toi' -maMongDoi @(401)
     $cookie=[Microsoft.PowerShell.Commands.WebRequestSession]::new()
     $r=Invoke-WebRequest "$diaChiApi/xac-thuc/dang-nhap" -Method Post -ContentType 'application/json' -Body '{"tenDangNhap":"admin","matKhau":"Admin@123"}' -WebSession $cookie
     GhiKiemTra 'Đăng nhập chuyển cookie qua Gateway' ($cookie.Cookies.GetCookies([uri]$diaChiApi).Count -ge 2)

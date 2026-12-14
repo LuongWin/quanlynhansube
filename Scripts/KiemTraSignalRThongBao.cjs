@@ -62,6 +62,9 @@ async function ChayAsync() {
         KiemTra('Nguoi nhan nhan duoc SignalR sau khi luu', await DoiDenAsync(() => tinNhan.includes(r.duLieu.id)));
         const hopThu = await GoiApiAsync('thong-bao/cua-toi?soLuong=100', mau.tokenNhanVien, undefined, 'GET');
         KiemTra('Tai luc co SignalR hop thu da ton tai', hopThu.ma === 200 && hopThu.duLieu.danhSach.some(t => t.thongBaoId === r.duLieu.id));
+        KiemTra('Thoi gian hop thu xuat UTC ro rang', hopThu.duLieu.danhSach.every(t => t.ngayTao.endsWith('Z')));
+        const lichSu = await GoiApiAsync('thong-bao/lich-su-gui', mau.tokenQuanLy, undefined, 'GET');
+        KiemTra('Thoi gian lich su gui xuat UTC ro rang', lichSu.ma === 200 && lichSu.duLieu.danhSach.every(t => t.thoiGianGui.endsWith('Z')));
         KiemTra('Nguoi ngoai khong nhan tin phong rieng', !tinKhac.includes(r.duLieu.id));
         await nhanVien.stop();
         const ngoaiTuyen = await GoiApiAsync('thong-bao/gui-tin', mau.tokenQuanLy, {...gui,tieuDe:'Ngoai tuyen '+Date.now()});

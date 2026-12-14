@@ -1,0 +1,238 @@
+{
+  "info": {
+    "name": "Luong Nghi phep - Thong bao PENDING",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Dat tenNhanVien/matKhauNhanVien cho nhan vien phat trien co nguoi duyet. Bo thu loi tu dong: Scripts/KiemTraTienTrinhThongBao.ps1. Xoa maYeuCau/donTuId/maSuKien de bat dau lan demo moi; luu cac bien nay de demo mat phan hoi. Khong export token sau khi chay."
+  },
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:5214"
+    },
+    {
+      "key": "tenNhanVien",
+      "value": ""
+    },
+    {
+      "key": "matKhauNhanVien",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "maYeuCau",
+      "value": ""
+    },
+    {
+      "key": "donTuId",
+      "value": ""
+    },
+    {
+      "key": "maSuKien",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Dang nhap nhan vien thu",
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/xac-thuc/dang-nhap",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenDangNhap\": \"{{tenNhanVien}}\",\n  \"matKhau\": \"{{matKhauNhanVien}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Dang nhap thanh cong', () => pm.response.to.have.status(200)); if(pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "Nop don va luu ID",
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/don-tu/tao-moi",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{maYeuCau}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loaiDon\": 0,\n  \"tuNgay\": \"2027-04-10\",\n  \"denNgay\": \"2027-04-11\",\n  \"lyDo\": \"Kiem thu luong lien service\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get('maYeuCau')) pm.collectionVariables.set('maYeuCau', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Don da luu', () => pm.response.to.have.status(200)); if(pm.response.code === 200) pm.collectionVariables.set('donTuId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "Tra cuu PENDING hoac COMPLETED",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/don-tu/{{donTuId}}/tien-trinh-thong-bao"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Doc tien trinh', () => pm.response.to.have.status(200)); if(pm.response.code === 200){const ds=pm.response.json(); pm.test('Mot buoc nop don', () => pm.expect(ds.length).to.eql(1)); if(ds.length){pm.collectionVariables.set('maSuKien', ds[0].maSuKien); pm.test('Trang thai ro rang', () => pm.expect(['PENDING','COMPLETED']).to.include(ds[0].trangThai));}}"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "Thu lai cung ma su kien",
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/don-tu/{{donTuId}}/tien-trinh-thong-bao/{{maSuKien}}/thu-lai",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Da xong, tiep nhan hoac dang xu ly', () => pm.expect([200,202,409]).to.include(pm.response.code)); if(pm.response.code === 202) pm.test('Co dia chi tra cuu', () => pm.expect(pm.response.headers.get('Location')).to.include('tien-trinh-thong-bao'));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "Nop lai khi mat phan hoi van cung ID",
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/don-tu/tao-moi",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{maYeuCau}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loaiDon\": 0,\n  \"tuNgay\": \"2027-04-10\",\n  \"denNgay\": \"2027-04-11\",\n  \"lyDo\": \"Kiem thu luong lien service\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200)); pm.test('Khong tao don trung', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('donTuId')));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "Chua dang nhap khong doc duoc tien trinh",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/don-tu/{{donTuId}}/tien-trinh-thong-bao",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    }
+  ]
+}

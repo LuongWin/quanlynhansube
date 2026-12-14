@@ -30,7 +30,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Health nghiphep",
@@ -52,7 +55,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Health duan",
@@ -74,7 +80,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Health thongbao",
@@ -96,7 +105,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Dang nhap admin",
@@ -128,7 +140,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Ho so cua toi",
@@ -147,7 +162,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Danh muc phong ban",
@@ -166,7 +184,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Danh muc vai tro",
@@ -185,7 +206,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Danh sach du an",
@@ -204,7 +228,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Cong viec cua toi",
@@ -223,7 +250,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Don tu cua toi",
@@ -242,7 +272,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Hop thu cua toi",
@@ -261,7 +294,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Chua dang nhap bi chan",
@@ -283,7 +319,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Du an ngay dao nguoc",
@@ -311,7 +350,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Don tu enum khong hop le",
@@ -339,7 +381,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Thong bao thieu noi dung",
@@ -367,7 +412,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     },
     {
       "name": "Dang nhap lap de do cache",
@@ -399,7 +447,10 @@
           },
           "listen": "test"
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
     }
   ],
   "info": {

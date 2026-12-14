@@ -13,4 +13,6 @@
 <PackageReference Include="Google.Apis.Auth" Version="1.75.0" />
 <PackageReference Include="Mapster" Version="10.0.11" />
 <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.22.0" />
-</ItemGroup></Project>
+</ItemGroup>
+<ItemGroup><ProjectReference Include="../HopDong.LienService/HopDong.LienService.csproj" /></ItemGroup>
+</Project>

@@ -37,7 +37,7 @@ public sealed partial class DuAnService
         duLieu.GiaoViec.Add(giaoViec);
         await GhiNhanAsync(duAn, giaoViec, "GiaoViec", [nguoiNhan.NhanVienId], huy);
         try { await duLieu.SaveChangesAsync(huy); }
-        catch (DbUpdateException loi) when (khoa != null && loi.InnerException is SqlException { Number: 2601 or 2627 })
+        catch (DbUpdateException loi) when (khoa != null && (loi is DbUpdateConcurrencyException || loi.InnerException is SqlException { Number: 2601 or 2627 }))
         {
             duLieu.ChangeTracker.Clear();
             var cu = await duLieu.GiaoViec.Include(g => g.DuAn).SingleOrDefaultAsync(g => g.NguoiGiaoViecId == nhanVienId && g.MaYeuCau == khoa, huy);

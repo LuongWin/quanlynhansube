@@ -105,7 +105,12 @@ public sealed partial class DuAnService(DuLieuDichVu duLieu, NhanSuClient nhanSu
         foreach (var nhanVien in hoSo)
         {
             var cu = duAn.DanhSachThanhVien.SingleOrDefault(t => t.NhanVienId == nhanVien.Id);
-            if (cu == null) duAn.DanhSachThanhVien.Add(TaoThanhVien(id, nhanVien, yeuCau.VaiTroDuAn));
+            if (cu == null)
+            {
+                var thanhVien = TaoThanhVien(id, nhanVien, yeuCau.VaiTroDuAn);
+                duAn.DanhSachThanhVien.Add(thanhVien);
+                duLieu.ThanhVienDuAn.Add(thanhVien);
+            }
             else { cu.DaXoa = false; cu.VaiTro = yeuCau.VaiTroDuAn; cu.HoTen = nhanVien.HoTen;
                 cu.MaNhanVien = nhanVien.MaNhanVien; cu.TenChucVu = nhanVien.TenChucVu; cu.TenPhongBan = nhanVien.TenPhongBan; cu.NgayThamGia = DateTime.UtcNow; }
         }

@@ -322,7 +322,70 @@ namespace NghiPhep.Api.Migrations
                     b.ToTable("LichSuDonTu", (string)null);
                 });
 
+            modelBuilder.Entity("NghiPhep.Api.Mien.TienTrinhThongBaoDonTu", b =>
+                {
+                    b.Property<Guid>("MaSuKien")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DonTuId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("HanhDong")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("LanGuiCuoi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("NgayHoanTat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NoiDungSuKien")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("PhienBan")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SoLanGui")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ThoiDiemDaLuu")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ThongBaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TrangThai")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("MaSuKien");
+
+                    b.HasIndex("DonTuId", "NgayTao");
+
+                    b.ToTable("TienTrinhThongBaoDonTu", (string)null);
+                });
+
             modelBuilder.Entity("NghiPhep.Api.Mien.LichSuDonTu", b =>
+                {
+                    b.HasOne("NghiPhep.Api.Mien.DonTu", null)
+                        .WithMany()
+                        .HasForeignKey("DonTuId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NghiPhep.Api.Mien.TienTrinhThongBaoDonTu", b =>
                 {
                     b.HasOne("NghiPhep.Api.Mien.DonTu", null)
                         .WithMany()

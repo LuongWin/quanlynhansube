@@ -8,6 +8,7 @@ public class DuLieuDichVu : DbContext
     public DuLieuDichVu(DbContextOptions<DuLieuDichVu> cauHinh) : base(cauHinh) { }
     public DbSet<DonTu> DonTu => Set<DonTu>();
     public DbSet<LichSuDonTu> LichSuDonTu => Set<LichSuDonTu>();
+    public DbSet<TienTrinhThongBaoDonTu> TienTrinhThongBaoDonTu => Set<TienTrinhThongBaoDonTu>();
 
     /// <summary>Cấu hình quan hệ nội bộ, khóa retry và phiên bản đồng thời.</summary>
     protected override void OnModelCreating(ModelBuilder moHinh)
@@ -36,6 +37,15 @@ public class DuLieuDichVu : DbContext
             lichSu.Property(l => l.HanhDong).HasMaxLength(50);
             lichSu.Property(l => l.GhiChu).HasMaxLength(1000);
             lichSu.HasOne<DonTu>().WithMany().HasForeignKey(l => l.DonTuId).OnDelete(DeleteBehavior.Restrict);
+        });
+        moHinh.Entity<TienTrinhThongBaoDonTu>(tienTrinh =>
+        {
+            tienTrinh.ToTable("TienTrinhThongBaoDonTu");
+            tienTrinh.HasKey(t => t.MaSuKien);
+            tienTrinh.Property(t => t.HanhDong).HasMaxLength(50);
+            tienTrinh.Property(t => t.TrangThai).HasMaxLength(20);
+            tienTrinh.HasIndex(t => new { t.DonTuId, t.NgayTao });
+            tienTrinh.HasOne<DonTu>().WithMany().HasForeignKey(t => t.DonTuId).OnDelete(DeleteBehavior.Restrict);
         });
         moHinh.AddInboxStateEntity();
         moHinh.AddOutboxMessageEntity();

@@ -22,6 +22,7 @@ if (dangKhoiTao)
 }
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<BangKetNoiThongBao>();
 builder.Services.AddScoped<LuuThongBaoSuKien>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

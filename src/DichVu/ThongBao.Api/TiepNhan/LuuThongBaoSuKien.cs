@@ -35,8 +35,10 @@ public sealed class DonTuConsumer(LuuThongBaoSuKien luu) : IConsumer<DonTuThayDo
     {
         var s = nguCanh.Message;
         var tieuDe = s.HanhDong switch { "Tao" => "Có đơn từ chờ duyệt", "Duyet" => "Đơn từ đã được duyệt", "TuChoi" => "Đơn từ bị từ chối", "Huy" => "Đơn từ đã hủy", _ => throw new ArgumentException("Hành động đơn từ chưa hỗ trợ.") };
+        var noiDung = s.HanhDong switch { "Tao" => "Bạn có đơn từ mới cần xét duyệt.", "Duyet" => "Đơn từ của bạn đã được phê duyệt.",
+            "TuChoi" => "Đơn từ của bạn đã bị từ chối. Mở mục Đơn từ để xem chi tiết.", _ => "Đơn từ đã được người nộp hủy." };
         return luu.LuuAsync(s.MaSuKien, s.PhienBan, s.ThoiDiemPhatSinh, "NghiPhep", s.DonTuId, null,
-            s.NguoiNhanIds, tieuDe, $"Đơn {s.DonTuId}: {s.TrangThai}. Mở mục Đơn từ để xem thông tin.", nguCanh.CancellationToken);
+            s.NguoiNhanIds, tieuDe, noiDung, nguCanh.CancellationToken);
     }
 }
 
@@ -54,7 +56,7 @@ public sealed class DuAnConsumer(LuuThongBaoSuKien luu) : IConsumer<DuAnThayDoiE
             "NhanHoacTraViec" => "Trạng thái công việc thay đổi", "DuyetDongViec" => "Công việc đã được duyệt đóng",
             _ => throw new ArgumentException("Hành động dự án chưa hỗ trợ.") };
         return luu.LuuAsync(s.MaSuKien, s.PhienBan, s.ThoiDiemPhatSinh, "DuAn", s.GiaoViecId ?? s.DuAnId, s.DuAnId,
-            s.NguoiNhanIds, tieuDe, $"Dự án {s.DuAnId}: {s.TrangThai}. Mở mục Dự án để xem thông tin.", nguCanh.CancellationToken);
+            s.NguoiNhanIds, tieuDe, "Có thay đổi liên quan đến dự án hoặc công việc của bạn. Mở mục Dự án để xem chi tiết.", nguCanh.CancellationToken);
     }
 }
 

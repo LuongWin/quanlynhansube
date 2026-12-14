@@ -1,5 +1,7 @@
 # Phân chia bốn service từ bản nền HRM
 
+> Cập nhật 14/12/2026: đã thực hiện mốc khung Gateway/bốn DB và chuyển Nhân sự. Xem [hướng dẫn hiện hành](HuongDanBonService.md) và [kết quả kiểm chứng](KetQuaTachNhanSu.md). Nội dung dưới đây là thiết kế ban đầu ngày 09/12/2026, gồm cả những bước tiếp theo chưa triển khai.
+
 Ngày lập: 09/12/2026. Mốc đối chiếu: Git tag `ban-nen-chay-on` ở BE và FE.
 
 **Trạng thái: đã rà soát code và metadata SQL; đây là thiết kế để triển khai. Bốn API/database dưới đây chưa được tạo.** Bản nền vẫn chạy FE `4200`, API `5214`, database `NhanSuMoiNen`.

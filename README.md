@@ -1,5 +1,7 @@
 # Quản lý nhân sự — Backend
 
+> **Cập nhật 14/12/2026:** đã tạo Gateway, bốn API/database riêng và chuyển Nhân sự. Dùng [hướng dẫn chạy bốn service](TaiLieu-Doc/HuongDanBonService.md) cho mã mới. Các lệnh và trạng thái bên dưới mô tả **bản nền nguyên khối trước khi tách**, được giữ để đối chiếu; không chạy API nền cổng 5214 đồng thời với Gateway.
+
 Bản nền dự án mới của nhóm 4 người, kế thừa mã nguồn HRM. Backend hiện vẫn dùng một API và database nền; **chưa tách 4 service**. Kiến trúc đích gồm Nhân sự, Nghỉ phép, Dự án và công việc, Thông báo, cùng API Gateway.
 
 Bản phân chia đã đối chiếu code/database và thứ tự triển khai nằm tại [Phân chia bốn service](TaiLieu-Doc/PhanChiaBonService.md). Tài liệu ghi rõ phần đã rà soát và các bước triển khai còn lại.

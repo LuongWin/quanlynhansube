@@ -94,6 +94,8 @@ Chưa chuyển dashboard tổng hợp hoặc chat/cuộc gọi/chấm công/sao 
 
 Chi tiết quy tắc, idempotency, rowversion, lịch sử và giới hạn outbox: [kết quả chuyển Nghỉ phép](KetQuaTachNghiPhep.md).
 
+Đã bổ sung [luồng Nghỉ phép – Thông báo có trạng thái chờ](LuongNghiPhepThongBao.md): mỗi thay đổi đơn lưu PENDING cùng outbox, chuyển COMPLETED sau xác nhận bền từ Thông báo. API tra cứu/thử lại và nút Tiến trình thông báo trên FE cho phép kiểm tra sau lỗi. Cập nhật cả Nghỉ phép và Thông báo bằng Compose đầy đủ với `--build` để chạy migration `ThemTienTrinhThongBao` và dựng queue xác nhận.
+
 Mỗi thành viên dùng danh tính Git của mình, làm việc trên nhánh và commit phần mình. Các mốc Nhân sự, Nghỉ phép, Dự án/công việc và Thông báo đã push GitHub. Kiểm tra sau dọn và phần còn thiếu so với đề bài: [DoiChieuDeBaiBonService.md](DoiChieuDeBaiBonService.md).
 
 ## Dự án và công việc

@@ -2,6 +2,8 @@
 
 > **Cập nhật 14/12/2026:** cả bốn nghiệp vụ Nhân sự, Nghỉ phép, Dự án/công việc và Thông báo đã có API/database riêng qua Gateway. Dùng [hướng dẫn chạy bốn service](TaiLieu-Doc/HuongDanBonService.md) và xem [kết quả Thông báo](TaiLieu-Doc/KetQuaTachThongBao.md). Nội dung nguyên khối bên dưới được giữ để đối chiếu; không chạy API nền cổng 5214 đồng thời với Gateway.
 
+Luồng [Nghỉ phép – Thông báo](TaiLieu-Doc/LuongNghiPhepThongBao.md) đã có PENDING/COMPLETED, xác nhận qua RabbitMQ, API tra cứu và thử lại khi mất kết quả. Xem tài liệu này để demo lỗi giữa chừng và đối chiếu số liệu kiểm thử.
+
 Bản nền ban đầu của dự án mới dành cho nhóm 4 người kế thừa mã nguồn HRM. Bản nền nguyên khối nằm trong src/Backend; bản đang phát triển theo bốn service nằm trong src/DichVu.
 
 Bản phân chia đã đối chiếu code/database và thứ tự triển khai nằm tại [Phân chia bốn service](TaiLieu-Doc/PhanChiaBonService.md). Tài liệu ghi rõ phần đã rà soát và các bước triển khai còn lại.

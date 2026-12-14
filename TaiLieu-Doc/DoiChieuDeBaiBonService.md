@@ -2,7 +2,7 @@
 
 Ngày kiểm tra: 14/12/2026. Đối chiếu trực tiếp với `bai-tap-lon-yeu-cau-gui-sinh-vien_1.docx` do người dùng cung cấp. Đây là kết quả kiểm tra kỹ thuật, không phải xác nhận điểm của giảng viên.
 
-**Kết luận:** bốn service đã chạy cùng Gateway, có dữ liệu riêng và có sử dụng Redis/RabbitMQ thực tế. Chưa đủ căn cứ kết luận đáp ứng toàn bộ đề bài; cần hoàn thiện luồng nhiều bước, cách dựng hệ thống, quy ước API và hồ sơ nộp.
+**Kết luận:** bốn service đã chạy cùng Gateway, có dữ liệu riêng và có sử dụng Redis/RabbitMQ thực tế. Đã bổ sung luồng Nghỉ phép – Thông báo với PENDING/xác nhận/thử lại, kiểm chứng lỗi giữa chừng. Chưa đáp ứng toàn bộ đề bài; còn cách dựng hệ thống, quy ước API và hồ sơ nộp.
 
 ## 1. Mốc Git và phạm vi kiểm tra
 
@@ -71,12 +71,12 @@ Redis không phải yêu cầu bắt buộc riêng trong đề. RabbitMQ có con
 | --- | --- | --- |
 | 1. Bài toán, người dùng, ít nhất 5 quy tắc | Có trong tài liệu kỹ thuật; cần đưa vào báo cáo nộp | Bài toán quản lý nhân sự; admin, quản lý, nhân viên. Các quy tắc tiêu biểu liệt kê bên dưới. |
 | 2. Phân rã theo nghiệp vụ, source/data riêng | Đạt phần kỹ thuật đã kiểm chứng | Bốn API, bốn DB và login ứng dụng riêng; thư viện chung chỉ là hợp đồng. Nhóm 4 người được yêu cầu tối thiểu 3 service, không tính Gateway; hiện có 4. [Bảng phân chia](PhanChiaBonService.md). |
-| 3. Mỗi service ≥4 REST endpoint, 4xx nghiệp vụ, tệp OpenAPI | Đủ số lượng và đã có tệp; chưa chốt chuẩn REST/status | Xuất OpenAPI trực tiếp từ bốn API đang chạy. Đếm operation: Nhân sự 54, Nghỉ phép 8, Dự án 20, Thông báo 9; gồm cả endpoint nội bộ/health nếu có. Có lỗi nghiệp vụ 4xx trong các bộ hồi quy. Nhưng tạo trùng tên đăng nhập đang trả 500 thay vì 400/409; cần sửa và rà soát các route kế thừa base. |
+| 3. Mỗi service ≥4 REST endpoint, 4xx nghiệp vụ, tệp OpenAPI | Đủ số lượng và đã có tệp; chưa chốt chuẩn REST/status | Xuất OpenAPI trực tiếp từ bốn API đang chạy. Đếm operation: Nhân sự 54, Nghỉ phép 10 sau bổ sung tiến trình, Dự án 20, Thông báo 9; gồm cả endpoint nội bộ/health nếu có. Có lỗi nghiệp vụ 4xx trong các bộ hồi quy. Nhưng tạo trùng tên đăng nhập đang trả 500 thay vì 400/409; cần sửa và rà soát các route kế thừa base. |
 | 4. Gateway là điểm vào, không chứa luật nghiệp vụ | Đạt trong triển khai Docker hiện tại | Chỉ Gateway công khai cổng API ra host, các API nghiệp vụ ở mạng nội bộ. Gateway định tuyến/CORS; endpoint nội bộ không được proxy. |
 | 5. Timeout, retry, lỗi 4xx/503/504, địa chỉ môi trường, GET /health | Đạt một phần | Các HTTP client gọi nguồn có timeout 5 giây, URL từ cấu hình môi trường, phân biệt lỗi nguồn. Không tự retry mù thao tác POST; cơ chế thử lại qua Idempotency-Key được mô tả. Broker có retry hữu hạn. Hiện có `/health/live`, `/health/ready` và alias Gateway, chưa có đúng `GET /health` trên từng service; cần bổ sung và ghi rõ quy tắc retry cho từng loại HTTP. |
-| 6. Luồng ≥2 service, lỗi giữa chừng có hoàn tác hoặc PENDING khi chưa biết kết quả | Chưa đủ bằng chứng để chốt đạt | Có luồng Nghỉ phép/Dự án → outbox → Thông báo, giữ sự kiện khi broker/service nhận ngắt. Tuy nhiên chưa có kịch bản nghiệp vụ thể hiện rõ trạng thái PENDING/hoàn tác theo đúng tiêu chí đề và truy vấn được kết quả khi chưa biết thành công. Cần chọn luồng cụ thể, mô hình trạng thái và demo lỗi trước khi kết luận. Outbox hiện tại không tự chứng minh mọi yêu cầu của mục này. |
+| 6. Luồng ≥2 service, lỗi giữa chừng có hoàn tác hoặc PENDING khi chưa biết kết quả | Đã triển khai và kiểm chứng phương án PENDING | Nghỉ phép lưu đơn + tiến trình + outbox; Thông báo lưu hộp thư + outbox xác nhận; Nghỉ phép nhận ACK mới hoàn tất. API tra cứu/thử lại, giữ PENDING qua restart và mất ACK sau commit, không nhân đôi đơn/hộp thư. Bộ thử mới đạt 37/37. [Thiết kế và số liệu](LuongNghiPhepThongBao.md). |
 | 7. Dockerfile từng service, Compose, một lệnh chạy toàn hệ thống | Đạt một phần | Build ra image/container riêng bằng Dockerfile tham số chung. Hiện cần script chuẩn bị môi trường/DB, env file và Compose overlay; `docker compose up` mặc định mới chạy hạ tầng. Cần chuẩn hóa cách khởi động từ clone sạch và làm rõ Dockerfile cho từng service theo cách hiểu của đề. |
-| 8. Postman ≥10, ≥2 thử nghiệm lỗi có số liệu trước/sau | Có bộ kiểm tra; hồ sơ đo cần hoàn thiện | Đã thêm Postman 17 request thành công/lỗi; thực thi tương đương bằng PowerShell đạt 17/17, chưa chạy collection bằng Postman/Newman. Có thử ngắt Nhân sự, Thông báo, RabbitMQ trong các bộ phụ thuộc. Cần gom số liệu trước/sau, thời gian đáp ứng, số tài nguyên/outbox/queue của ít nhất hai kịch bản vào bảng báo cáo có thể tái lập. |
+| 8. Postman ≥10, ≥2 thử nghiệm lỗi có số liệu trước/sau | Có collection và bằng chứng thử lỗi | Postman chung 17 request và collection luồng mới 6 request; thực thi tự động bằng PowerShell/Node, chưa chạy Postman/Newman. Đã có bảng trước/sau cho dừng Thông báo, dừng broker và mất ACK sau commit, kèm số outbox/thông báo/trạng thái và số đo HTTP; cần đưa vào báo cáo nộp. [Bằng chứng](LuongNghiPhepThongBao.md). |
 
 Các quy tắc nghiệp vụ đã có để chọn trình bày:
 
@@ -111,10 +111,9 @@ Các quy tắc nghiệp vụ đã có để chọn trình bày:
 
 Ưu tiên tiếp theo:
 
-1. Chốt và triển khai một luồng nhiều bước với trạng thái chờ/hoàn tác rõ ràng, có cách thử tình huống không biết kết quả.
-2. Chuẩn hóa dựng từ clone sạch bằng lệnh Compose mặc định, khởi tạo DB/migration và cấu hình mẫu; thêm đúng `/health` cho từng service.
-3. Sửa lỗi tài khoản trùng trả 500; rà soát REST/status và ghi quy tắc timeout/retry HTTP.
-4. Hoàn thiện Postman có kiểm tra nghiệp vụ đầy đủ hơn và bảng đo trước/sau cho tối thiểu hai thử nghiệm lỗi; cập nhật snapshot OpenAPI khi sửa API.
-5. Hoàn thiện PDF/slide và phân công demo/vấn đáp; sau phần bắt buộc mới bổ sung JWT Gateway, Circuit Breaker và CI nếu còn thời gian.
+1. Chuẩn hóa dựng từ clone sạch bằng lệnh Compose mặc định, khởi tạo DB/migration và cấu hình mẫu; thêm đúng `/health` cho từng service.
+2. Sửa lỗi tài khoản trùng trả 500; rà soát REST/status và ghi quy tắc timeout/retry HTTP.
+3. Mở rộng kiểm tra nghiệp vụ trong Postman; đưa bảng đo trước/sau của luồng mới vào báo cáo, cập nhật OpenAPI khi sửa API.
+4. Hoàn thiện PDF/slide và phân công demo/vấn đáp; sau phần bắt buộc mới bổ sung JWT Gateway, Circuit Breaker và CI nếu còn thời gian.
 
 Không cần tách thêm service để đáp ứng số lượng của nhóm bốn người. Công việc kế tiếp là hoàn thiện độ tin cậy, khả năng dựng lại và bằng chứng nộp bài.

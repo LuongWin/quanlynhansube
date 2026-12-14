@@ -82,7 +82,8 @@ try {
         $databaseMongDoi = @{nhansu='NhanSuMoiNhanSu';nghiphep='NhanSuMoiNghiPhep';duan='NhanSuMoiDuAn';thongbao='NhanSuMoiThongBao'}[$ten]
         GhiKiemTra "Gateway nối đúng database $ten" ($r.StatusCode -eq 200 -and ($r.Content|ConvertFrom-Json).database -eq $databaseMongDoi)
     }
-    foreach($duongDan in @('don-tu/cua-toi','du-an','thong-bao/cua-toi')) {
+    $null=GoiApi 'Chưa đăng nhập không xem đơn nghỉ phép' GET 'don-tu/cua-toi' -maMongDoi @(401)
+    foreach($duongDan in @('du-an','thong-bao/cua-toi')) {
         $null=GoiApi "Khung $duongDan trả rõ chưa triển khai" GET $duongDan -maMongDoi @(501)
     }
     $cookie=[Microsoft.PowerShell.Commands.WebRequestSession]::new()

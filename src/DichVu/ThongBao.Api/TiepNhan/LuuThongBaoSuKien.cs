@@ -9,13 +9,20 @@ namespace ThongBao.Api.TiepNhan;
 public sealed class LuuThongBaoSuKien(DuLieuDichVu duLieu, IPublishEndpoint phatSuKien)
 {
     /// <summary>Chống nhận trùng bằng MaSuKien nghiệp vụ, kể cả khi broker gán MessageId mới.</summary>
-    public async Task LuuAsync(Guid maSuKien, int phienBan, DateTime thoiDiem, string nguon, Guid taiNguyenId,
+    public async Task<Guid> LuuAsync(Guid maSuKien, int phienBan, DateTime thoiDiem, string nguon, Guid taiNguyenId,
         Guid? duAnId, Guid[] nguoiNhanIds, string tieuDe, string noiDung, CancellationToken huy)
     {
         if (phienBan != 1 || maSuKien == Guid.Empty || taiNguyenId == Guid.Empty || nguoiNhanIds == null ||
             nguoiNhanIds.Length is < 1 or > 10000 || nguoiNhanIds.Contains(Guid.Empty) || thoiDiem == default)
             throw new ArgumentException("Hợp đồng sự kiện không hợp lệ hoặc chưa được hỗ trợ.");
-        if (await duLieu.SuKienDaXuLy.AnyAsync(s => s.MaSuKien == maSuKien, huy)) return;
+        var daCo = await duLieu.SuKienDaXuLy.SingleOrDefaultAsync(s => s.MaSuKien == maSuKien, huy);
+        if (daCo != null)
+        {
+            var tinCu = await duLieu.ThongBao.SingleAsync(t => t.Id == daCo.ThongBaoId, huy);
+            if (daCo.Nguon != nguon || tinCu.TaiNguyenId != taiNguyenId)
+                throw new ArgumentException("Mã sự kiện đã được dùng cho tài nguyên khác.");
+            return daCo.ThongBaoId;
+        }
         var tin = new Mien.ThongBao { TieuDe = tieuDe, NoiDung = noiDung, Nguon = nguon,
             DuAnId = duAnId, TaiNguyenId = taiNguyenId, LoaiThongBao = duAnId.HasValue ? 3 : nguon == "NghiPhep" ? 4 : 1,
             NgayTao = thoiDiem };
@@ -24,21 +31,26 @@ public sealed class LuuThongBaoSuKien(DuLieuDichVu duLieu, IPublishEndpoint phat
         duLieu.SuKienDaXuLy.Add(new() { MaSuKien = maSuKien, ThongBaoId = tin.Id, Nguon = nguon });
         await phatSuKien.Publish(new ThongBaoDaLuuEvent(tin.Id), huy);
         await duLieu.SaveChangesAsync(huy);
+        return tin.Id;
     }
 }
 
 /// <summary>Chuyển sự kiện đơn từ thành hộp thư, không gọi lại Nhân sự/Nghỉ phép khi tiêu thụ.</summary>
-public sealed class DonTuConsumer(LuuThongBaoSuKien luu) : IConsumer<DonTuThayDoiEvent>
+public sealed class DonTuConsumer(LuuThongBaoSuKien luu, DuLieuDichVu duLieu, IPublishEndpoint phatSuKien) : IConsumer<DonTuThayDoiEvent>
 {
     /// <summary>Đơn mới đến người duyệt, kết quả đến người nộp theo danh sách đã được Nghỉ phép xác định.</summary>
-    public Task Consume(ConsumeContext<DonTuThayDoiEvent> nguCanh)
+    public async Task Consume(ConsumeContext<DonTuThayDoiEvent> nguCanh)
     {
         var s = nguCanh.Message;
         var tieuDe = s.HanhDong switch { "Tao" => "Có đơn từ chờ duyệt", "Duyet" => "Đơn từ đã được duyệt", "TuChoi" => "Đơn từ bị từ chối", "Huy" => "Đơn từ đã hủy", _ => throw new ArgumentException("Hành động đơn từ chưa hỗ trợ.") };
         var noiDung = s.HanhDong switch { "Tao" => "Bạn có đơn từ mới cần xét duyệt.", "Duyet" => "Đơn từ của bạn đã được phê duyệt.",
             "TuChoi" => "Đơn từ của bạn đã bị từ chối. Mở mục Đơn từ để xem chi tiết.", _ => "Đơn từ đã được người nộp hủy." };
-        return luu.LuuAsync(s.MaSuKien, s.PhienBan, s.ThoiDiemPhatSinh, "NghiPhep", s.DonTuId, null,
+        var thongBaoId = await luu.LuuAsync(s.MaSuKien, s.PhienBan, s.ThoiDiemPhatSinh, "NghiPhep", s.DonTuId, null,
             s.NguoiNhanIds, tieuDe, noiDung, nguCanh.CancellationToken);
+        // Cả khi phát lại mã cũ, xác nhận kết quả cũ qua outbox; không tạo hộp thư mới.
+        await phatSuKien.Publish(new ThongBaoDonTuDaLuuEvent(s.MaSuKien, 1, s.DonTuId,
+            thongBaoId, DateTime.UtcNow), nguCanh.CancellationToken);
+        await duLieu.SaveChangesAsync(nguCanh.CancellationToken);
     }
 }
 

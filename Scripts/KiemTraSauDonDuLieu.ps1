@@ -29,7 +29,7 @@ function ThuApi {
  if($null -ne $body){$req.header=@(@{key='Content-Type';value='application/json'});$req.body=@{mode='raw';raw=($body|ConvertTo-Json -Depth 8)}}
  $events=@(@{listen='test';script=@{type='text/javascript';exec=@("pm.test('HTTP $mongDoi', () => pm.response.to.have.status($mongDoi));")}})
  if($path -eq '/api/xac-thuc/dang-nhap'){$events[0].script.exec+=@("if (pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().accessToken);")}
- $requests.Add(@{name=$ten;request=$req;event=$events})
+ $requests.Add(@{name=$ten;request=$req;event=$events;protocolProfileBehavior=@{disableCookies=$true}})
  Write-Host "$ten : $($r.StatusCode)"
  if(-not $dat){throw "Khong dat $ten"}
  if($r.Content){return $r.Content|ConvertFrom-Json}

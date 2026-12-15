@@ -4,6 +4,8 @@
 
 Luồng [Nghỉ phép – Thông báo](TaiLieu-Doc/LuongNghiPhepThongBao.md) đã có PENDING/COMPLETED, xác nhận qua RabbitMQ, API tra cứu và thử lại khi mất kết quả. Xem tài liệu này để demo lỗi giữa chừng và đối chiếu số liệu kiểm thử.
 
+[Rà soát logic cũ–mới ngày 15/12/2026](TaiLieu-Doc/RaSoatLogicCuMoiBonService.md) phân biệt phần nên giữ khi tách service, các lệch nghiệp vụ cần xử lý và ma trận quyền/trạng thái cần chốt; chưa tự động thay đổi logic theo kết quả rà soát.
+
 Bản nền ban đầu của dự án mới dành cho nhóm 4 người kế thừa mã nguồn HRM. Bản nền nguyên khối nằm trong src/Backend; bản đang phát triển theo bốn service nằm trong src/DichVu.
 
 Bản phân chia đã đối chiếu code/database và thứ tự triển khai nằm tại [Phân chia bốn service](TaiLieu-Doc/PhanChiaBonService.md). Tài liệu ghi rõ phần đã rà soát và các bước triển khai còn lại.

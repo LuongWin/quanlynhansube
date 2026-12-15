@@ -5,6 +5,9 @@ namespace HRM.Domain.Entities
 {
     public class TaiKhoan : ThucTheCoSo
     {
+        public bool LaAdminGoc { get; private set; }
+
+        internal void DanhDauAdminGoc() => LaAdminGoc = true;
         public string TenDangNhap { get; set; } = string.Empty;
         public string MatKhauHash { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;

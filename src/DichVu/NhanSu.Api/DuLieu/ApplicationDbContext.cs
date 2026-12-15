@@ -13,6 +13,9 @@ namespace HRM.Infrastructure.Data
 
         public DbSet<TaiKhoan> TaiKhoan { get; set; }
         public DbSet<VaiTro> VaiTro { get; set; }
+        public DbSet<ChucNang> ChucNang { get; set; }
+        public DbSet<VaiTro_Quyen> VaiTro_Quyen { get; set; }
+        public DbSet<PhamViVaiTroQuyenDuAn> PhamViVaiTroQuyenDuAn { get; set; }
         public DbSet<TaiKhoan_VaiTro> TaiKhoan_VaiTro { get; set; }
         public DbSet<RefreshToken> RefreshToken { get; set; }
         public DbSet<PhongBan> PhongBan { get; set; }
@@ -24,6 +27,49 @@ namespace HRM.Infrastructure.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<TaiKhoan>().Property(t => t.LaAdminGoc).HasDefaultValue(false);
+            modelBuilder.Entity<TaiKhoan>().HasIndex(t => t.LaAdminGoc)
+                .IsUnique().HasFilter("[LaAdminGoc] = 1");
+            modelBuilder.Entity<TaiKhoan>().ToTable(t => t.UseSqlOutputClause(false));
+            modelBuilder.Entity<VaiTro>().ToTable(t => t.UseSqlOutputClause(false));
+            modelBuilder.Entity<TaiKhoan_VaiTro>().ToTable(t => t.UseSqlOutputClause(false));
+
+            modelBuilder.Entity<VaiTro>()
+                .Property(v => v.PhienBanKhoiTaoQuyen).HasDefaultValue(0);
+            modelBuilder.Entity<VaiTro>()
+                .Property(v => v.PhienBanKhoiTaoQuyenDuAn).HasDefaultValue(0);
+
+            modelBuilder.Entity<ChucNang>(chucNang =>
+            {
+                chucNang.Property(c => c.MaChucNang).HasMaxLength(64).IsRequired();
+                chucNang.Property(c => c.TenChucNang).HasMaxLength(200).IsRequired();
+                chucNang.Property(c => c.DuongDan).HasMaxLength(200);
+                chucNang.Property(c => c.BieuTuong).HasMaxLength(100);
+                chucNang.HasIndex(c => c.MaChucNang).IsUnique();
+                chucNang.HasOne(c => c.ChucNangCha).WithMany()
+                    .HasForeignKey(c => c.ChucNangChaId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<VaiTro_Quyen>(quyen =>
+            {
+                quyen.HasKey(q => new { q.VaiTroId, q.ChucNangId, q.HoatDong });
+                quyen.HasOne(q => q.VaiTro).WithMany()
+                    .HasForeignKey(q => q.VaiTroId).OnDelete(DeleteBehavior.Cascade);
+                quyen.HasOne(q => q.ChucNang).WithMany()
+                    .HasForeignKey(q => q.ChucNangId).OnDelete(DeleteBehavior.Restrict);
+                quyen.ToTable("VaiTro_Quyen", bang => bang.HasCheckConstraint(
+                    "CK_VaiTro_Quyen_HoatDong", "[HoatDong] BETWEEN 1 AND 19"));
+            });
+
+            modelBuilder.Entity<PhamViVaiTroQuyenDuAn>(phamVi =>
+            {
+                phamVi.HasKey(p => new { p.VaiTroId, p.ChucNangId, p.HoatDong });
+                phamVi.HasOne(p => p.VaiTroQuyen).WithOne()
+                    .HasForeignKey<PhamViVaiTroQuyenDuAn>(p => new { p.VaiTroId, p.ChucNangId, p.HoatDong })
+                    .OnDelete(DeleteBehavior.Cascade);
+                phamVi.ToTable("PhamViVaiTroQuyenDuAn", bang => bang.HasCheckConstraint(
+                    "CK_PhamViVaiTroQuyenDuAn_PhamVi", "[PhamVi] IN (1, 2, 3)"));
+            });
 
 
 
@@ -153,8 +199,34 @@ namespace HRM.Infrastructure.Data
 
         }
 
-        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = new CancellationToken())
+        private async Task BaoVeAdminGocAsync(CancellationToken huy)
         {
+            ChangeTracker.DetectChanges();
+            foreach (var muc in ChangeTracker.Entries<TaiKhoan>())
+            {
+                if (muc.State is EntityState.Modified or EntityState.Deleted &&
+                    (muc.OriginalValues.GetValue<bool>(nameof(HRM.Domain.Entities.TaiKhoan.LaAdminGoc)) || muc.Entity.LaAdminGoc))
+                {
+                    var cu = muc.OriginalValues;
+                    if (muc.State == EntityState.Deleted || !muc.Entity.LaAdminGoc || !muc.Entity.TrangThai ||
+                        muc.Entity.DaXoa || muc.Entity.ThoiGianKhoa != null ||
+                        muc.Entity.TenDangNhap != cu.GetValue<string>(nameof(HRM.Domain.Entities.TaiKhoan.TenDangNhap)))
+                        throw new HRM.Application.Exceptions.LoiNghiepVuException(409,
+                            "Không được khóa, xóa hoặc thay đổi định danh tài khoản Admin gốc.");
+                }
+            }
+
+            var boVaiTro = ChangeTracker.Entries<TaiKhoan_VaiTro>()
+                .Where(e => e.State is EntityState.Deleted or EntityState.Modified).ToArray();
+            foreach (var muc in boVaiTro)
+                if (await TaiKhoan.AsNoTracking().AnyAsync(t => t.Id == muc.Entity.TaiKhoanId && t.LaAdminGoc, huy) &&
+                    await VaiTro.AsNoTracking().AnyAsync(v => v.Id == muc.Entity.VaiTroId && v.MaVaiTro == "ADMIN", huy))
+                    throw new HRM.Application.Exceptions.LoiNghiepVuException(409, "Không được hạ quyền Admin gốc.");
+        }
+
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = new CancellationToken())
+        {
+            await BaoVeAdminGocAsync(cancellationToken);
             foreach (var entry in ChangeTracker.Entries<ThucTheCoSo>())
             {
                 switch (entry.State)
@@ -168,7 +240,7 @@ namespace HRM.Infrastructure.Data
                         break;
                 }
             }
-            return base.SaveChangesAsync(cancellationToken);
+            return await base.SaveChangesAsync(cancellationToken);
         }
     }
 }

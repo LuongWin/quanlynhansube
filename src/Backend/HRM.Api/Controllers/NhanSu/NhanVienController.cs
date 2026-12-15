@@ -159,9 +159,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Cập nhật hồ sơ cá nhân (theo id)
-        /// </summary>
         [HttpPut("{id}/ho-so")]
         public async Task<IActionResult> CapNhatHoSoCaNhan(Guid id, [FromBody] CapNhatHoSoCaNhanRequest request)
         {
@@ -169,9 +166,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Cập nhật ảnh thẻ nhân viên
-        /// </summary>
         [HttpPut("{id}/anh-the")]
         public async Task<IActionResult> CapNhatAnhThe(Guid id, [FromBody] CapNhatAnhTheRequest request)
         {
@@ -179,9 +173,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Cập nhật ảnh đại diện nhân viên
-        /// </summary>
         [HttpPut("{id}/anh-dai-dien")]
         public async Task<IActionResult> CapNhatAnhDaiDien(Guid id, [FromBody] CapNhatAnhDaiDienRequest request)
         {
@@ -189,9 +180,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Tạo nhân viên mới (kèm tài khoản)
-        /// </summary>
         [HttpPost("tao-moi")]
         [Authorize(Roles = RoleConstants.ALL_MANAGERS)]  // DÀNH CHO QUẢN LÝ (ADMIN, DIRECTOR, MANAGER)
         public async Task<IActionResult> TaoNhanVienMoi([FromBody] TaoNhanVienRequest request)
@@ -223,9 +211,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Lấy danh sách quản lý của một phòng ban
-        /// </summary>
         [HttpGet("phong-ban/{phongBanId}/quan-ly")]
         [Authorize(Roles = $"{RoleConstants.ADMIN},{RoleConstants.DIRECTOR}")]
         public async Task<IActionResult> LayDanhSachQuanLyByPhongBan(Guid phongBanId)
@@ -242,9 +227,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Chỉnh sửa thông tin nhân viên (Quản lý sửa nhân viên hoặc Nhân viên tự sửa chính mình)
-        /// </summary>
         [HttpPut("{id}")]
         [Authorize]  // Cho phép Manager/Admin và Nhân viên tự sửa hồ sơ của chính mình
         public async Task<IActionResult> CapNhatNhanVien(Guid id, [FromBody] CapNhatNhanVienRequest request)
@@ -289,9 +271,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Xuất danh sách nhân viên ra file Excel (.xlsx) theo bộ lọc
-        /// </summary>
         [HttpGet("xuat-excel")]
         [Authorize(Roles = RoleConstants.ALL_MANAGERS)]
         public async Task<IActionResult> XuatExcel(
@@ -313,9 +292,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Tải file mẫu Excel để nhập nhân viên hàng loạt
-        /// </summary>
         [HttpGet("mau-nhap-excel")]
         [Authorize(Roles = RoleConstants.ALL_MANAGERS)]
         public async Task<IActionResult> TaiFileMauExcel()
@@ -333,9 +309,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Nhập danh sách nhân viên từ file Excel (.xlsx)
-        /// </summary>
         [HttpPost("nhap-excel")]
         [Authorize(Roles = RoleConstants.ALL_MANAGERS)]
         public async Task<IActionResult> NhapExcel(Microsoft.AspNetCore.Http.IFormFile file)

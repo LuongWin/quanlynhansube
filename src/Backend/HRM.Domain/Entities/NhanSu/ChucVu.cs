@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa thực thể CSDL (Entity) cho ChucVu.
-/// </summary>
 namespace HRM.Domain.Entities
 {
     public class ChucVu : ThucTheCoSo

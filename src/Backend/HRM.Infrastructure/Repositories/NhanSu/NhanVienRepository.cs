@@ -9,16 +9,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Infrastructure.Repositories;
 
-/// <summary>
-/// Repository quản lý truy vấn dữ liệu cho bảng Nhân Viên (NhanVien)
-/// </summary>
 public class NhanVienRepository : KhoLuuChung<NhanVien>, INhanVienRepository
 {
     public NhanVienRepository(ApplicationDbContext dbContext) : base(dbContext) { }
 
-    /// <summary>
-    /// Lấy thông tin chi tiết của 1 nhân viên theo ID kèm tất cả bảng liên kết
-    /// </summary>
     public async Task<NhanVien?> LayChiTietTheoIdAsync(Guid id)
     {
         return await _dbContext.NhanVien
@@ -34,9 +28,6 @@ public class NhanVienRepository : KhoLuuChung<NhanVien>, INhanVienRepository
             .FirstOrDefaultAsync(n => n.Id == id && !n.DaXoa);
     }
 
-    /// <summary>
-    /// Lấy danh sách toàn bộ nhân viên thuộc một phòng ban cụ thể
-    /// </summary>
     public async Task<List<NhanVien>> LayDanhSachTheoPhongBanAsync(Guid phongBanId)
     {
         return await _dbContext.NhanVien
@@ -46,9 +37,6 @@ public class NhanVienRepository : KhoLuuChung<NhanVien>, INhanVienRepository
             .ToListAsync();
     }
 
-    /// <summary>
-    /// Kiểm tra Mã nhân viên đã tồn tại trong hệ thống hay chưa (tránh trùng lặp khi thêm mới hoặc sửa)
-    /// </summary>
     public async Task<bool> KiemTraTonTaiMaNhanVienAsync(string maNhanVien, Guid? boQuaId = null)
     {
         return await _dbContext.NhanVien

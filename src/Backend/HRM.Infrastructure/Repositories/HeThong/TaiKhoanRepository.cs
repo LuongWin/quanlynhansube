@@ -9,16 +9,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Infrastructure.Repositories;
 
-/// <summary>
-/// Repository quản lý truy vấn dữ liệu Tài Khoản Đăng Nhập (TaiKhoan)
-/// </summary>
 public class TaiKhoanRepository : KhoLuuChung<TaiKhoan>, ITaiKhoanRepository
 {
     public TaiKhoanRepository(ApplicationDbContext dbContext) : base(dbContext) { }
 
-    /// <summary>
-    /// Tìm tài khoản theo Tên đăng nhập kèm nạp sẵn danh sách Vai trò (Roles) phục vụ xác thực Login
-    /// </summary>
     public async Task<TaiKhoan?> LayTheoTenDangNhapKemVaiTroAsync(string tenDangNhap)
     {
         return await _dbContext.TaiKhoan
@@ -30,9 +24,7 @@ public class TaiKhoanRepository : KhoLuuChung<TaiKhoan>, ITaiKhoanRepository
             .FirstOrDefaultAsync(t => t.TenDangNhap == tenDangNhap && !t.DaXoa);
     }
 
-    /// <summary>
-    /// Tìm tài khoản theo Email kèm nạp sẵn danh sách Vai trò phục vụ Quên mật khẩu / Gửi OTP
-    /// </summary>
+    // Tìm tài khoản theo Email kèm nạp sẵn danh sách Vai trò phục vụ Quên mật khẩu / Gửi OTP
     public async Task<TaiKhoan?> LayTheoEmailKemVaiTroAsync(string email)
     {
         return await _dbContext.TaiKhoan
@@ -44,9 +36,6 @@ public class TaiKhoanRepository : KhoLuuChung<TaiKhoan>, ITaiKhoanRepository
             .FirstOrDefaultAsync(t => t.Email == email && !t.DaXoa);
     }
 
-    /// <summary>
-    /// Lấy danh sách chuỗi các tên vai trò (Roles) của một tài khoản để nhúng vào Claims của JWT Token
-    /// </summary>
     public async Task<List<string>> LayDanhSachTenVaiTroAsync(Guid taiKhoanId)
     {
         return await _dbContext.TaiKhoan_VaiTro

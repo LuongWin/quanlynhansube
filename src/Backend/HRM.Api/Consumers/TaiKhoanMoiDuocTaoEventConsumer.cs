@@ -6,15 +6,8 @@ using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn TaiKhoanMoiDuocTaoEventConsumer trong hệ thống HRM.
-/// </summary>
 namespace HRM.Api.Consumers
 {
-    /// <summary>
-    /// Xử lý sự kiện tài khoản mới được tạo: Gửi email thông báo chào mừng cho nhân viên.
-    /// Dùng IServiceScopeFactory để tạo scope thủ công, tránh lỗi "Cannot resolve Scoped from Singleton".
-    /// </summary>
     public class TaiKhoanMoiDuocTaoEventConsumer : IConsumer<TaiKhoanMoiDuocTaoEvent>
     {
         private readonly ILogger<TaiKhoanMoiDuocTaoEventConsumer> _logger;
@@ -28,9 +21,6 @@ namespace HRM.Api.Consumers
             _scopeFactory = scopeFactory;
         }
 
-        /// <summary>
-        /// Tiếp nhận và xử lý sự kiện bất đồng bộ từ hàng đợi Message Queue (MassTransit Event Consumer)
-        /// </summary>
         public async Task Consume(ConsumeContext<TaiKhoanMoiDuocTaoEvent> context)
         {
             var data = context.Message;

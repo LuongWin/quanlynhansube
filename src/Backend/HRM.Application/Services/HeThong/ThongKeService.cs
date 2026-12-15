@@ -7,14 +7,8 @@ using HRM.Application.Interfaces.Services;
 using HRM.Domain.Entities;
 using HRM.Domain.Enums;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ ThongKeService.
-/// </summary>
 namespace HRM.Application.Services
 {
-    /// <summary>
-    /// Dịch vụ tính toán và tổng hợp các chỉ số thống kê hệ thống
-    /// </summary>
     public class ThongKeService : IThongKeService
     {
         private readonly IDonViCongViec _donViCongViec;
@@ -24,9 +18,6 @@ namespace HRM.Application.Services
             _donViCongViec = donViCongViec;
         }
 
-        /// <summary>
-        /// Lấy các chỉ số thống kê tổng quan doanh nghiệp phục vụ trang Dashboard Quản lý
-        /// </summary>
         public async Task<ThongKeTongQuanResponse> LayThongKeTongQuanAsync(Guid taiKhoanId)
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -79,9 +70,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Lấy dữ liệu Lịch biểu & Sự kiện sắp tới cá nhân hóa theo từng tài khoản
-        /// </summary>
         public async Task<LichBieuSuKienResponse> LayLichBieuVaSuKienAsync(Guid taiKhoanId)
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();

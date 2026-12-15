@@ -1,8 +1,5 @@
 ﻿using System;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa thực thể CSDL (Entity) cho RefreshToken.
-/// </summary>
 namespace HRM.Domain.Entities
 {
     public class RefreshToken : ThucTheCoSo

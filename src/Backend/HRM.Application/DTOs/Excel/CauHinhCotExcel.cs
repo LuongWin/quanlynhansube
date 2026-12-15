@@ -1,34 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa DTO cấu hình định dạng cột phục vụ chức năng Xuất / Nhập tệp tin Excel dùng chung.
-/// </summary>
 namespace HRM.Application.DTOs.Excel
 {
-    /// <summary>
-    /// Cấu hình định nghĩa từng cột khi xuất file Excel
-    /// </summary>
     public class CauHinhCotExcel<T>
     {
-        /// <summary>
-        /// Tiêu đề hiển thị ở dòng đầu (Header)
-        /// </summary>
         public string TieuDe { get; set; } = string.Empty;
 
-        /// <summary>
-        /// Hàm trích xuất giá trị từ đối tượng dữ liệu
-        /// </summary>
         public Func<T, object?> LayGiaTri { get; set; } = null!;
 
-        /// <summary>
-        /// Định dạng hiển thị (ví dụ: "dd/MM/yyyy", "#,##0 VNĐ", ...)
-        /// </summary>
         public string? DinhDang { get; set; }
 
-        /// <summary>
-        /// Độ rộng tùy chỉnh của cột (nếu null sẽ tự động co giãn theo nội dung)
-        /// </summary>
         public double? DoRong { get; set; }
 
         public CauHinhCotExcel(string tieuDe, Func<T, object?> layGiaTri, string? dinhDang = null, double? doRong = null)
@@ -40,9 +22,6 @@ namespace HRM.Application.DTOs.Excel
         }
     }
 
-    /// <summary>
-    /// Chi tiết lỗi tại một dòng khi nhập file Excel
-    /// </summary>
     public class ChiTietLoiDongExcel
     {
         public int SoDong { get; set; }
@@ -51,9 +30,6 @@ namespace HRM.Application.DTOs.Excel
         public string ThongDiepLoi { get; set; } = string.Empty;
     }
 
-    /// <summary>
-    /// Kết quả trả về sau khi xử lý nhập dữ liệu từ file Excel
-    /// </summary>
     public class KetQuaNhapExcelDto
     {
         public bool ThanhCong { get; set; }
@@ -64,9 +40,6 @@ namespace HRM.Application.DTOs.Excel
         public List<ChiTietLoiDongExcel> DanhSachLoi { get; set; } = new();
     }
 
-    /// <summary>
-    /// DTO đại diện cho dòng nhân viên đọc từ file Excel
-    /// </summary>
     public class NhanVienExcelImportDto
     {
         public int SoDong { get; set; }

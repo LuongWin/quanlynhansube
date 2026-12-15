@@ -1,8 +1,5 @@
 ﻿using System;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa thực thể CSDL (Entity) cho ThongBaoNguoiNhan.
-/// </summary>
 namespace HRM.Domain.Entities
 {
     public class ThongBaoNguoiNhan : ThucTheCoSo

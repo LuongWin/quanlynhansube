@@ -1,9 +1,6 @@
 ﻿using System.IO;
 using System.Threading.Tasks;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa giao diện hợp đồng (Interface) cho IQuetMaDocService.
-/// </summary>
 namespace HRM.Application.Interfaces.Services;
 
 public interface IQuetMaDocService

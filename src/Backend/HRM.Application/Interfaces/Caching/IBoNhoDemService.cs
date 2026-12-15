@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa giao diện hợp đồng (Interface) cho IBoNhoDemService.
-/// </summary>
 namespace HRM.Application.Interfaces.Caching;
 
 public interface IBoNhoDemService

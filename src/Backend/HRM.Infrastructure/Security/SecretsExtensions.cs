@@ -1,19 +1,10 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn SecretsExtensions trong hệ thống HRM.
-/// </summary>
 namespace HRM.Infrastructure.Security
 {
-    /// <summary>
-    /// Extension methods để integrate encrypted secrets vào DI container
-    /// </summary>
     public static class SecretsExtensions
     {
-        /// <summary>
-        /// Đăng ký SecretsManager với IServiceCollection
-        /// </summary>
         public static IServiceCollection AddSecretsManager(
             this IServiceCollection services,
             string masterKey,
@@ -24,9 +15,6 @@ namespace HRM.Infrastructure.Security
             return services;
         }
 
-        /// <summary>
-        /// Load encrypted secrets vào IConfiguration
-        /// </summary>
         public static IConfigurationBuilder AddEncryptedSecretsFile(
             this IConfigurationBuilder builder,
             string masterKey,
@@ -81,9 +69,6 @@ namespace HRM.Infrastructure.Security
             return builder;
         }
 
-        /// <summary>
-        /// Helper: Load secrets từ file encrypted
-        /// </summary>
         private static Dictionary<string, string> LoadSecretsFile(this SecretsManager manager, string filePath = "appsettings.secrets.encrypted")
         {
             if (!File.Exists(filePath))

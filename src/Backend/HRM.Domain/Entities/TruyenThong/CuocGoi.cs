@@ -2,9 +2,6 @@ using System;
 
 namespace HRM.Domain.Entities
 {
-    /// <summary>
-    /// Thực thể quản lý cuộc gọi phòng họp WebRTC (MVP)
-    /// </summary>
     public class CuocGoi : ThucTheCoSo
     {
         public string MaPhong { get; set; } = string.Empty;

@@ -1,11 +1,5 @@
-﻿/// <summary>
-/// Nhiệm vụ: Định nghĩa danh mục kiểu liệt kê (Enum) cho TrangThaiChamCong.
-/// </summary>
-namespace HRM.Domain.Enums
+﻿namespace HRM.Domain.Enums
 {
-    /// <summary>
-    /// Trạng thái chấm công hàng ngày
-    /// </summary>
     public enum TrangThaiChamCong
     {
         DungGio = 0,

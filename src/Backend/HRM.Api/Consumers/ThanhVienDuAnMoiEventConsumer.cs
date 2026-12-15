@@ -5,9 +5,6 @@ using HRM.Domain.Entities;
 using HRM.Domain.Enums;
 using MassTransit;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn ThanhVienDuAnMoiEventConsumer trong hệ thống HRM.
-/// </summary>
 namespace HRM.Api.Consumers
 {
     public class ThanhVienDuAnMoiEventConsumer : IConsumer<ThanhVienDuAnMoiEvent>
@@ -19,9 +16,6 @@ namespace HRM.Api.Consumers
             _donViCongViec = donViCongViec;
         }
 
-        /// <summary>
-        /// Tiếp nhận và xử lý sự kiện bất đồng bộ từ hàng đợi Message Queue (MassTransit Event Consumer)
-        /// </summary>
         public async Task Consume(ConsumeContext<ThanhVienDuAnMoiEvent> context)
         {
             var eventData = context.Message;

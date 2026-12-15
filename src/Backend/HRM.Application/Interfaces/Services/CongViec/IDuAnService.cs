@@ -5,9 +5,6 @@ using System.Threading.Tasks;
 using HRM.Application.DTOs.Chung;
 using HRM.Application.DTOs.DuAn;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa giao diện hợp đồng (Interface) cho IDuAnService.
-/// </summary>
 namespace HRM.Application.Interfaces.Services
 {
     public interface IDuAnService

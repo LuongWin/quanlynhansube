@@ -1,9 +1,6 @@
 ﻿using System;
 using HRM.Domain.Enums;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa thực thể CSDL (Entity) cho ChamCong.
-/// </summary>
 namespace HRM.Domain.Entities
 {
     public class ChamCong : ThucTheCoSo

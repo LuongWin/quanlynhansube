@@ -7,9 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Hosting;
 using HRM.Application.Helpers;
 
-/// <summary>
-/// Nhiệm vụ: Tiếp nhận và điều hướng các yêu cầu HTTP API cho phân hệ TaiLenTepController.
-/// </summary>
 namespace HRM.Api.Controllers
 {
     [Route("api/file")]
@@ -27,9 +24,6 @@ namespace HRM.Api.Controllers
             _webHostEnvironment = webHostEnvironment;
         }
 
-        /// <summary>
-        /// Upload ảnh thẻ nhân viên
-        /// </summary>
         [HttpPost("upload-anh-the")]
         public async Task<IActionResult> UploadAnhThe(IFormFile file)
         {
@@ -88,9 +82,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Upload ảnh đại diện nhân viên
-        /// </summary>
         [HttpPost("upload-anh-dai-dien")]
         public async Task<IActionResult> UploadAnhDaiDien(IFormFile file)
         {
@@ -147,9 +138,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Xóa tệp (sau khi xóa nhân viên)
-        /// </summary>
         [HttpDelete("delete/{*filePath}")]
         [Authorize(Roles = "ADMIN,Admin,Quản trị viên")]
         public IActionResult DeleteFile(string filePath)

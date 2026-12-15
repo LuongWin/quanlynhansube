@@ -6,14 +6,8 @@ using HRM.Domain.Events;
 using MassTransit;
 using Microsoft.AspNetCore.SignalR;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn TinNhanMoiEventConsumer trong hệ thống HRM.
-/// </summary>
 namespace HRM.Api.Consumers
 {
-    /// <summary>
-    /// Consumer tiêu thụ sự kiện tin nhắn mới từ RabbitMQ, đồng bộ Redis Cache và phát sóng SignalR
-    /// </summary>
     public class TinNhanMoiEventConsumer : IConsumer<TinNhanMoiEvent>
     {
         private readonly IHubContext<ChatHub> _hubContext;
@@ -25,9 +19,6 @@ namespace HRM.Api.Consumers
             _cacheService = cacheService;
         }
 
-        /// <summary>
-        /// Tiếp nhận và xử lý sự kiện bất đồng bộ từ hàng đợi Message Queue (MassTransit Event Consumer)
-        /// </summary>
         public async Task Consume(ConsumeContext<TinNhanMoiEvent> context)
         {
             var message = context.Message;

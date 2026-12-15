@@ -10,14 +10,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn NhiemVuNenWorker trong hệ thống HRM.
-/// </summary>
 namespace HRM.Worker;
 
-/// <summary>
-/// Dịch vụ thực thi các tác vụ nền tự động định kỳ (Background Worker)
-/// </summary>
 public class NhiemVuNenWorker : BackgroundService
 {
     private readonly ILogger<NhiemVuNenWorker> _logger;
@@ -52,9 +46,6 @@ public class NhiemVuNenWorker : BackgroundService
         _logger.LogInformation("HRM Background Worker da dung hoat dong luc: {time}", DateTimeOffset.Now);
     }
 
-    /// <summary>
-    /// Quét và dọn dẹp các RefreshToken đã hết hạn hoặc bị thu hồi quá hạn
-    /// </summary>
     private async Task DonDepDuLieuHetHanAsync()
     {
         using var scope = _scopeFactory.CreateScope();
@@ -79,9 +70,6 @@ public class NhiemVuNenWorker : BackgroundService
     }
 }
 
-/// <summary>
-/// Alias tương thích ngược cho Worker
-/// </summary>
 public class Worker : NhiemVuNenWorker
 {
     public Worker(ILogger<NhiemVuNenWorker> logger, IServiceScopeFactory scopeFactory) : base(logger, scopeFactory) { }

@@ -10,9 +10,6 @@ using HRM.Application.Interfaces.Services;
 using HRM.Application.Helpers;
 using HRM.Domain.Entities;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ TaiKhoanService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class TaiKhoanService : ITaiKhoanService
@@ -26,9 +23,6 @@ namespace HRM.Application.Services
             _cacheService = cacheService;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ thêm mới: TaoTaiKhoanAsync
-        /// </summary>
         public async Task<TaoTaiKhoanResponse> TaoTaiKhoanAsync(TaoTaiKhoanRequest request, string currentUserRole)
         {
             //  Authorization validation at service layer (defense in depth)
@@ -97,9 +91,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayChiTietTaiKhoanAsync
-        /// </summary>
         public async Task<TaiKhoanChiTietResponse> LayChiTietTaiKhoanAsync(Guid taiKhoanId)
         {
             var taiKhoanRepo = _donViCongViec.Repository<TaiKhoan>();
@@ -140,9 +131,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachTaiKhoanAsync
-        /// </summary>
         public async Task<IEnumerable<DanhSachTaiKhoanResponse>> LayDanhSachTaiKhoanAsync()
         {
             var taiKhoanRepo = _donViCongViec.Repository<TaiKhoan>();
@@ -181,9 +169,6 @@ namespace HRM.Application.Services
             return result;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ cập nhật: SuaTaiKhoanAsync
-        /// </summary>
         public async Task<SuaTaiKhoanResponse> SuaTaiKhoanAsync(Guid taiKhoanId, SuaTaiKhoanRequest request, string currentUserRole)
         {
             //  Authorization validation at service layer
@@ -239,9 +224,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ xóa dữ liệu: XoaTaiKhoanAsync
-        /// </summary>
         public async Task<XoaTaiKhoanResponse> XoaTaiKhoanAsync(Guid taiKhoanId, string currentUserRole)
         {
             //  Authorization validation at service layer
@@ -282,9 +264,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ đổi mật khẩu tài khoản
-        /// </summary>
         public async Task<DoiMatKhauResponse> DoiMatKhauAsync(Guid taiKhoanId, DoiMatKhauRequest request)
         {
             var taiKhoanRepo = _donViCongViec.Repository<TaiKhoan>();
@@ -324,9 +303,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: ResetMatKhauAsync
-        /// </summary>
         public async Task<TaoTaiKhoanResponse> ResetMatKhauAsync(Guid taiKhoanId, string newPassword, string currentUserRole)
         {
             //  Authorization validation at service layer
@@ -366,9 +342,6 @@ namespace HRM.Application.Services
         }
 
         // Helper methods
-        /// <summary>
-        /// Hàm tiện ích nội bộ: XuLyVaiTro
-        /// </summary>
         private async Task XuLyVaiTro(TaiKhoan taiKhoan, List<Guid> vaiTroIds, IKhoLuuChung<VaiTro> vaiTroRepo, string currentUserRole)
         {
             foreach (var vaiTroId in vaiTroIds)
@@ -393,9 +366,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: XuLyVaiTroTuChucVu
-        /// </summary>
         private async Task XuLyVaiTroTuChucVu(TaiKhoan taiKhoan, Guid chucVuId, IKhoLuuChung<VaiTro> vaiTroRepo, string currentUserRole)
         {
             var chucVuRepo = _donViCongViec.Repository<ChucVu>();
@@ -428,9 +398,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: TaoNhanVienAsync
-        /// </summary>
         private async Task TaoNhanVienAsync(Guid taiKhoanId, TaoTaiKhoanRequest request)
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -490,9 +457,6 @@ namespace HRM.Application.Services
             await _donViCongViec.SaveChangesAsync();
         }
 
-        /// <summary>
-        /// Tiện ích: Kiểm tra và xác thực tính hợp lệ của dữ liệu đầu vào
-        /// </summary>
         private bool KiemTraQuyenAdmin(string currentUserRole)
         {
             return currentUserRole.Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
@@ -500,9 +464,6 @@ namespace HRM.Application.Services
                    currentUserRole.Equals("Quản trị viên", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>
-        /// Tiện ích: Kiểm tra và xác thực tính hợp lệ của dữ liệu đầu vào
-        /// </summary>
         private bool KiemTraQuyenAdminHoacNhanSu(string currentUserRole)
         {
             return KiemTraQuyenAdmin(currentUserRole) ||
@@ -510,27 +471,19 @@ namespace HRM.Application.Services
                    currentUserRole.Equals("Nhân sự", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>
-        /// Tiện ích: Kiểm tra và xác thực tính hợp lệ của dữ liệu đầu vào
-        /// </summary>
         private bool KiemTraQuyenQuanLy(string currentUserRole)
         {
             return currentUserRole.Equals("Manager", StringComparison.OrdinalIgnoreCase) ||
                    currentUserRole.Equals("Quản lý", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: LaNhanVienRole
-        /// </summary>
         private bool LaNhanVienRole(string roleName)
         {
             return roleName.Equals("User", StringComparison.OrdinalIgnoreCase) ||
                    roleName.Equals("Nhân viên", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>
-        /// Xóa cache tài khoản trên Redis khi có thay đổi mật khẩu, vai trò hoặc trạng thái
-        /// </summary>
+        // Xóa cache tài khoản trên Redis khi có thay đổi mật khẩu, vai trò hoặc trạng thái
         private async Task XoaCacheTaiKhoanAsync(string tenDangNhap, string? email = null)
         {
             try

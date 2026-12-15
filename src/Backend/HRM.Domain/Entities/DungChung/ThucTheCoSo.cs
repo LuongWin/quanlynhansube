@@ -1,8 +1,5 @@
 ﻿using System;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa thực thể CSDL (Entity) cho ThucTheCoSo.
-/// </summary>
 namespace HRM.Domain.Entities
 {
     public abstract class ThucTheCoSo

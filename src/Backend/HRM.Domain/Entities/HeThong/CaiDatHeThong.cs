@@ -1,8 +1,5 @@
 ﻿using System;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa thực thể CSDL (Entity) cho CaiDatHeThong.
-/// </summary>
 namespace HRM.Domain.Entities
 {
     public class CaiDatHeThong : ThucTheCoSo

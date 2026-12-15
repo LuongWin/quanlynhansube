@@ -9,16 +9,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Infrastructure.Repositories;
 
-/// <summary>
-/// Repository quản lý truy vấn dữ liệu cho bảng Phòng Ban (PhongBan)
-/// </summary>
 public class PhongBanRepository : KhoLuuChung<PhongBan>, IPhongBanRepository
 {
     public PhongBanRepository(ApplicationDbContext dbContext) : base(dbContext) { }
 
-    /// <summary>
-    /// Lấy chi tiết phòng ban theo ID kèm thông tin Trưởng phòng và danh sách nhân viên trực thuộc
-    /// </summary>
     public async Task<PhongBan?> LayChiTietTheoIdAsync(Guid id)
     {
         return await _dbContext.PhongBan
@@ -30,9 +24,6 @@ public class PhongBanRepository : KhoLuuChung<PhongBan>, IPhongBanRepository
             .FirstOrDefaultAsync(p => p.Id == id && !p.DaXoa);
     }
 
-    /// <summary>
-    /// Lấy toàn bộ danh sách phòng ban đang hoạt động kèm thông tin Trưởng phòng
-    /// </summary>
     public async Task<List<PhongBan>> LayDanhSachKemTruongPhongAsync()
     {
         return await _dbContext.PhongBan

@@ -11,9 +11,6 @@ using HRM.Domain.Entities;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ ChatService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class ChatService : IChatService
@@ -47,9 +44,6 @@ namespace HRM.Application.Services
             _logger = logger;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: TaoHoacLayCuocTroChuyenTrucTiepAsync
-        /// </summary>
         public async Task<CuocTroChuyenDto> TaoHoacLayCuocTroChuyenTrucTiepAsync(Guid currentUserId, Guid receiverId, string? receiverName = null)
         {
             var conversation = await _cuocTroChuyenRepository.TaoHoacLayCuocTroChuyen1To1Async(
@@ -61,9 +55,6 @@ namespace HRM.Application.Services
             return MapToCuocTroChuyenDto(conversation, latestMessage, unreadCount, currentUserId);
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ thêm mới: TaoCuocTroChuyenNhomAsync
-        /// </summary>
         public async Task<CuocTroChuyenDto> TaoCuocTroChuyenNhomAsync(Guid creatorUserId, TaoCuocTroChuyenNhomRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.TenNhom))
@@ -94,9 +85,6 @@ namespace HRM.Application.Services
             return MapToCuocTroChuyenDto(conversation, null, 0, creatorUserId);
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ thêm mới: ThemThanhVienVaoNhomAsync
-        /// </summary>
         public async Task<CuocTroChuyenDto> ThemThanhVienVaoNhomAsync(Guid currentUserId, Guid cuocTroChuyenId, List<Guid> memberGuids)
         {
             if (memberGuids == null || memberGuids.Count == 0)
@@ -116,9 +104,6 @@ namespace HRM.Application.Services
             return MapToCuocTroChuyenDto(updatedConversation, latestMessage, unreadCount, currentUserId);
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ xóa dữ liệu: XoaThanhVienKhoiNhomAsync
-        /// </summary>
         public async Task<CuocTroChuyenDto> XoaThanhVienKhoiNhomAsync(Guid currentUserId, Guid cuocTroChuyenId, Guid memberIdToRemove)
         {
             var existingConv = await _cuocTroChuyenRepository.GetByIdAsync(cuocTroChuyenId);
@@ -150,9 +135,6 @@ namespace HRM.Application.Services
             return MapToCuocTroChuyenDto(updatedConversation, latestMessage, unreadCount, currentUserId);
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachCuocTroChuyenAsync
-        /// </summary>
         public async Task<List<CuocTroChuyenDto>> LayDanhSachCuocTroChuyenAsync(Guid taiKhoanId)
         {
             var conversations = await _cuocTroChuyenRepository.LayDanhSachCuocTroChuyenAsync(taiKhoanId);
@@ -168,17 +150,11 @@ namespace HRM.Application.Services
             return result;
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: DanhDauDaDocAsync
-        /// </summary>
         public async Task DanhDauDaDocAsync(Guid cuocTroChuyenId, Guid taiKhoanId)
         {
             await _tinNhanRepository.DanhDauDaDocAsync(cuocTroChuyenId, taiKhoanId);
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayLichSuChatAsync
-        /// </summary>
         public async Task<List<TinNhanResponse>> LayLichSuChatAsync(Guid cuocTroChuyenId, Guid nguoiYeuCauId, int skip = 0, int take = 50)
         {
             var tinNhans = await _tinNhanRepository.LayLichSuTinNhanAsync(cuocTroChuyenId, skip, take);
@@ -220,9 +196,6 @@ namespace HRM.Application.Services
             return responses;
         }
 
-        /// <summary>
-        /// Gửi tin nhắn chat thời gian thực qua SignalR
-        /// </summary>
         public async Task<TinNhanResponse> GuiTinNhanAsync(Guid nguoiGuiId, GuiTinNhanRequest request)
         {
             var cuocTroChuyen = await _cuocTroChuyenRepository.GetByIdAsync(request.CuocTroChuyenId);
@@ -284,9 +257,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ cập nhật: CapNhatTinNhanAsync
-        /// </summary>
         public async Task<bool> CapNhatTinNhanAsync(Guid nguoiYeuCauId, Guid tinNhanId, string noiDungMoi)
         {
             var tinNhan = await _tinNhanRepository.LayTinNhanTheoIdAsync(tinNhanId);
@@ -304,9 +274,6 @@ namespace HRM.Application.Services
             return await _tinNhanRepository.CapNhatTinNhanAsync(tinNhanId, encryptedContent);
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: ThuHoiTinNhanAsync
-        /// </summary>
         public async Task<bool> ThuHoiTinNhanAsync(Guid nguoiYeuCauId, Guid tinNhanId)
         {
             var tinNhan = await _tinNhanRepository.LayTinNhanTheoIdAsync(tinNhanId);
@@ -318,9 +285,6 @@ namespace HRM.Application.Services
             return await _tinNhanRepository.ThuHoiTinNhanAsync(tinNhanId);
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: UploadFileChatAsync
-        /// </summary>
         public async Task<UploadFileChatResponse> UploadFileChatAsync(Guid currentUserId, Guid cuocTroChuyenId, Stream fileStream, string originalFileName, long fileSize, string rootPath)
         {
             const long maxFileSize = 50 * 1024 * 1024; // 50 MB
@@ -381,9 +345,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: MapToCuocTroChuyenDto
-        /// </summary>
         private CuocTroChuyenDto MapToCuocTroChuyenDto(CuocTroChuyen c, TinNhan? latestMessage, int unreadCount, Guid currentUserId)
         {
             TinNhanResponse? latestResponse = null;
@@ -429,9 +390,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: GetMimeType
-        /// </summary>
         private string GetMimeType(string extension)
         {
             return extension switch

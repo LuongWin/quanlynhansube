@@ -5,9 +5,6 @@ using HRM.Application.Interfaces.Services;
 using HRM.Domain.Entities;
 using HRM.Domain.Enums;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ XuLyNguoiDuyetQuanLyTrucTiep.
-/// </summary>
 namespace HRM.Application.Services;
 
 public class XuLyNguoiDuyetQuanLyTrucTiep : IXuLyNguoiDuyet, IApproverResolver

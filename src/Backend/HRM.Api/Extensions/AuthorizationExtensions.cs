@@ -2,14 +2,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using HRM.Api.Authorization;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn AuthorizationExtensions trong hệ thống HRM.
-/// </summary>
 namespace HRM.Api.Extensions
 {
-    /// <summary>
-    /// Extension methods để register custom authorization handlers
-    /// </summary>
     public static class AuthorizationExtensions
     {
         public static IServiceCollection AddCustomAuthorization(this IServiceCollection services)

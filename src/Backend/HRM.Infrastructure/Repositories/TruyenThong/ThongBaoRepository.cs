@@ -9,16 +9,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Infrastructure.Repositories;
 
-/// <summary>
-/// Repository quản lý truy vấn dữ liệu Thông Báo (ThongBao)
-/// </summary>
 public class ThongBaoRepository : KhoLuuChung<ThongBao>, IThongBaoRepository
 {
     public ThongBaoRepository(ApplicationDbContext dbContext) : base(dbContext) { }
 
-    /// <summary>
-    /// Lấy danh sách thông báo được gửi cho một nhân viên có hỗ trợ phân trang
-    /// </summary>
     public async Task<List<ThongBao>> LayDanhSachThongBaoChoNhanVienAsync(Guid nhanVienId, int pageIndex = 1, int pageSize = 20)
     {
         return await _dbContext.ThongBao
@@ -36,9 +30,6 @@ public class ThongBaoRepository : KhoLuuChung<ThongBao>, IThongBaoRepository
             .ToListAsync();
     }
 
-    /// <summary>
-    /// Đếm số lượng thông báo chưa đọc của nhân viên (hiển thị Badge đỏ trên chuông thông báo)
-    /// </summary>
     public async Task<int> DemThongBaoChuaDocAsync(Guid nhanVienId)
     {
         return await _dbContext.ThongBaoNguoiNhan

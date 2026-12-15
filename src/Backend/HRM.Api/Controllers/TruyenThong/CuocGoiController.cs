@@ -8,9 +8,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-/// <summary>
-/// Nhiệm vụ: Tiếp nhận và điều hướng các yêu cầu HTTP API cho phân hệ CuocGoiController.
-/// </summary>
 namespace HRM.Api.Controllers
 {
     [Route("api/cuoc-goi")]
@@ -27,9 +24,6 @@ namespace HRM.Api.Controllers
             _configuration = configuration;
         }
 
-        /// <summary>
-        /// Tạo mới một phòng gọi video WebRTC và sinh ngẫu nhiên mã phòng 6 chữ số
-        /// </summary>
         [HttpPost("tao-phong")]
         public async Task<IActionResult> TaoPhongHopAsync([FromBody] TaoCuocGoiRequest request)
         {
@@ -70,9 +64,6 @@ namespace HRM.Api.Controllers
             return Ok(response);
         }
 
-        /// <summary>
-        /// Lấy thông tin phòng họp WebRTC dựa theo mã phòng 6 chữ số
-        /// </summary>
         [HttpGet("thong-tin/{maPhong}")]
         public async Task<IActionResult> LayThongTinPhongAsync(string maPhong)
         {
@@ -111,9 +102,6 @@ namespace HRM.Api.Controllers
             return Ok(response);
         }
 
-        /// <summary>
-        /// Chủ phòng kết thúc và xóa phòng họp
-        /// </summary>
         [HttpPost("ket-thuc-phong/{maPhong}")]
         public async Task<IActionResult> KetThucPhongAsync(string maPhong)
         {
@@ -137,9 +125,6 @@ namespace HRM.Api.Controllers
             return Ok(new { message = "Đã kết thúc phòng họp thành công." });
         }
 
-        /// <summary>
-        /// Lấy danh sách máy chủ STUN/TURN ICE Servers cho WebRTC
-        /// </summary>
         [HttpGet("ice-servers")]
         public IActionResult LayDanhSachIceServers()
         {

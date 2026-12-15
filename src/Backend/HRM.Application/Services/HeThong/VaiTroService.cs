@@ -5,9 +5,6 @@ using HRM.Application.Interfaces;
 using HRM.Application.Interfaces.Services;
 using HRM.Domain.Entities;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ VaiTroService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class VaiTroService : IVaiTroService
@@ -19,9 +16,6 @@ namespace HRM.Application.Services
             _donViCongViec = donViCongViec;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachVaiTroAsync
-        /// </summary>
         public async Task<List<VaiTroDto>> LayDanhSachVaiTroAsync()
         {
             var vaiTroRepo = _donViCongViec.Repository<VaiTro>();

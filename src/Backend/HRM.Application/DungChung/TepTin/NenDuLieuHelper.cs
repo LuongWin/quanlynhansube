@@ -3,19 +3,10 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn NenDuLieuHelper trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.DungChung.TepTin
 {
-    /// <summary>
-    /// Tiện ích nén và giải nén chuỗi ký tự sử dụng thuật toán GZip nhằm tối ưu dung lượng lưu trữ CSDL
-    /// </summary>
     public static class NenDuLieuHelper
     {
-        /// <summary>
-        /// Nén chuỗi văn bản thành mảng byte nhị phân (giảm 70% - 85% dung lượng)
-        /// </summary>
         public static byte[]? NenChuoi(string? vanBan)
         {
             if (string.IsNullOrEmpty(vanBan)) return null;
@@ -30,9 +21,6 @@ namespace HRM.Application.DungChung.TepTin
             return outputStream.ToArray();
         }
 
-        /// <summary>
-        /// Giải nén mảng byte nhị phân trở lại chuỗi văn bản UTF-8 ban đầu
-        /// </summary>
         public static string? GiaiNenChuoi(byte[]? duLieuNen)
         {
             if (duLieuNen == null || duLieuNen.Length == 0) return null;
@@ -52,9 +40,6 @@ namespace HRM.Application.DungChung.TepTin
     }
 }
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn NenDuLieuHelper trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.Helpers
 {
     public static class NenDuLieuHelper

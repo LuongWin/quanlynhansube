@@ -3,9 +3,6 @@ using System.Text;
 using HRM.Application.Interfaces.Services;
 using Microsoft.Extensions.Configuration;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn MaHoaService trong hệ thống HRM.
-/// </summary>
 namespace HRM.Infrastructure.Security;
 
 public class MaHoaService : IMaHoaService, IEncryptionService

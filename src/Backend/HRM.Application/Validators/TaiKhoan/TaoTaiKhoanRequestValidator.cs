@@ -1,9 +1,6 @@
 ﻿using FluentValidation;
 using HRM.Application.DTOs.TaiKhoan;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn TaoTaiKhoanRequestValidator trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.Validators.TaiKhoan
 {
     public class TaoTaiKhoanRequestValidator : AbstractValidator<TaoTaiKhoanRequest>

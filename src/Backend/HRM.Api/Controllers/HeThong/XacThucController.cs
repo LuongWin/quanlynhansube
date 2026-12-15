@@ -5,9 +5,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Distributed;
 
-/// <summary>
-/// Nhiệm vụ: Tiếp nhận và điều hướng các yêu cầu HTTP API cho phân hệ XacThucController.
-/// </summary>
 namespace HRM.Api.Controllers
 {
     [Route("api/xac-thuc")]
@@ -27,9 +24,6 @@ namespace HRM.Api.Controllers
             _cache = cache;
         }
 
-        /// <summary>
-        /// API xác thực đăng nhập
-        /// </summary>
         [HttpPost("dang-nhap")]
         [AllowAnonymous]
         public async Task<IActionResult> DangNhap([FromBody] DangNhapRequest request)
@@ -57,9 +51,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// API xác thực đăng nhập
-        /// </summary>
         [HttpPost("dang-nhap-google")]
         [AllowAnonymous]
         public async Task<IActionResult> DangNhapGoogle([FromBody] GoogleLoginRequest request)
@@ -87,9 +78,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Xử lý yêu cầu API LamMoiToken
-        /// </summary>
         [HttpPost("lam-moi-token")]
         [AllowAnonymous]
         public async Task<IActionResult> LamMoiToken()
@@ -128,9 +116,6 @@ namespace HRM.Api.Controllers
             });
         }
 
-        /// <summary>
-        /// API đăng xuất khỏi hệ thống
-        /// </summary>
         [HttpPost("dang-xuat")]
         [Authorize]
         public async Task<IActionResult> DangXuat()
@@ -155,9 +140,6 @@ namespace HRM.Api.Controllers
             return Ok(new { message = "Đăng xuất thành công" });
         }
 
-        /// <summary>
-        /// Xử lý yêu cầu API QuenMatKhau
-        /// </summary>
         [HttpPost("quen-mat-khau")]
         [AllowAnonymous]
         public async Task<IActionResult> QuenMatKhau([FromBody] QuenMatKhauRequest request)
@@ -167,9 +149,6 @@ namespace HRM.Api.Controllers
             return Ok(new { message = "Nếu email hợp lệ, một mã xác nhận đã được gửi đến hộp thư của bạn." });
         }
 
-        /// <summary>
-        /// Xử lý yêu cầu API DatLaiMatKhau
-        /// </summary>
         [HttpPost("dat-lai-mat-khau")]
         [AllowAnonymous]
         public async Task<IActionResult> DatLaiMatKhau([FromBody] DatLaiMatKhauRequest request)
@@ -185,9 +164,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Xử lý yêu cầu API DoiMatKhau
-        /// </summary>
         [HttpPost("doi-mat-khau")]
         [Authorize]
         public async Task<IActionResult> DoiMatKhau([FromBody] HRM.Application.DTOs.TaiKhoan.DoiMatKhauRequest request)
@@ -209,9 +185,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: SetTokenCookie
-        /// </summary>
         private void SetTokenCookie(string accessToken, string refreshToken, bool ghiNhoDangNhap)
         {
             var accessExpMins = int.Parse(_configuration["Jwt:AccessTokenExpirationMinutes"] ?? "15");
@@ -240,9 +213,6 @@ namespace HRM.Api.Controllers
             Response.Cookies.Append("RefreshToken", refreshToken, refreshCookieOptions);
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: BamhToken
-        /// </summary>
         private string BamhToken(string token)
         {
             using var sha256 = System.Security.Cryptography.SHA256.Create();

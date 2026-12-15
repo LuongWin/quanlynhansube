@@ -9,9 +9,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 
-/// <summary>
-/// Nhiệm vụ: Bộ kiểm tra phân quyền truy cập tùy chỉnh cho ProjectManagerAuthorizationHandler.
-/// </summary>
 namespace HRM.Api.Authorization
 {
     public class ProjectManagerAuthorizationHandler : AuthorizationHandler<ProjectManagerRequirement, Guid>

@@ -2,9 +2,6 @@
 using System.Collections.Generic;
 using HRM.Domain.Enums;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa thực thể CSDL (Entity) cho DuAn.
-/// </summary>
 namespace HRM.Domain.Entities
 {
     public class DuAn : ThucTheCoSo

@@ -9,9 +9,6 @@ using HRM.Application.Interfaces;
 using HRM.Application.Interfaces.Services;
 using HRM.Domain.Entities;
 
-/// <summary>
-/// Nhiệm vụ: Tiếp nhận và điều hướng các yêu cầu HTTP API cho phân hệ DonTuController.
-/// </summary>
 namespace HRM.Api.Controllers
 {
     [Route("api/don-tu")]
@@ -28,9 +25,6 @@ namespace HRM.Api.Controllers
             _donViCongViec = donViCongViec;
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: GetCurrentNhanVienIdAsync
-        /// </summary>
         private async Task<Guid> GetCurrentNhanVienIdAsync()
         {
             var nhanVienIdStr = User.FindFirst("NhanVienId")?.Value;
@@ -50,9 +44,6 @@ namespace HRM.Api.Controllers
             throw new UnauthorizedAccessException("Tài khoản chưa được liên kết với nhân viên nào.");
         }
 
-        /// <summary>
-        /// API thêm mới dữ liệu: TaoDonTu
-        /// </summary>
         [HttpPost("tao-moi")]
         public async Task<IActionResult> TaoDonTu([FromBody] TaoDonTuRequest request)
         {
@@ -61,9 +52,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// API lấy dữ liệu: LayDanhSachCuaToi
-        /// </summary>
         [HttpGet("cua-toi")]
         public async Task<IActionResult> LayDanhSachCuaToi([FromQuery] int trang = 1, [FromQuery] int soLuong = 10)
         {
@@ -72,9 +60,6 @@ namespace HRM.Api.Controllers
             return Ok(new { danhSach = result, trangHienTai = trang, soDongTrenTrang = soLuong });
         }
 
-        /// <summary>
-        /// API lấy dữ liệu: LayDanhSachChoDuyet
-        /// </summary>
         [HttpGet("cho-duyet")]
         public async Task<IActionResult> LayDanhSachChoDuyet([FromQuery] int trang = 1, [FromQuery] int soLuong = 10)
         {
@@ -83,9 +68,6 @@ namespace HRM.Api.Controllers
             return Ok(new { danhSach = result, trangHienTai = trang, soDongTrenTrang = soLuong });
         }
 
-        /// <summary>
-        /// API phê duyệt đơn từ / công việc
-        /// </summary>
         [HttpPut("{id}/duyet")]
         public async Task<IActionResult> DuyetDonTu(Guid id, [FromBody] DuyetDonTuRequest request)
         {
@@ -94,9 +76,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Xử lý yêu cầu API HuyDonTu
-        /// </summary>
         [HttpPut("{id}/huy")]
         public async Task<IActionResult> HuyDonTu(Guid id)
         {

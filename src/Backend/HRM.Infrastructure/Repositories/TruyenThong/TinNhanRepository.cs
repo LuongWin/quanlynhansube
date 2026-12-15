@@ -7,9 +7,6 @@ using HRM.Domain.Entities;
 using HRM.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi các câu lệnh truy vấn CSDL cho TinNhanRepository.
-/// </summary>
 namespace HRM.Infrastructure.Repositories
 {
     public class TinNhanRepository : ITinNhanRepository
@@ -59,9 +56,6 @@ namespace HRM.Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        /// <summary>
-        /// Thực thi phương thức: DanhDauDaDocAsync
-        /// </summary>
         public async Task DanhDauDaDocAsync(Guid cuocTroChuyenId, Guid taiKhoanId)
         {
             // Lấy danh sách ID các tin nhắn chưa được đánh dấu đọc bởi taiKhoanId

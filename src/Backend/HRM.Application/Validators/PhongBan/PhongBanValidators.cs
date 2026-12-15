@@ -1,9 +1,6 @@
 ﻿using FluentValidation;
 using HRM.Application.DTOs.PhongBan;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn PhongBanValidators trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.Validators.PhongBan
 {
     public class TaoPhongBanRequestValidator : AbstractValidator<TaoPhongBanRequest>

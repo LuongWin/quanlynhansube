@@ -5,9 +5,6 @@ using System.Threading.Tasks;
 using HRM.Application.Interfaces.Services;
 using Microsoft.Extensions.Logging;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ QuetMaDocDefenderService.
-/// </summary>
 namespace HRM.Infrastructure.Services;
 
 public class QuetMaDocDefenderService : IQuetMaDocService, IAntiVirusScanner

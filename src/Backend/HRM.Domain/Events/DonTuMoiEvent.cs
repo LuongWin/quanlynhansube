@@ -1,8 +1,5 @@
 ﻿using System;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn DonTuMoiEvent trong hệ thống HRM.
-/// </summary>
 namespace HRM.Domain.Events
 {
     public class DonTuMoiEvent

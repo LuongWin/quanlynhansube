@@ -9,16 +9,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Infrastructure.Repositories;
 
-/// <summary>
-/// Repository quản lý truy vấn dữ liệu Đơn Từ / Xin Nghỉ Phép (DonTu)
-/// </summary>
 public class DonTuRepository : KhoLuuChung<DonTu>, IDonTuRepository
 {
     public DonTuRepository(ApplicationDbContext dbContext) : base(dbContext) { }
 
-    /// <summary>
-    /// Lấy danh sách các đơn từ đang chờ một cấp quản lý phê duyệt
-    /// </summary>
     public async Task<List<DonTu>> LayDanhSachChoDuyetCuaQuanLyAsync(Guid quanLyId)
     {
         return await _dbContext.DonTu
@@ -32,9 +26,6 @@ public class DonTuRepository : KhoLuuChung<DonTu>, IDonTuRepository
             .ToListAsync();
     }
 
-    /// <summary>
-    /// Lấy toàn bộ lịch sử đơn từ của một nhân viên đã tạo
-    /// </summary>
     public async Task<List<DonTu>> LayLichSuDonTuCuaNhanVienAsync(Guid nhanVienId)
     {
         return await _dbContext.DonTu

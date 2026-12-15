@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using HRM.Application.DTOs.GiaoViec;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa giao diện hợp đồng (Interface) cho IGiaoViecService.
-/// </summary>
 namespace HRM.Application.Interfaces.Services
 {
     public interface IGiaoViecService

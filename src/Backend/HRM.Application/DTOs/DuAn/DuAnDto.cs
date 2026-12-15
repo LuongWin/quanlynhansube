@@ -3,10 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa toàn bộ các DTO phục vụ phân hệ Quản lý Dự Án.
-/// Bao gồm: DTO tạo dự án, thêm/xóa thành viên (PM, Dev, Tester), cập nhật trạng thái tiến độ dự án.
-/// </summary>
 namespace HRM.Application.DTOs.DuAn
 {
 public class CapNhatDuAnRequest
@@ -70,9 +66,6 @@ public class TaoDuAnRequest
         public LoaiDuAn LoaiDuAn { get; set; } = LoaiDuAn.Private;
     }
 
-/// <summary>
-    /// DTO cho thành viên dự án
-    /// </summary>
     public class ThanhVienDuAnDto
     {
         public Guid Id { get; set; }

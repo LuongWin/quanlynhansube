@@ -5,9 +5,6 @@ using HRM.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-/// <summary>
-/// Nhiệm vụ: Tiếp nhận và điều hướng các yêu cầu HTTP API cho phân hệ ThongBaoChungController.
-/// </summary>
 namespace HRM.Api.Controllers
 {
     [Route("api/thong-bao")]
@@ -22,10 +19,6 @@ namespace HRM.Api.Controllers
             _thongBaoService = thongBaoService;
         }
 
-        /// <summary>
-        /// Lấy danh sách thông báo theo bộ lọc (Dự án, Phòng ban, Hệ thống)
-        /// Hỗ trợ Query Parameters: ?duAnId=... hoặc ?phongBanId=...
-        /// </summary>
         [HttpGet]
         public async Task<IActionResult> LayDanhSachThongBaoTheoBoLoc(
             [FromQuery] Guid? duAnId, 
@@ -52,9 +45,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Gửi thông báo đến danh sách người nhận (Tất cả, Phòng Ban, Dự Án, Cá Nhân)
-        /// </summary>
         [HttpPost("gui-tin")]
         public async Task<IActionResult> GuiThongBao([FromBody] GuiThongBaoRequest request)
         {
@@ -81,9 +71,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Lấy lịch sử gửi thông báo (Các tin nhắn do chính người dùng gửi đi)
-        /// </summary>
         [HttpGet("lich-su-gui")]
         public async Task<IActionResult> LayLichSuGuiThongBao([FromQuery] int trang = 1, [FromQuery] int soLuong = 10)
         {
@@ -91,9 +78,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Lấy danh sách thông báo nhận được của người dùng hiện tại (Hộp thư đến)
-        /// </summary>
         [HttpGet("cua-toi")]
         public async Task<IActionResult> LayDanhSachThongBaoCuaToi([FromQuery] int trang = 1, [FromQuery] int soLuong = 10)
         {
@@ -101,9 +85,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Lấy số lượng thông báo chưa đọc của người dùng hiện tại (để hiển thị Badge trên quả chuông)
-        /// </summary>
         [HttpGet("so-luong-chua-doc")]
         public async Task<IActionResult> DemSoLuongChuaDoc()
         {
@@ -111,9 +92,6 @@ namespace HRM.Api.Controllers
             return Ok(new { unreadCount = count });
         }
 
-        /// <summary>
-        /// Đánh dấu 1 thông báo cụ thể là đã đọc
-        /// </summary>
         [HttpPut("{id}/da-doc")]
         public async Task<IActionResult> DanhDauDaDoc(Guid id)
         {
@@ -122,9 +100,6 @@ namespace HRM.Api.Controllers
             return Ok(new { message = "Đã đánh dấu thông báo là đã đọc." });
         }
 
-        /// <summary>
-        /// Đánh dấu tất cả thông báo của người dùng hiện tại là đã đọc
-        /// </summary>
         [HttpPut("da-doc-tat-ca")]
         public async Task<IActionResult> DanhDauDaDocTatCa()
         {

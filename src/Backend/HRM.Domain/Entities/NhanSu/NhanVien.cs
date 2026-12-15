@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using HRM.Domain.Enums;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa thực thể CSDL (Entity) cho NhanVien.
-/// </summary>
 namespace HRM.Domain.Entities
 {
     public class NhanVien : ThucTheCoSo
@@ -14,10 +11,6 @@ namespace HRM.Domain.Entities
         public Guid? PhongBanId { get; set; }
         public Guid ChucVuId { get; set; }
         
-        /// <summary>
-        /// Số thứ tự tự động (dùng để generate MaNhanVien)
-        /// Auto-generated từ Database Sequence MaNhanVienSeq
-        /// </summary>
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int SoThuTu { get; set; }
         

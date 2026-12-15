@@ -11,9 +11,6 @@ using HRM.Application.Events;
 using HRM.Domain.Entities;
 using HRM.Domain.Enums;
 using MassTransit;
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ DuAnService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class DuAnService : IDuAnService
@@ -29,9 +26,6 @@ namespace HRM.Application.Services
             _publishEndpoint = publishEndpoint;
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: IsSystemAdmin
-        /// </summary>
         private bool IsSystemAdmin(ClaimsPrincipal user)
         {
             if (user == null) return false;
@@ -44,9 +38,6 @@ namespace HRM.Application.Services
                  c.Value.Contains("Giám đốc", StringComparison.OrdinalIgnoreCase)));
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: GetNhanVienIdFromUser
-        /// </summary>
         private Guid GetNhanVienIdFromUser(ClaimsPrincipal user)
         {
             var empIdClaim = user.Claims.FirstOrDefault(c => c.Type == "NhanVienId" || c.Type == "EmployeeId")?.Value;
@@ -66,9 +57,6 @@ namespace HRM.Application.Services
             return Guid.Empty;
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: EnsureIsProjectManagerAsync
-        /// </summary>
         private async Task EnsureIsProjectManagerAsync(Guid duAnId, Guid nhanVienId, ClaimsPrincipal user)
         {
             // Chỉ Quản trị viên tối cao / Giám đốc mới có quyền can thiệp vào mọi dự án
@@ -93,9 +81,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachDuAnAsync
-        /// </summary>
         public async Task<IEnumerable<DuAnDto>> LayDanhSachDuAnAsync(ClaimsPrincipal user)
         {
             var duAnRepo = _donViCongViec.Repository<DuAn>();
@@ -144,9 +129,6 @@ namespace HRM.Application.Services
             });
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayChiTietDuAnAsync
-        /// </summary>
         public async Task<DuAnDto> LayChiTietDuAnAsync(Guid id, ClaimsPrincipal user)
         {
             var duAnRepo = _donViCongViec.Repository<DuAn>();
@@ -203,9 +185,6 @@ namespace HRM.Application.Services
             return dto;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ thêm mới: TaoDuAnAsync
-        /// </summary>
         public async Task<DuAnDto> TaoDuAnAsync(TaoDuAnRequest request, ClaimsPrincipal user)
         {
             var userIdStr = user.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier || c.Type == "sub")?.Value;
@@ -273,9 +252,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ cập nhật: CapNhatDuAnAsync
-        /// </summary>
         public async Task<DuAnDto> CapNhatDuAnAsync(Guid id, CapNhatDuAnRequest request, ClaimsPrincipal user)
         {
             var empId = GetNhanVienIdFromUser(user);
@@ -304,9 +280,6 @@ namespace HRM.Application.Services
             return await LayChiTietDuAnAsync(id, user);
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ cập nhật: CapNhatVaiTroThanhVienAsync
-        /// </summary>
         public async Task CapNhatVaiTroThanhVienAsync(Guid duAnId, Guid nhanVienId, int vaiTroDuAn, ClaimsPrincipal user)
         {
             var empId = GetNhanVienIdFromUser(user);
@@ -326,9 +299,6 @@ namespace HRM.Application.Services
             await _donViCongViec.SaveChangesAsync();
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ xóa dữ liệu: XoaDuAnAsync
-        /// </summary>
         public async Task XoaDuAnAsync(Guid id, ClaimsPrincipal user)
         {
             var empId = GetNhanVienIdFromUser(user);
@@ -348,9 +318,6 @@ namespace HRM.Application.Services
             await _donViCongViec.SaveChangesAsync();
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ thêm mới: ThemThanhVienAsync
-        /// </summary>
         public async Task ThemThanhVienAsync(Guid duAnId, ThemThanhVienRequest request, ClaimsPrincipal user)
         {
             var empId = GetNhanVienIdFromUser(user);
@@ -424,9 +391,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ xóa dữ liệu: XoaThanhVienAsync
-        /// </summary>
         public async Task XoaThanhVienAsync(Guid duAnId, Guid nhanVienId, ClaimsPrincipal user)
         {
             var empId = GetNhanVienIdFromUser(user);
@@ -447,9 +411,6 @@ namespace HRM.Application.Services
             await _donViCongViec.SaveChangesAsync();
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachThanhVienAsync
-        /// </summary>
         public async Task<IEnumerable<ThanhVienDuAnDto>> LayDanhSachThanhVienAsync(Guid duAnId)
         {
             var tvRepo = _donViCongViec.Repository<ThanhVienDuAn>();
@@ -470,9 +431,6 @@ namespace HRM.Application.Services
             });
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachNhanVienCoTheThemAsync
-        /// </summary>
         public async Task<PhanTrangResponse<NhanVienCoTheThemDto>> LayDanhSachNhanVienCoTheThemAsync(Guid duAnId, string? search, int page, int pageSize)
         {
             var tvRepo = _donViCongViec.Repository<ThanhVienDuAn>();

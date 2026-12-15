@@ -6,9 +6,7 @@ using System.Text.Json;
 
 namespace HRM.Infrastructure.Security
 {
-    /// <summary>
-    /// Quản lý secrets được mã hóa - bảo vệ JWT Key, OAuth credentials, DB passwords
-    /// </summary>
+    // Quản lý secrets được mã hóa - bảo vệ JWT Key, OAuth credentials, DB passwords
     public class SecretsManager
     {
         private readonly string _encryptionKey;
@@ -23,9 +21,6 @@ namespace HRM.Infrastructure.Security
             _secretsFilePath = secretsFilePath;
         }
 
-        /// <summary>
-        /// Mã hóa một secret và lưu vào file
-        /// </summary>
         public void EncryptAndSaveSecret(string key, string value)
         {
             var encrypted = EncryptString(value);
@@ -34,9 +29,6 @@ namespace HRM.Infrastructure.Security
             SaveSecretsFile(secrets);
         }
 
-        /// <summary>
-        /// Đọc secret được mã hóa từ file và giải mã
-        /// </summary>
         public string GetDecryptedSecret(string key)
         {
             var secrets = LoadSecretsFile();
@@ -46,9 +38,6 @@ namespace HRM.Infrastructure.Security
             return DecryptString(secrets[key]);
         }
 
-        /// <summary>
-        /// Mã hóa chuỗi sử dụng AES-256 + random IV + HMAC
-        /// </summary>
         private string EncryptString(string plainText)
         {
             if (string.IsNullOrEmpty(plainText))
@@ -93,9 +82,6 @@ namespace HRM.Infrastructure.Security
             return Convert.ToBase64String(result);
         }
 
-        /// <summary>
-        /// Giải mã chuỗi AES-256
-        /// </summary>
         private string DecryptString(string cipherText)
         {
             if (string.IsNullOrEmpty(cipherText))
@@ -130,9 +116,6 @@ namespace HRM.Infrastructure.Security
             }
         }
 
-        /// <summary>
-        /// Tải file secrets được mã hóa
-        /// </summary>
         private Dictionary<string, string> LoadSecretsFile()
         {
             if (!File.Exists(_secretsFilePath))
@@ -142,18 +125,12 @@ namespace HRM.Infrastructure.Security
             return JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? new Dictionary<string, string>();
         }
 
-        /// <summary>
-        /// Lưu secrets vào file (được mã hóa)
-        /// </summary>
         private void SaveSecretsFile(Dictionary<string, string> secrets)
         {
             string json = JsonSerializer.Serialize(secrets, new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(_secretsFilePath, json);
         }
 
-        /// <summary>
-        /// Tạo encryption master key (chỉ chạy 1 lần)
-        /// </summary>
         public static string GenerateMasterKey()
         {
             byte[] key = new byte[32];

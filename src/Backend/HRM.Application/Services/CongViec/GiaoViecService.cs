@@ -10,9 +10,6 @@ using HRM.Domain.Entities;
 using HRM.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ GiaoViecService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class GiaoViecService : IGiaoViecService
@@ -31,9 +28,6 @@ namespace HRM.Application.Services
             _logger = logger;
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: TaoThongBaoChoNhanVienAsync
-        /// </summary>
         private async Task TaoThongBaoChoNhanVienAsync(Guid nhanVienId, string tieuDe, string noiDung, Guid? duAnId = null)
         {
             try
@@ -64,9 +58,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: GuiEmailAnToanAsync
-        /// </summary>
         private async Task GuiEmailAnToanAsync(string? email, string tieuDe, string noiDungHtml)
         {
             if (string.IsNullOrWhiteSpace(email)) return;
@@ -80,9 +71,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: LayEmailNhanVienAsync
-        /// </summary>
         private async Task<string?> LayEmailNhanVienAsync(Guid nhanVienId)
         {
             var nvList = await _donViCongViec.Repository<NhanVien>().GetAsync(x => x.Id == nhanVienId && !x.DaXoa, x => x.TaiKhoan!);
@@ -90,9 +78,6 @@ namespace HRM.Application.Services
             return nv?.TaiKhoan?.Email;
         }
 
-        /// <summary>
-        /// Tạo task mới - PM/TeamLead giao task cho bất kỳ ai, Member tự tạo task cho mình
-        /// </summary>
         public async Task<GiaoViecResponse> TaoGiaoViecAsync(Guid duAnId, Guid nguoiGiaoViecId, TaoGiaoViecRequest request)
         {
             var duAn = await _donViCongViec.Repository<DuAn>().GetByIdAsync(duAnId);
@@ -187,9 +172,6 @@ namespace HRM.Application.Services
             return await GetGiaoViecResponseAsync(giaoViec.Id, baoGomBaoCao: true);
         }
 
-        /// <summary>
-        /// Lấy danh sách task của thành viên (Tải nhẹ, không kèm nội dung báo cáo nén)
-        /// </summary>
         public async Task<IEnumerable<GiaoViecResponse>> LayDanhSachGiaoViecCuaToiAsync(Guid nhanVienId, int trang, int soLuong)
         {
             var repo = _donViCongViec.Repository<GiaoViec>();
@@ -208,9 +190,6 @@ namespace HRM.Application.Services
             return responses;
         }
 
-        /// <summary>
-        /// Lấy danh sách task của dự án (Tải nhẹ, không kèm nội dung báo cáo nén để tối ưu tốc độ)
-        /// </summary>
         public async Task<IEnumerable<GiaoViecResponse>> LayDanhSachGiaoViecDuAnAsync(Guid duAnId, int trang, int soLuong)
         {
             var repo = _donViCongViec.Repository<GiaoViec>();
@@ -229,9 +208,6 @@ namespace HRM.Application.Services
             return responses;
         }
 
-        /// <summary>
-        /// Lấy thông tin chi tiết của 1 Task cụ thể On-Demand (Bao gồm giải nén toàn bộ Báo cáo kết quả công việc)
-        /// </summary>
         public async Task<GiaoViecResponse> LayChiTietGiaoViecAsync(Guid giaoViecId)
         {
             var res = await GetGiaoViecResponseAsync(giaoViecId, baoGomBaoCao: true);
@@ -242,9 +218,6 @@ namespace HRM.Application.Services
             return res;
         }
 
-        /// <summary>
-        /// Thay đổi trạng thái task (Nhận việc: ChuaNhan -> DangLam; Nộp báo cáo: DangLam -> DanhGia)
-        /// </summary>
         public async Task<GiaoViecResponse> CapNhatTrangThaiAsync(Guid giaoViecId, Guid nhanVienId, CapNhatTrangThaiRequest request)
         {
             var repo = _donViCongViec.Repository<GiaoViec>();
@@ -339,9 +312,6 @@ namespace HRM.Application.Services
             return await GetGiaoViecResponseAsync(giaoViecId, baoGomBaoCao: true);
         }
 
-        /// <summary>
-        /// PM / TeamLead duyệt & đóng task (sau khi thành viên nộp báo cáo đánh giá)
-        /// </summary>
         public async Task<GiaoViecResponse> DuyetVaDongTaskAsync(Guid giaoViecId, Guid pmId, DuyetVaDongTaskRequest request)
         {
             var repo = _donViCongViec.Repository<GiaoViec>();
@@ -411,9 +381,6 @@ namespace HRM.Application.Services
             return await GetGiaoViecResponseAsync(giaoViecId, baoGomBaoCao: true);
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: GetGiaoViecResponseAsync
-        /// </summary>
         private async Task<GiaoViecResponse> GetGiaoViecResponseAsync(Guid id, bool baoGomBaoCao = false)
         {
             var repo = _donViCongViec.Repository<GiaoViec>();

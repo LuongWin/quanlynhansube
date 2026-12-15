@@ -9,16 +9,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Infrastructure.Repositories;
 
-/// <summary>
-/// Repository quản lý truy vấn dữ liệu Dự Án (DuAn)
-/// </summary>
 public class DuAnRepository : KhoLuuChung<DuAn>, IDuAnRepository
 {
     public DuAnRepository(ApplicationDbContext dbContext) : base(dbContext) { }
 
-    /// <summary>
-    /// Lấy chi tiết dự án kèm toàn bộ danh sách thành viên tham gia và các task công việc
-    /// </summary>
     public async Task<DuAn?> LayChiTietKemThanhVienAsync(Guid duAnId)
     {
         return await _dbContext.DuAn
@@ -32,9 +26,6 @@ public class DuAnRepository : KhoLuuChung<DuAn>, IDuAnRepository
             .FirstOrDefaultAsync(d => d.Id == duAnId && !d.DaXoa);
     }
 
-    /// <summary>
-    /// Lấy danh sách các dự án mà nhân viên đó là người tạo (PM/Owner) hoặc là thành viên tham gia
-    /// </summary>
     public async Task<List<DuAn>> LayDanhSachDuAnCuaNhanVienAsync(Guid nhanVienId)
     {
         return await _dbContext.DuAn

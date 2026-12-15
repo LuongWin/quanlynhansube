@@ -5,14 +5,8 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
-/// <summary>
-/// Nhiệm vụ: Bộ lọc Middleware can thiệp vào đường ống xử lý HTTP Request cho XuLyLoiMiddleware.
-/// </summary>
 namespace HRM.Api.Middleware
 {
-    /// <summary>
-    /// Middleware xử lý lỗi tập trung toàn hệ thống
-    /// </summary>
     public class XuLyLoiMiddleware
     {
         private readonly RequestDelegate _next;
@@ -24,9 +18,6 @@ namespace HRM.Api.Middleware
             _logger = logger;
         }
 
-        /// <summary>
-        /// Xử lý và điều hướng gói tin HTTP Request qua lớp lọc Middleware
-        /// </summary>
         public async Task InvokeAsync(HttpContext context)
         {
             try
@@ -40,9 +31,6 @@ namespace HRM.Api.Middleware
             }
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: HandleExceptionAsync
-        /// </summary>
         private static Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
             context.Response.ContentType = "application/json";
@@ -82,9 +70,6 @@ namespace HRM.Api.Middleware
         }
     }
 
-    /// <summary>
-    /// Alias tương thích ngược cho XuLyLoi
-    /// </summary>
     public class XuLyLoi : XuLyLoiMiddleware
     {
         public XuLyLoi(RequestDelegate next, ILogger<XuLyLoiMiddleware> logger) : base(next, logger) { }

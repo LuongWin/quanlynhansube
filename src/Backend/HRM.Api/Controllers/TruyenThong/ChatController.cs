@@ -11,9 +11,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 
-/// <summary>
-/// Nhiệm vụ: Tiếp nhận và điều hướng các yêu cầu HTTP API cho phân hệ ChatController.
-/// </summary>
 namespace HRM.Api.Controllers
 {
     [ApiController]
@@ -38,9 +35,6 @@ namespace HRM.Api.Controllers
             _logger = logger;
         }
 
-        /// <summary>
-        /// Tiện ích: Trích xuất TaiKhoanId của người dùng hiện tại từ JWT Claims
-        /// </summary>
         private Guid LayUserIdHienTai()
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
@@ -51,9 +45,6 @@ namespace HRM.Api.Controllers
             throw new UnauthorizedAccessException("Không xác định được danh tính người dùng hiện tại.");
         }
 
-        /// <summary>
-        /// Tạo hoặc lấy cuộc trò chuyện 1-1
-        /// </summary>
         [HttpPost("cuoc-tro-chuyen/truc-tiep")]
         public async Task<IActionResult> TaoHoacLayCuocTroChuyenTrucTiep([FromBody] TaoCuocTroChuyenTrucTiepRequest request)
         {
@@ -67,9 +58,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Tạo cuộc trò chuyện nhóm mới
-        /// </summary>
         [HttpPost("cuoc-tro-chuyen/nhom")]
         public async Task<IActionResult> TaoCuocTroChuyenNhom([FromBody] TaoCuocTroChuyenNhomRequest request)
         {
@@ -78,9 +66,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Thêm thành viên mới vào nhóm chat
-        /// </summary>
         [HttpPost("cuoc-tro-chuyen/{conversationId}/thanh-vien")]
         public async Task<IActionResult> ThemThanhVienVaoNhom(Guid conversationId, [FromBody] ThemThanhVienNhomRequest request)
         {
@@ -95,9 +80,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Xóa thành viên khỏi nhóm chat (Chủ phòng) hoặc Tự rời nhóm
-        /// </summary>
         [HttpDelete("cuoc-tro-chuyen/{conversationId}/thanh-vien/{memberId}")]
         public async Task<IActionResult> XoaThanhVienKhoiNhom(Guid conversationId, Guid memberId)
         {
@@ -106,9 +88,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Lấy danh sách cuộc trò chuyện của người dùng hiện tại
-        /// </summary>
         [HttpGet("cuoc-tro-chuyen")]
         public async Task<IActionResult> LayDanhSachCuocTroChuyen()
         {
@@ -117,9 +96,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Đánh dấu đã đọc tất cả tin nhắn trong cuộc trò chuyện
-        /// </summary>
         [HttpPost("cuoc-tro-chuyen/{conversationId}/da-doc")]
         public async Task<IActionResult> DanhDauDaDoc(Guid conversationId)
         {
@@ -128,9 +104,6 @@ namespace HRM.Api.Controllers
             return Ok(new { success = true, message = "Đã đánh dấu đã đọc" });
         }
 
-        /// <summary>
-        /// Lấy lịch sử tin nhắn của cuộc trò chuyện kèm giải mã
-        /// </summary>
         [HttpGet("cuoc-tro-chuyen/{conversationId}/tin-nhan")]
         public async Task<IActionResult> LayLichSuTinNhan(Guid conversationId, [FromQuery] int skip = 0, [FromQuery] int take = 50)
         {
@@ -139,9 +112,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Gửi tin nhắn mới (Mã hóa và phát tán qua MassTransit)
-        /// </summary>
         [HttpPost("tin-nhan")]
         public async Task<IActionResult> GuiTinNhan([FromBody] GuiTinNhanRequest request)
         {
@@ -150,9 +120,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Chỉnh sửa nội dung tin nhắn đã gửi
-        /// </summary>
         [HttpPut("tin-nhan/{tinNhanId}")]
         public async Task<IActionResult> ChinhSuaTinNhan(Guid tinNhanId, [FromBody] ChinhSuaTinNhanRequest request)
         {
@@ -175,9 +142,6 @@ namespace HRM.Api.Controllers
             return Ok(new { success = true, message = "Đã cập nhật tin nhắn" });
         }
 
-        /// <summary>
-        /// Thu hồi tin nhắn đã gửi
-        /// </summary>
         [HttpDelete("tin-nhan/{tinNhanId}")]
         public async Task<IActionResult> ThuHoiTinNhan(Guid tinNhanId)
         {
@@ -199,9 +163,6 @@ namespace HRM.Api.Controllers
             return Ok(new { success = true, message = "Đã thu hồi tin nhắn" });
         }
 
-        /// <summary>
-        /// Tải lên tệp đính kèm tin nhắn (Quét mã độc Windows Defender)
-        /// </summary>
         [HttpPost("cuoc-tro-chuyen/{conversationId}/upload-file")]
         [RequestSizeLimit(50 * 1024 * 1024)]
         public async Task<IActionResult> UploadFileChat(Guid conversationId, IFormFile file)

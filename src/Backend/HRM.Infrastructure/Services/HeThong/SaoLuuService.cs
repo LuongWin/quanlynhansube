@@ -12,14 +12,8 @@ using HRM.Application.Interfaces.Services;
 using HRM.Domain.Entities;
 using HRM.Infrastructure.Data;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ SaoLuuService.
-/// </summary>
 namespace HRM.Infrastructure.Services
 {
-    /// <summary>
-    /// Triển khai dịch vụ quản trị Sao lưu và Phục hồi cơ sở dữ liệu
-    /// </summary>
     public class SaoLuuService : ISaoLuuService
     {
         private readonly ApplicationDbContext _dbContext;
@@ -55,9 +49,6 @@ namespace HRM.Infrastructure.Services
             _thuMucHostBackup = backupDir;
         }
 
-        /// <summary>
-        /// Tạo bản sao lưu CSDL mới (Thủ công hoặc Tự động)
-        /// </summary>
         public async Task<KetQuaTaoSaoLuuResponse> TaoBanSaoLuuAsync(bool laTuDong = false, string? ghiChu = null)
         {
             var now = DateTime.UtcNow;
@@ -143,9 +134,6 @@ namespace HRM.Infrastructure.Services
             }
         }
 
-        /// <summary>
-        /// Lấy danh sách các bản sao lưu đã có
-        /// </summary>
         public async Task<List<ThongTinBanSaoLuuDto>> LayDanhSachBanSaoLuuAsync()
         {
             var danhSach = new List<ThongTinBanSaoLuuDto>();
@@ -185,9 +173,6 @@ namespace HRM.Infrastructure.Services
             return await Task.FromResult(danhSach);
         }
 
-        /// <summary>
-        /// Tải nội dung file sao lưu .bak về máy khách
-        /// </summary>
         public async Task<(byte[] DuLieu, string TenFile)?> TaiBanSaoLuuAsync(string tenFile)
         {
             try
@@ -217,9 +202,6 @@ namespace HRM.Infrastructure.Services
             return null;
         }
 
-        /// <summary>
-        /// Xóa một bản sao lưu
-        /// </summary>
         public async Task<bool> XoaBanSaoLuuAsync(string tenFile)
         {
             try
@@ -263,9 +245,6 @@ namespace HRM.Infrastructure.Services
             }
         }
 
-        /// <summary>
-        /// Dọn dẹp các bản sao lưu tự động cũ quá số tuần quy định
-        /// </summary>
         public async Task<int> DonDepBanSaoLuuCuAsync(int soTuanLuuTru = 4)
         {
             int dem = 0;
@@ -296,9 +275,6 @@ namespace HRM.Infrastructure.Services
         }
 
         #region Helper Methods
-        /// <summary>
-        /// Hàm tiện ích nội bộ: CopyFileTuDockerRaHostAsync
-        /// </summary>
         private async Task CopyFileTuDockerRaHostAsync(string containerPath, string hostPath)
         {
             try
@@ -325,9 +301,6 @@ namespace HRM.Infrastructure.Services
             }
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: DinhDangDungLuong
-        /// </summary>
         private static string DinhDangDungLuong(long bytes)
         {
             if (bytes <= 0) return "0 B";

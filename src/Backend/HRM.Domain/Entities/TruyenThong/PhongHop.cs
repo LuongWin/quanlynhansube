@@ -1,9 +1,6 @@
 ﻿using System;
 using HRM.Domain.Enums;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa thực thể CSDL (Entity) cho PhongHop.
-/// </summary>
 namespace HRM.Domain.Entities
 {
     public class PhongHop : ThucTheCoSo

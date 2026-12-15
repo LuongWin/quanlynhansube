@@ -1,7 +1,4 @@
-﻿/// <summary>
-/// Nhiệm vụ: Khai báo các hằng số hệ thống dùng chung trong HangSoVaiTro.
-/// </summary>
-namespace HRM.Application.Constants;
+﻿namespace HRM.Application.Constants;
 
 public static class HangSoVaiTro
 {

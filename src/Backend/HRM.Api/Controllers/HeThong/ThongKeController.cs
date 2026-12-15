@@ -8,9 +8,6 @@ using Microsoft.Extensions.Logging;
 
 namespace HRM.Api.Controllers
 {
-    /// <summary>
-    /// Controller cung cấp các API thống kê và số liệu tổng quan hệ thống
-    /// </summary>
     [ApiController]
     [Route("api/thong-ke")]
     [Authorize]
@@ -25,9 +22,6 @@ namespace HRM.Api.Controllers
             _logger = logger;
         }
 
-        /// <summary>
-        /// Lấy các chỉ số thống kê tổng quan của doanh nghiệp cho Dashboard
-        /// </summary>
         /// <returns>Dữ liệu chỉ số thống kê tổng quan</returns>
         [HttpGet("tong-quan")]
         public async Task<IActionResult> LayThongKeTongQuan()
@@ -50,9 +44,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Lấy dữ liệu Lịch biểu & Sự kiện sắp tới cá nhân hóa theo từng tài khoản
-        /// </summary>
         [HttpGet("lich-bieu-su-kien")]
         public async Task<IActionResult> LayLichBieuVaSuKien()
         {

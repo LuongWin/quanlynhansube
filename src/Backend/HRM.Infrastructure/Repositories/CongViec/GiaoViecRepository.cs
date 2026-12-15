@@ -9,16 +9,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Infrastructure.Repositories;
 
-/// <summary>
-/// Repository quản lý truy vấn dữ liệu Giao Việc / Task Kanban (GiaoViec)
-/// </summary>
 public class GiaoViecRepository : KhoLuuChung<GiaoViec>, IGiaoViecRepository
 {
     public GiaoViecRepository(ApplicationDbContext dbContext) : base(dbContext) { }
 
-    /// <summary>
-    /// Lấy toàn bộ danh sách công việc của một dự án để hiển thị lên bảng Kanban
-    /// </summary>
     public async Task<List<GiaoViec>> LayDanhSachTheoDuAnAsync(Guid duAnId)
     {
         return await _dbContext.GiaoViec
@@ -32,9 +26,6 @@ public class GiaoViecRepository : KhoLuuChung<GiaoViec>, IGiaoViecRepository
             .ToListAsync();
     }
 
-    /// <summary>
-    /// Lấy danh sách công việc được giao cho một nhân viên cụ thể
-    /// </summary>
     public async Task<List<GiaoViec>> LayDanhSachTheoNhanVienAsync(Guid nhanVienId)
     {
         return await _dbContext.GiaoViec

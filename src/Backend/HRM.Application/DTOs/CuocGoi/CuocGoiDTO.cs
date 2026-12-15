@@ -2,10 +2,6 @@
 using System.ComponentModel.DataAnnotations;
 using System;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa toàn bộ các DTO phục vụ phân hệ Cuộc Gọi Trực Tuyến WebRTC.
-/// Bao gồm: DTO tạo phòng gọi, tham gia phòng, truyền tín hiệu SDP/ICE Candidate và kết thúc cuộc gọi.
-/// </summary>
 namespace HRM.Application.DTOs.CuocGoi
 {
 public class CuocGoiResponse
@@ -18,9 +14,6 @@ public class CuocGoiResponse
         public Guid? NguoiTaoId { get; set; }
     }
 
-/// <summary>
-    /// Thông tin máy chủ STUN/TURN ICE
-    /// </summary>
     public class IceServerResponse
     {
         public List<string> Urls { get; set; } = new();
@@ -28,9 +21,6 @@ public class CuocGoiResponse
         public string? Credential { get; set; }
     }
 
-    /// <summary>
-    /// Cấu hình WebRTC trả về cho client
-    /// </summary>
     public class WebRtcConfigResponse
     {
         public List<IceServerResponse> IceServers { get; set; } = new();

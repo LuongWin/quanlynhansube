@@ -2,10 +2,6 @@
 using System.Text.Json.Serialization;
 using System;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa toàn bộ các DTO phục vụ phân hệ Giao Việc / Quản lý Task Kanban.
-/// Bao gồm: DTO tạo công việc, phân công người thực hiện, cập nhật trạng thái cột Kanban, nộp báo cáo kết quả.
-/// </summary>
 namespace HRM.Application.DTOs.GiaoViec
 {
 public class CapNhatTrangThaiRequest
@@ -13,9 +9,6 @@ public class CapNhatTrangThaiRequest
         [JsonConverter(typeof(JsonStringEnumConverter))]
         public TrangThaiViec TrangThaiMoi { get; set; }
 
-        /// <summary>
-        /// Nội dung báo cáo/chi tiết kết quả công việc nhân viên nộp khi hoàn thành task
-        /// </summary>
         public string? BaoCaoKetQua { get; set; }
     }
 

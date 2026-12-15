@@ -2,9 +2,6 @@
 using HRM.Application.DTOs.NhanVien;
 using System;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn TaoNhanVienRequestValidator trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.Validators.NhanVien
 {
     public class TaoNhanVienRequestValidator : AbstractValidator<TaoNhanVienRequest>
@@ -44,9 +41,6 @@ namespace HRM.Application.Validators.NhanVien
                 .When(x => !string.IsNullOrEmpty(x.CCCD));
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: BeAtLeast18YearsOld
-        /// </summary>
         private bool BeAtLeast18YearsOld(DateTime ngaySinh)
         {
             if (ngaySinh == default) return false;

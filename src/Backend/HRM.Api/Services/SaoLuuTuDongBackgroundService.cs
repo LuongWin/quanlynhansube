@@ -7,14 +7,8 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using HRM.Application.Interfaces.Services;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ SaoLuuTuDongBackgroundService.
-/// </summary>
 namespace HRM.Api.Services
 {
-    /// <summary>
-    /// Dịch vụ chạy ngầm tự động sao lưu cơ sở dữ liệu định kỳ theo tuần
-    /// </summary>
     public class SaoLuuTuDongBackgroundService : BackgroundService
     {
         private readonly IServiceProvider _serviceProvider;

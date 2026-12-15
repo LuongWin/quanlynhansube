@@ -10,9 +10,6 @@ using HRM.Domain.Enums;
 using HRM.Domain.Events;
 using MassTransit;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ DonTuService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class DonTuService : IDonTuService
@@ -34,9 +31,6 @@ namespace HRM.Application.Services
             _publishEndpoint = publishEndpoint;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ thêm mới: TaoDonTuAsync
-        /// </summary>
         public async Task<DonTuResponse> TaoDonTuAsync(Guid nhanVienId, TaoDonTuRequest request)
         {
             if (request.DenNgay.Date < request.TuNgay.Date)
@@ -124,9 +118,6 @@ namespace HRM.Application.Services
             return await GetDonTuResponseAsync(donTu.Id);
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ phê duyệt đơn từ / công việc
-        /// </summary>
         public async Task<DonTuResponse> DuyetDonTuAsync(Guid id, Guid nguoiDuyetId, DuyetDonTuRequest request)
         {
             var repo = _donViCongViec.Repository<DonTu>();
@@ -180,9 +171,6 @@ namespace HRM.Application.Services
             return await GetDonTuResponseAsync(id);
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: HuyDonTuAsync
-        /// </summary>
         public async Task<bool> HuyDonTuAsync(Guid id, Guid nhanVienId)
         {
             var repo = _donViCongViec.Repository<DonTu>();
@@ -204,9 +192,6 @@ namespace HRM.Application.Services
             return true;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachCuaToiAsync
-        /// </summary>
         public async Task<IEnumerable<DonTuResponse>> LayDanhSachCuaToiAsync(Guid nhanVienId, int trang, int soLuong)
         {
             var repo = _donViCongViec.Repository<DonTu>();
@@ -224,9 +209,6 @@ namespace HRM.Application.Services
             return responses;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachChoToiDuyetAsync
-        /// </summary>
         public async Task<IEnumerable<DonTuResponse>> LayDanhSachChoToiDuyetAsync(Guid nguoiDuyetId, int trang, int soLuong)
         {
             var repo = _donViCongViec.Repository<DonTu>();
@@ -283,9 +265,6 @@ namespace HRM.Application.Services
             return responses;
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: GetDonTuResponseAsync
-        /// </summary>
         private async Task<DonTuResponse> GetDonTuResponseAsync(Guid id)
         {
             var repo = _donViCongViec.Repository<DonTu>();

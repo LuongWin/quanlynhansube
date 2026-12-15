@@ -1,7 +1,4 @@
-﻿/// <summary>
-/// Nhiệm vụ: Định nghĩa danh mục kiểu liệt kê (Enum) cho LoaiDoiTuongNhan.
-/// </summary>
-namespace HRM.Domain.Enums
+﻿namespace HRM.Domain.Enums
 {
     public enum LoaiDoiTuongNhan
     {

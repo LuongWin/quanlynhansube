@@ -7,16 +7,8 @@ using HRM.Domain.Entities;
 using HRM.Domain.Enums;
 using System.Security.Claims;
 
-/// <summary>
-/// Nhiệm vụ: Bộ kiểm tra phân quyền truy cập tùy chỉnh cho DuAnAccessAuthorizationHandler.
-/// </summary>
 namespace HRM.Api.Authorization
 {
-    /// <summary>
-    /// Handler để check quyền truy cập dự án (DuAn)
-    /// - Private: Chỉ thành viên + Trưởng phòng
-    /// - Public: Mọi người (nhưng quyền khác)
-    /// </summary>
     public class RequireDuAnMemberRequirement : IAuthorizationRequirement
     {
     }

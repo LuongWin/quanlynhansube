@@ -2,10 +2,6 @@
 using System.ComponentModel.DataAnnotations;
 using System;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa toàn bộ các DTO phục vụ phân hệ Quản lý Đơn Từ / Nghỉ Phép.
-/// Bao gồm: DTO tạo đơn nghỉ phép/công tác, DTO phê duyệt/từ chối đơn của cấp quản lý, lịch sử đơn từ.
-/// </summary>
 namespace HRM.Application.DTOs.DonTu
 {
 public class DonTuResponse

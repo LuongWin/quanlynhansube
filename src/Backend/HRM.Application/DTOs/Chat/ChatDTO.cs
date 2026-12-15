@@ -1,10 +1,6 @@
 ﻿using System.Collections.Generic;
 using System;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa toàn bộ các DTO phục vụ phân hệ Truyền thông / Chat Realtime (SignalR).
-/// Bao gồm: DTO gửi tin nhắn văn bản, gửi tệp đính kèm, tạo nhóm chat, lịch sử tin nhắn cuộn ngược.
-/// </summary>
 namespace HRM.Application.DTOs.Chat
 {
 public class CuocTroChuyenDto

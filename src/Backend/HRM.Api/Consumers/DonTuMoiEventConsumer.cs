@@ -5,9 +5,6 @@ using HRM.Domain.Events;
 using MassTransit;
 using Microsoft.AspNetCore.SignalR;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn DonTuMoiEventConsumer trong hệ thống HRM.
-/// </summary>
 namespace HRM.Api.Consumers
 {
     public class DonTuMoiEventConsumer : IConsumer<DonTuMoiEvent>
@@ -19,9 +16,6 @@ namespace HRM.Api.Consumers
             _hubContext = hubContext;
         }
 
-        /// <summary>
-        /// Tiếp nhận và xử lý sự kiện bất đồng bộ từ hàng đợi Message Queue (MassTransit Event Consumer)
-        /// </summary>
         public async Task Consume(ConsumeContext<DonTuMoiEvent> context)
         {
             var donTu = context.Message;

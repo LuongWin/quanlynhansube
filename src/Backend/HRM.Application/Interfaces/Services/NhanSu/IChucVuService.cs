@@ -3,9 +3,6 @@ using System.Threading.Tasks;
 using HRM.Application.DTOs.ChucVu;
 using HRM.Application.DTOs.Chung;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa giao diện hợp đồng (Interface) cho IChucVuService.
-/// </summary>
 namespace HRM.Application.Interfaces.Services
 {
     public interface IChucVuService

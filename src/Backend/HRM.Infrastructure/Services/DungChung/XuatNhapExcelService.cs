@@ -9,14 +9,8 @@ using HRM.Application.DTOs.Excel;
 using HRM.Application.Interfaces.Services;
 using Microsoft.Extensions.Logging;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ XuatNhapExcelService.
-/// </summary>
 namespace HRM.Infrastructure.Services
 {
-    /// <summary>
-    /// Triển khai dịch vụ Xuất và Nhập bảng tính Excel (.xlsx) chuẩn hóa dùng chung toàn hệ thống
-    /// </summary>
     public class XuatNhapExcelService : IXuatNhapExcelService
     {
         private readonly ILogger<XuatNhapExcelService> _logger;
@@ -33,9 +27,6 @@ namespace HRM.Infrastructure.Services
             _logger = logger;
         }
 
-        /// <summary>
-        /// Xuất danh sách đối tượng T bất kỳ ra mảng byte file Excel (.xlsx)
-        /// </summary>
         public byte[] XuatDanhSachRaExcel<T>(
             IEnumerable<T> danhSach,
             List<CauHinhCotExcel<T>> cauHinhCots,
@@ -162,9 +153,6 @@ namespace HRM.Infrastructure.Services
             return memoryStream.ToArray();
         }
 
-        /// <summary>
-        /// Tạo file Excel mẫu (.xlsx) phục vụ người dùng tải về điền dữ liệu
-        /// </summary>
         public byte[] TaoFileMauExcel(
             List<string> tieuDeCots,
             List<string>? dongMauHuongDan = null,
@@ -213,9 +201,6 @@ namespace HRM.Infrastructure.Services
             return memoryStream.ToArray();
         }
 
-        /// <summary>
-        /// Đọc và phân tích file Excel import nhân viên
-        /// </summary>
         public List<NhanVienExcelImportDto> DocDanhSachNhanVienTuExcel(
             Stream fileStream,
             out List<ChiTietLoiDongExcel> loiDocFile)

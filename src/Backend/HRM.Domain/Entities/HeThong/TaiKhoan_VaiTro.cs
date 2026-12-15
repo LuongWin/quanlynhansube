@@ -1,8 +1,5 @@
 ﻿using System;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa thực thể CSDL (Entity) cho TaiKhoan_VaiTro.
-/// </summary>
 namespace HRM.Domain.Entities
 {
     public class TaiKhoan_VaiTro

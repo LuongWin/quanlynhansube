@@ -2,15 +2,8 @@
 using System.ComponentModel.DataAnnotations;
 using System;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa toàn bộ các DTO (Data Transfer Objects) phục vụ phân hệ Quản lý Nhân sự / Hồ sơ nhân viên.
-/// Bao gồm: DTO tạo mới, cập nhật hồ sơ, cập nhật ảnh thẻ/avatar, danh sách nhân viên phân trang, tìm kiếm và xuất Excel.
-/// </summary>
 namespace HRM.Application.DTOs.NhanVien
 {
-/// <summary>
-    /// DTO trả về sau khi cập nhật ảnh đại diện thành công
-    /// </summary>
     public class CapNhatAnhDaiDienDto
     {
         public Guid Id { get; set; }
@@ -20,27 +13,18 @@ namespace HRM.Application.DTOs.NhanVien
         public DateTime NgayCapNhat { get; set; }
     }
 
-/// <summary>
-    /// DTO cho yêu cầu cập nhật ảnh đại diện
-    /// </summary>
     public class CapNhatAnhDaiDienRequest
     {
         [Required(ErrorMessage = "Vui lòng cung cấp đường dẫn ảnh")]
         public string DuongDanAnh { get; set; } = string.Empty;
     }
 
-/// <summary>
-    /// DTO cho yêu cầu cập nhật ảnh thẻ
-    /// </summary>
     public class CapNhatAnhTheRequest
     {
         [Required(ErrorMessage = "Vui lòng cung cấp đường dẫn ảnh")]
         public string DuongDanAnh { get; set; } = string.Empty;
     }
 
-/// <summary>
-    /// DTO trả về sau khi cập nhật hồ sơ cá nhân thành công
-    /// </summary>
     public class CapNhatHoSoCaNhanDto
     {
         public Guid Id { get; set; }
@@ -59,9 +43,6 @@ namespace HRM.Application.DTOs.NhanVien
         public DateTime NgayCapNhat { get; set; }
     }
 
-/// <summary>
-    /// DTO cho yêu cầu cập nhật hồ sơ cá nhân
-    /// </summary>
     public class CapNhatHoSoCaNhanRequest
     {
         [StringLength(150, ErrorMessage = "Họ tên không được vượt quá 150 ký tự")]
@@ -95,9 +76,6 @@ namespace HRM.Application.DTOs.NhanVien
         public string? AnhDaiDien { get; set; }
     }
 
-/// <summary>
-    /// DTO cho yêu cầu chỉnh sửa thông tin nhân viên
-    /// </summary>
     public class CapNhatNhanVienRequest
     {
         [StringLength(50, MinimumLength = 3, ErrorMessage = "Tên đăng nhập phải từ 3 đến 50 ký tự")]
@@ -143,9 +121,6 @@ namespace HRM.Application.DTOs.NhanVien
         public string? AnhDaiDien { get; set; }
     }
 
-/// <summary>
-    /// DTO trả về sau khi chỉnh sửa nhân viên thành công
-    /// </summary>
     public class CapNhatNhanVienResponse
     {
         public Guid Id { get; set; }
@@ -155,9 +130,6 @@ namespace HRM.Application.DTOs.NhanVien
         public DateTime NgayCapNhat { get; set; }
     }
 
-/// <summary>
-    /// DTO chứa thông tin chi tiết nhân viên
-    /// </summary>
     public class NhanVienChiTietDto
     {
         public Guid Id { get; set; }
@@ -213,9 +185,6 @@ public class NhanVienDto
         public string? AnhDaiDien { get; set; }
     }
 
-/// <summary>
-    /// DTO cho yêu cầu tạo nhân viên mới (kèm tài khoản)
-    /// </summary>
     public class TaoNhanVienRequest
     {
         // Thông tin tài khoản (bắt buộc)
@@ -271,9 +240,6 @@ public class NhanVienDto
         public string? AnhDaiDien { get; set; }
     }
 
-/// <summary>
-    /// DTO trả về sau khi tạo nhân viên thành công
-    /// </summary>
     public class TaoNhanVienResponse
     {
         public Guid NhanVienId { get; set; }
@@ -285,9 +251,6 @@ public class NhanVienDto
         public DateTime NgayTao { get; set; }
     }
 
-/// <summary>
-    /// DTO trả về sau khi upload ảnh thẻ thành công
-    /// </summary>
     public class UploadAnhTheResponse
     {
         public Guid Id { get; set; }

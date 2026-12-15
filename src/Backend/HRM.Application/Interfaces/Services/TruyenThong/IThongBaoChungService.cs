@@ -4,9 +4,6 @@ using System.Threading.Tasks;
 using HRM.Application.DTOs.Chung;
 using HRM.Application.DTOs.ThongBao;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa giao diện hợp đồng (Interface) cho IThongBaoChungService.
-/// </summary>
 namespace HRM.Application.Interfaces.Services
 {
     public interface IThongBaoChungService

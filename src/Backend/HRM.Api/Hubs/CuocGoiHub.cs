@@ -9,9 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 using HRM.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-/// <summary>
-/// Nhiệm vụ: Quản lý kết nối thời gian thực WebSocket / SignalR cho CuocGoiHub.
-/// </summary>
 namespace HRM.Api.Hubs
 {
     public class ThanhVienPhong
@@ -23,9 +20,6 @@ namespace HRM.Api.Hubs
         public bool IsCamOn { get; set; } = true;
     }
 
-    /// <summary>
-    /// Hub SignalR xử lý trung chuyển tín hiệu Báo hiệu WebRTC (Signaling)
-    /// </summary>
     public class CuocGoiHub : Hub
     {
         // Lưu trữ danh sách thành viên trong từng MaPhong (Thread-safe)
@@ -38,9 +32,6 @@ namespace HRM.Api.Hubs
             _scopeFactory = scopeFactory;
         }
 
-        /// <summary>
-        /// Kiểm tra xem một mã phòng hiện có thành viên nào đang online trong SignalR không
-        /// </summary>
         public static bool CoThanhVienTrongPhong(string maPhong)
         {
             if (string.IsNullOrWhiteSpace(maPhong)) return false;
@@ -54,9 +45,6 @@ namespace HRM.Api.Hubs
             return false;
         }
 
-        /// <summary>
-        /// Tham gia vào phòng họp theo mã phòng 6 chữ số
-        /// </summary>
         public async Task<List<ThanhVienPhong>> ThamGiaPhongAsync(string maPhong, string taiKhoanId, string hoTen)
         {
             if (string.IsNullOrWhiteSpace(maPhong) || maPhong.Length != 6)
@@ -117,9 +105,6 @@ namespace HRM.Api.Hubs
             return existingMembers;
         }
 
-        /// <summary>
-        /// Người dùng chủ động rời phòng
-        /// </summary>
         public async Task RoiPhongAsync(string maPhong)
         {
             var connectionId = Context.ConnectionId;
@@ -128,9 +113,6 @@ namespace HRM.Api.Hubs
             await XulyRoiPhongAsync(connectionId, maPhong);
         }
 
-        /// <summary>
-        /// Chủ phòng chủ động đóng phòng họp và xóa toàn bộ session cuộc gọi
-        /// </summary>
         public async Task DongPhongHopAsync(string maPhong)
         {
             if (string.IsNullOrWhiteSpace(maPhong)) return;
@@ -164,9 +146,6 @@ namespace HRM.Api.Hubs
             }
         }
 
-        /// <summary>
-        /// Cập nhật trạng thái phần cứng (Mic/Cam) và báo cho cả phòng
-        /// </summary>
         public async Task CapNhatTrangThaiThietBiAsync(bool isMicOn, bool isCamOn)
         {
             var connectionId = Context.ConnectionId;
@@ -187,33 +166,21 @@ namespace HRM.Api.Hubs
             }
         }
 
-        /// <summary>
-        /// Gửi WebRTC SDP Offer tới một connection cụ thể trong phòng
-        /// </summary>
         public async Task GuiOfferAsync(string targetConnectionId, string offer)
         {
             await Clients.Client(targetConnectionId).SendAsync("ReceiveOffer", Context.ConnectionId, offer);
         }
 
-        /// <summary>
-        /// Gửi WebRTC SDP Answer tới người gửi Offer
-        /// </summary>
         public async Task GuiAnswerAsync(string targetConnectionId, string answer)
         {
             await Clients.Client(targetConnectionId).SendAsync("ReceiveAnswer", Context.ConnectionId, answer);
         }
 
-        /// <summary>
-        /// Gửi ICE Candidate trao đổi thông tin mạng
-        /// </summary>
         public async Task GuiIceCandidateAsync(string targetConnectionId, string candidate)
         {
             await Clients.Client(targetConnectionId).SendAsync("ReceiveIceCandidate", Context.ConnectionId, candidate);
         }
 
-        /// <summary>
-        /// Tự động xử lý khi ngắt kết nối WebSocket
-        /// </summary>
         public override async Task OnDisconnectedAsync(Exception? exception)
         {
             var connectionId = Context.ConnectionId;
@@ -226,9 +193,6 @@ namespace HRM.Api.Hubs
             await base.OnDisconnectedAsync(exception);
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: XulyRoiPhongAsync
-        /// </summary>
         private async Task XulyRoiPhongAsync(string connectionId, string maPhong)
         {
             bool isRoomEmpty = false;
@@ -272,9 +236,6 @@ namespace HRM.Api.Hubs
         }
     }
 
-    /// <summary>
-    /// Alias tương thích ngược cho CallHub
-    /// </summary>
     public class CallHub : CuocGoiHub
     {
         public CallHub(IServiceScopeFactory scopeFactory) : base(scopeFactory) { }

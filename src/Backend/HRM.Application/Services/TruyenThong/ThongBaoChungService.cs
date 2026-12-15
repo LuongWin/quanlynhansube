@@ -9,9 +9,6 @@ using HRM.Application.Interfaces.Services;
 using HRM.Domain.Entities;
 using HRM.Domain.Enums;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ ThongBaoChungService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class ThongBaoChungService : IThongBaoChungService
@@ -30,9 +27,6 @@ namespace HRM.Application.Services
             _resolvers = resolvers;
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: GuiThongBaoAsync
-        /// </summary>
         public async Task GuiThongBaoAsync(GuiThongBaoRequest request)
         {
             var resolver = _resolvers.FirstOrDefault(r => r.SupportedType == request.LoaiDoiTuong);
@@ -90,9 +84,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachThongBaoTheoBoLocAsync
-        /// </summary>
         public async Task<PhanTrangResponse<ThongBaoCaNhanDto>> LayDanhSachThongBaoTheoBoLocAsync(Guid? duAnId, Guid? phongBanId, int trang = 1, int soLuong = 10)
         {
             // 1. Validation: Từ chối nếu truyền đồng thời cả duAnId và phongBanId
@@ -187,9 +178,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachLichSuGuiAsync
-        /// </summary>
         public async Task<PhanTrangResponse<ThongBaoLichSuDto>> LayDanhSachLichSuGuiAsync(int trang = 1, int soLuong = 10)
         {
             var senderId = _currentUserService.UserId;
@@ -219,9 +207,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachThongBaoCuaToiAsync
-        /// </summary>
         public async Task<PhanTrangResponse<ThongBaoCaNhanDto>> LayDanhSachThongBaoCuaToiAsync(int trang = 1, int soLuong = 10)
         {
             var empId = _currentUserService.NhanVienId ?? _currentUserService.UserId;
@@ -277,9 +262,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: DemSoLuongChuaDocAsync
-        /// </summary>
         public async Task<int> DemSoLuongChuaDocAsync()
         {
             var empId = _currentUserService.NhanVienId ?? _currentUserService.UserId;
@@ -291,9 +273,6 @@ namespace HRM.Application.Services
             return unreadList.Count;
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: DanhDauDaDocAsync
-        /// </summary>
         public async Task<bool> DanhDauDaDocAsync(Guid id)
         {
             var empId = _currentUserService.NhanVienId ?? _currentUserService.UserId;
@@ -314,9 +293,6 @@ namespace HRM.Application.Services
             return true;
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: DanhDauDaDocTatCaAsync
-        /// </summary>
         public async Task<int> DanhDauDaDocTatCaAsync()
         {
             var empId = _currentUserService.NhanVienId ?? _currentUserService.UserId;

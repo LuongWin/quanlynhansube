@@ -7,9 +7,6 @@ using HRM.Domain.Entities;
 using HRM.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi các câu lệnh truy vấn CSDL cho CuocTroChuyenRepository.
-/// </summary>
 namespace HRM.Infrastructure.Repositories
 {
     public class CuocTroChuyenRepository : KhoLuuTrungBinh<CuocTroChuyen>, ICuocTroChuyenRepository
@@ -18,9 +15,6 @@ namespace HRM.Infrastructure.Repositories
         {
         }
 
-        /// <summary>
-        /// Tạo hoặc lấy cuộc trò chuyện 1-1 giữa 2 tài khoản
-        /// </summary>
         public async Task<CuocTroChuyen> TaoHoacLayCuocTroChuyen1To1Async(Guid taiKhoanId1, Guid taiKhoanId2, string receiverName = "Chat 1-1")
         {
             // Tự động chuẩn hóa TaiKhoanId nếu truyền nhầm NhanVienId
@@ -78,9 +72,6 @@ namespace HRM.Infrastructure.Repositories
             return newConversation;
         }
 
-        /// <summary>
-        /// Tạo cuộc trò chuyện nhóm mới
-        /// </summary>
         public async Task<CuocTroChuyen> TaoCuocTroChuyenNhomAsync(Guid creatorUserId, string tenNhom, List<Guid> thanhVienIds, string? mieuTa = null, string? anhDaiDien = null)
         {
             var normalizedMemberGuids = new HashSet<Guid>();
@@ -134,9 +125,6 @@ namespace HRM.Infrastructure.Repositories
             return newConversation;
         }
 
-        /// <summary>
-        /// Lấy danh sách cuộc trò chuyện của một tài khoản kèm tin nhắn mới nhất
-        /// </summary>
         public async Task<List<CuocTroChuyen>> LayDanhSachCuocTroChuyenAsync(Guid taiKhoanId)
         {
             return await _dbContext.CuocTroChuyen
@@ -146,9 +134,6 @@ namespace HRM.Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        /// <summary>
-        /// Thêm danh sách thành viên mới vào nhóm chat
-        /// </summary>
         public async Task<CuocTroChuyen?> ThemThanhVienVaoNhomAsync(Guid cuocTroChuyenId, List<Guid> newMemberGuids)
         {
             var conversation = await _dbContext.CuocTroChuyen
@@ -209,9 +194,6 @@ namespace HRM.Infrastructure.Repositories
             return conversation;
         }
 
-        /// <summary>
-        /// Xóa thành viên khỏi nhóm chat (hoặc rời nhóm)
-        /// </summary>
         public async Task<CuocTroChuyen?> XoaThanhVienKhoiNhomAsync(Guid cuocTroChuyenId, Guid memberGuidToRemove)
         {
             var conversation = await _dbContext.CuocTroChuyen

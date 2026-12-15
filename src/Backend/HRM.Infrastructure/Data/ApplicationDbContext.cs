@@ -5,9 +5,6 @@ using HRM.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using MassTransit;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn ApplicationDbContext trong hệ thống HRM.
-/// </summary>
 namespace HRM.Infrastructure.Data
 {
     public class ApplicationDbContext : DbContext

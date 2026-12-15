@@ -6,14 +6,8 @@ using Microsoft.Extensions.Logging;
 using HRM.Application.Constants;
 using HRM.Application.Interfaces.Services;
 
-/// <summary>
-/// Nhiệm vụ: Tiếp nhận và điều hướng các yêu cầu HTTP API cho phân hệ SaoLuuController.
-/// </summary>
 namespace HRM.Api.Controllers
 {
-    /// <summary>
-    /// API Quản lý Sao lưu và Phục hồi cơ sở dữ liệu (Dành riêng cho Quản trị viên)
-    /// </summary>
     [ApiController]
     [Route("api/sao-luu")]
     [Authorize(Roles = $"{RoleConstants.ADMIN},{RoleConstants.DIRECTOR}")]
@@ -30,9 +24,6 @@ namespace HRM.Api.Controllers
             _logger = logger;
         }
 
-        /// <summary>
-        /// Tạo bản sao lưu CSDL ngay lập tức (Sao lưu thủ công)
-        /// </summary>
         [HttpPost("tao-ban-sao-luu")]
         public async Task<IActionResult> TaoBanSaoLuu([FromQuery] string? ghiChu = null)
         {
@@ -53,9 +44,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Lấy danh sách toàn bộ các bản sao lưu đã có
-        /// </summary>
         [HttpGet("danh-sach")]
         public async Task<IActionResult> LayDanhSach()
         {
@@ -71,9 +59,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Tải file sao lưu (.bak) về máy tính
-        /// </summary>
         [HttpGet("tai-ve/{tenFile}")]
         public async Task<IActionResult> TaiVe(string tenFile)
         {
@@ -94,9 +79,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Xóa một file sao lưu khỏi hệ thống
-        /// </summary>
         [HttpDelete("{tenFile}")]
         public async Task<IActionResult> Xoa(string tenFile)
         {

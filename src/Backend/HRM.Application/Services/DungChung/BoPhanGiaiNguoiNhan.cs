@@ -7,14 +7,8 @@ using HRM.Application.Interfaces.Services;
 using HRM.Domain.Entities;
 using HRM.Domain.Enums;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ BoPhanGiaiNguoiNhan.
-/// </summary>
 namespace HRM.Application.Services
 {
-    /// <summary>
-    /// Bộ phân giải người nhận thông báo theo Dự án
-    /// </summary>
     public class BoPhanGiaiNguoiNhanDuAn : IRecipientResolver
     {
         private readonly IDonViCongViec _donViCongViec;
@@ -28,9 +22,6 @@ namespace HRM.Application.Services
 
         public LoaiDoiTuongNhan SupportedType => LoaiDoiTuongNhan.DuAn;
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: ResolveRecipientsAsync
-        /// </summary>
         public async Task<List<Guid>> ResolveRecipientsAsync(List<Guid> doiTuongIds)
         {
             if (doiTuongIds == null || !doiTuongIds.Any()) return new List<Guid>();
@@ -61,9 +52,6 @@ namespace HRM.Application.Services
         }
     }
 
-    /// <summary>
-    /// Bộ phân giải người nhận thông báo theo Phòng ban
-    /// </summary>
     public class BoPhanGiaiNguoiNhanPhongBan : IRecipientResolver
     {
         private readonly IDonViCongViec _donViCongViec;
@@ -77,9 +65,6 @@ namespace HRM.Application.Services
 
         public LoaiDoiTuongNhan SupportedType => LoaiDoiTuongNhan.PhongBan;
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: ResolveRecipientsAsync
-        /// </summary>
         public async Task<List<Guid>> ResolveRecipientsAsync(List<Guid> doiTuongIds)
         {
             if (doiTuongIds == null || !doiTuongIds.Any()) return new List<Guid>();
@@ -113,9 +98,6 @@ namespace HRM.Application.Services
         }
     }
 
-    /// <summary>
-    /// Bộ phân giải người nhận thông báo toàn công ty
-    /// </summary>
     public class BoPhanGiaiNguoiNhanToanCongTy : IRecipientResolver
     {
         private readonly IDonViCongViec _donViCongViec;
@@ -129,9 +111,6 @@ namespace HRM.Application.Services
 
         public LoaiDoiTuongNhan SupportedType => LoaiDoiTuongNhan.ToanCongTy;
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: ResolveRecipientsAsync
-        /// </summary>
         public async Task<List<Guid>> ResolveRecipientsAsync(List<Guid> doiTuongIds)
         {
             var vaiTros = _currentUserService.Roles;
@@ -154,9 +133,6 @@ namespace HRM.Application.Services
     }
 }
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ BoPhanGiaiNguoiNhan.
-/// </summary>
 namespace HRM.Application.Services.RecipientResolvers
 {
     public class DuAnRecipientResolver : HRM.Application.Services.BoPhanGiaiNguoiNhanDuAn

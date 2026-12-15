@@ -2,9 +2,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa giao diện hợp đồng (Interface) cho IVaiTroService.
-/// </summary>
 namespace HRM.Application.Interfaces.Services
 {
     public class VaiTroDto

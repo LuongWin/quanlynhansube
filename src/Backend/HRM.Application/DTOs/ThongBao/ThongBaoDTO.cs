@@ -2,10 +2,6 @@
 using System.Collections.Generic;
 using System;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa toàn bộ các DTO phục vụ phân hệ Quản lý Thông Báo Nội Bộ.
-/// Bao gồm: DTO tạo thông báo toàn công ty/phòng ban/dự án, DTO đánh dấu đã đọc và đếm thông báo mới.
-/// </summary>
 namespace HRM.Application.DTOs.ThongBao
 {
 public class GuiThongBaoRequest

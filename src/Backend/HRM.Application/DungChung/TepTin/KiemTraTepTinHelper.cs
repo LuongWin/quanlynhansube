@@ -2,22 +2,13 @@
 using System.IO;
 using System.Linq;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn KiemTraTepTinHelper trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.DungChung.TepTin
 {
-    /// <summary>
-    /// Tiện ích kiểm tra định dạng và tính hợp lệ của tệp tin đính kèm và hình ảnh
-    /// </summary>
     public static class KiemTraTepTinHelper
     {
         private const int DungLuongAnhToiDaBytes = 5 * 1024 * 1024; // 5MB
         private const int DungLuongTepToiDaBytes = 25 * 1024 * 1024; // 25MB
 
-        /// <summary>
-        /// Kiểm tra tính hợp lệ của hình ảnh upload
-        /// </summary>
         public static bool LaAnhHopLe(Stream streamTep, string tenTep, long dungLuongTep, out string thongBaoLoi)
         {
             thongBaoLoi = string.Empty;
@@ -51,9 +42,6 @@ namespace HRM.Application.DungChung.TepTin
             return true;
         }
 
-        /// <summary>
-        /// Kiểm tra tính hợp lệ của tệp tài liệu đính kèm (PDF, Word, Excel, ZIP)
-        /// </summary>
         public static bool LaTepDinhKemHopLe(Stream streamTep, string tenTep, long dungLuongTep, out string thongBaoLoi)
         {
             thongBaoLoi = string.Empty;
@@ -81,9 +69,6 @@ namespace HRM.Application.DungChung.TepTin
             return true;
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: CoMagicBytesHopLe
-        /// </summary>
         private static bool CoMagicBytesHopLe(Stream stream)
         {
             if (stream == null || stream.Length < 12) return false;
@@ -122,14 +107,8 @@ namespace HRM.Application.DungChung.TepTin
     }
 }
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn KiemTraTepTinHelper trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.Helpers
 {
-    /// <summary>
-    /// Alias tương thích ngược cho ImageValidationHelper
-    /// </summary>
     public static class ImageValidationHelper
     {
         public static bool IsValidImage(Stream fileStream, string fileName, long fileLength, out string errorMessage)

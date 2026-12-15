@@ -9,16 +9,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Infrastructure.Repositories;
 
-/// <summary>
-/// Repository quản lý truy vấn dữ liệu Chấm Công (ChamCong)
-/// </summary>
 public class ChamCongRepository : KhoLuuChung<ChamCong>, IChamCongRepository
 {
     public ChamCongRepository(ApplicationDbContext dbContext) : base(dbContext) { }
 
-    /// <summary>
-    /// Lấy toàn bộ lịch sử điểm danh/chấm công của một nhân viên trong một tháng cụ thể
-    /// </summary>
     public async Task<List<ChamCong>> LayLichSuChamCongTheoThangAsync(Guid nhanVienId, int thang, int nam)
     {
         return await _dbContext.ChamCong

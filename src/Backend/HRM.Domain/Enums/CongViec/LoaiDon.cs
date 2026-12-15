@@ -1,11 +1,5 @@
-﻿/// <summary>
-/// Nhiệm vụ: Định nghĩa danh mục kiểu liệt kê (Enum) cho LoaiDon.
-/// </summary>
-namespace HRM.Domain.Enums
+﻿namespace HRM.Domain.Enums
 {
-    /// <summary>
-    /// Phân loại đơn từ
-    /// </summary>
     public enum LoaiDon
     {
         NghiPhep = 0,

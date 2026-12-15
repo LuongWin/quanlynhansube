@@ -3,9 +3,6 @@ using System.Threading.Tasks;
 using HRM.Application.Interfaces.Caching;
 using StackExchange.Redis;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn TrangThaiNguoiDungCache trong hệ thống HRM.
-/// </summary>
 namespace HRM.Infrastructure.Caching
 {
     public class TrangThaiNguoiDungCache : ITrangThaiNguoiDungCache
@@ -18,18 +15,12 @@ namespace HRM.Infrastructure.Caching
             _db = connectionMultiplexer.GetDatabase();
         }
 
-        /// <summary>
-        /// Thực thi phương thức: SetUserOnlineAsync
-        /// </summary>
         public async Task SetUserOnlineAsync(Guid nhanVienId, string connectionId)
         {
             var key = $"{RedisKeyPrefix}{nhanVienId}";
             await _db.StringSetAsync(key, connectionId, TimeSpan.FromHours(24));
         }
 
-        /// <summary>
-        /// Thực thi phương thức: SetUserOfflineAsync
-        /// </summary>
         public async Task SetUserOfflineAsync(Guid nhanVienId, string connectionId)
         {
             var key = $"{RedisKeyPrefix}{nhanVienId}";

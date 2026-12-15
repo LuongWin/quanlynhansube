@@ -10,11 +10,9 @@ using NhanSuMoi.HopDong;
 
 namespace NhanSu.Api.Controllers;
 
-/// <summary>Cung cấp danh tính tối thiểu cho Nghỉ phép; route này không được mở qua Gateway.</summary>
 [ApiController, Authorize, Route("noi-bo/nghi-phep")]
 public sealed class NoiBoNghiPhepController(ApplicationDbContext duLieu, IConfiguration cauHinh) : ControllerBase
 {
-    /// <summary>Xác nhận hồ sơ đang hoạt động và người duyệt theo cơ cấu hiện tại cho chính người đăng nhập.</summary>
     [HttpGet("nguoi-nop")]
     public async Task<IActionResult> LayNguoiNopAsync(CancellationToken huy)
     {

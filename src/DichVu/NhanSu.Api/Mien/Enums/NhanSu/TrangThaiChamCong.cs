@@ -1,8 +1,5 @@
 namespace HRM.Domain.Enums
 {
-    /// <summary>
-    /// Trạng thái chấm công hàng ngày
-    /// </summary>
     public enum TrangThaiChamCong
     {
         DungGio = 0,

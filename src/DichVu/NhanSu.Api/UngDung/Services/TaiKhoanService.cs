@@ -267,9 +267,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ đổi mật khẩu tài khoản
-        /// </summary>
         public async Task<DoiMatKhauResponse> DoiMatKhauAsync(Guid taiKhoanId, DoiMatKhauRequest request)
         {
             var taiKhoanRepo = _donViCongViec.Repository<TaiKhoan>();
@@ -465,9 +462,6 @@ namespace HRM.Application.Services
             await _donViCongViec.SaveChangesAsync();
         }
 
-        /// <summary>
-        /// Tiện ích: Kiểm tra và xác thực tính hợp lệ của dữ liệu đầu vào
-        /// </summary>
         private bool KiemTraQuyenAdmin(string currentUserRole)
         {
             return currentUserRole.Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
@@ -475,9 +469,6 @@ namespace HRM.Application.Services
                    currentUserRole.Equals("Quản trị viên", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>
-        /// Tiện ích: Kiểm tra và xác thực tính hợp lệ của dữ liệu đầu vào
-        /// </summary>
         private bool KiemTraQuyenAdminHoacNhanSu(string currentUserRole)
         {
             return KiemTraQuyenAdmin(currentUserRole) ||
@@ -485,9 +476,6 @@ namespace HRM.Application.Services
                    currentUserRole.Equals("Nhân sự", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>
-        /// Tiện ích: Kiểm tra và xác thực tính hợp lệ của dữ liệu đầu vào
-        /// </summary>
         private bool KiemTraQuyenQuanLy(string currentUserRole)
         {
             return currentUserRole.Equals("Manager", StringComparison.OrdinalIgnoreCase) ||
@@ -500,9 +488,7 @@ namespace HRM.Application.Services
                    roleName.Equals("Nhân viên", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>
-        /// Xóa cache tài khoản trên Redis khi có thay đổi mật khẩu, vai trò hoặc trạng thái
-        /// </summary>
+        // Xóa cache tài khoản trên Redis khi có thay đổi mật khẩu, vai trò hoặc trạng thái
         private async Task XoaCacheTaiKhoanAsync(string tenDangNhap, string? email = null)
         {
             try

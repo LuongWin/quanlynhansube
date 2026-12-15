@@ -3,15 +3,8 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa toàn bộ các DTO phục vụ phân hệ Quản trị Tài Khoản & Phân Quyền.
-/// Bao gồm: DTO tạo tài khoản mới, gán vai trò quyền hạn (Roles), khóa/mở khóa tài khoản.
-/// </summary>
 namespace HRM.Application.DTOs.TaiKhoan
 {
-/// <summary>
-    /// DTO cho danh sách tài khoản (liệt kê)
-    /// </summary>
     public class DanhSachTaiKhoanResponse
     {
         public Guid Id { get; set; }
@@ -28,9 +21,6 @@ namespace HRM.Application.DTOs.TaiKhoan
         public string? TenNhanVien { get; set; }
     }
 
-/// <summary>
-    /// DTO cho yêu cầu đổi mật khẩu
-    /// </summary>
     public class DoiMatKhauRequest
     {
         [Required(ErrorMessage = "Vui lòng nhập mật khẩu cũ")]
@@ -45,9 +35,6 @@ namespace HRM.Application.DTOs.TaiKhoan
         public string XacNhanMatKhau { get; set; } = string.Empty;
     }
 
-/// <summary>
-    /// DTO trả về sau khi đổi mật khẩu thành công
-    /// </summary>
     public class DoiMatKhauResponse
     {
         public Guid TaiKhoanId { get; set; }
@@ -56,9 +43,6 @@ namespace HRM.Application.DTOs.TaiKhoan
         public DateTime NgayCapNhat { get; set; }
     }
 
-/// <summary>
-    /// DTO cho yêu cầu sửa thông tin tài khoản
-    /// </summary>
     public class SuaTaiKhoanRequest
     {
         [Required(ErrorMessage = "Vui lòng nhập Email")]
@@ -71,9 +55,6 @@ namespace HRM.Application.DTOs.TaiKhoan
         public List<Guid> VaiTroIds { get; set; } = new List<Guid>();
     }
 
-/// <summary>
-    /// DTO trả về sau khi sửa thành công tài khoản
-    /// </summary>
     public class SuaTaiKhoanResponse
     {
         public Guid Id { get; set; }
@@ -83,9 +64,6 @@ namespace HRM.Application.DTOs.TaiKhoan
         public DateTime NgayCapNhat { get; set; }
     }
 
-/// <summary>
-    /// DTO chứa thông tin chi tiết tài khoản (xem)
-    /// </summary>
     public class TaiKhoanChiTietResponse
     {
         public Guid Id { get; set; }
@@ -150,9 +128,6 @@ public class TaoTaiKhoanResponse
         public DateTime NgayTao { get; set; }
     }
 
-/// <summary>
-    /// DTO trả về sau khi xóa thành công tài khoản
-    /// </summary>
     public class XoaTaiKhoanResponse
     {
         public Guid Id { get; set; }

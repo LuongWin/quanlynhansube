@@ -1,8 +1,5 @@
 namespace HRM.Domain.Enums
 {
-    /// <summary>
-    /// Phân loại đơn từ
-    /// </summary>
     public enum LoaiDon
     {
         NghiPhep = 0,

@@ -7,9 +7,6 @@ using Microsoft.Extensions.Logging;
 
 namespace HRM.Api.Middleware
 {
-    /// <summary>
-    /// Middleware xử lý lỗi tập trung toàn hệ thống
-    /// </summary>
     public class XuLyLoiMiddleware
     {
         private readonly RequestDelegate _next;
@@ -21,9 +18,6 @@ namespace HRM.Api.Middleware
             _logger = logger;
         }
 
-        /// <summary>
-        /// Xử lý và điều hướng gói tin HTTP Request qua lớp lọc Middleware
-        /// </summary>
         public async Task InvokeAsync(HttpContext context)
         {
             try
@@ -76,9 +70,6 @@ namespace HRM.Api.Middleware
         }
     }
 
-    /// <summary>
-    /// Alias tương thích ngược cho XuLyLoi
-    /// </summary>
     public class XuLyLoi : XuLyLoiMiddleware
     {
         public XuLyLoi(RequestDelegate next, ILogger<XuLyLoiMiddleware> logger) : base(next, logger) { }

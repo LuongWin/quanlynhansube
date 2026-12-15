@@ -21,9 +21,6 @@ namespace HRM.Api.Controllers
             _taiKhoanService = taiKhoanService;
         }
 
-        /// <summary>
-        /// Tạo tài khoản mới
-        /// </summary>
         [HttpPost("tao-moi")]
         [Authorize(Roles = RoleConstants.ADMIN)]  // CHỈ DÀNH CHO ADMIN
         public async Task<IActionResult> TaoTaiKhoan([FromBody] TaoTaiKhoanRequest request)
@@ -34,9 +31,6 @@ namespace HRM.Api.Controllers
             return CreatedAtAction(nameof(LayChiTietTaiKhoan), new { id = response.Id }, response);
         }
 
-        /// <summary>
-        /// Lấy danh sách tất cả tài khoản
-        /// </summary>
         [HttpGet("danh-sach")]
         [Authorize(Roles = RoleConstants.ADMIN)]  // CHỈ DÀNH CHO ADMIN
         public async Task<IActionResult> LayDanhSachTaiKhoan()
@@ -45,9 +39,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Lấy chi tiết tài khoản theo ID
-        /// </summary>
         [HttpGet("{id}")]
         [Authorize(Roles = RoleConstants.ADMIN)]  // CHỈ DÀNH CHO ADMIN - prevent data leakage
         public async Task<IActionResult> LayChiTietTaiKhoan(Guid id)
@@ -56,9 +47,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Sửa thông tin tài khoản
-        /// </summary>
         [HttpPut("{id}")]
         [Authorize(Roles = RoleConstants.ADMIN)]  // CHỈ DÀNH CHO ADMIN
         public async Task<IActionResult> SuaTaiKhoan(Guid id, [FromBody] SuaTaiKhoanRequest request)
@@ -68,9 +56,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Xóa tài khoản (soft delete)
-        /// </summary>
         [HttpDelete("{id}")]
         [Authorize(Roles = RoleConstants.ADMIN)]  // CHỈ DÀNH CHO ADMIN
         public async Task<IActionResult> XoaTaiKhoan(Guid id)
@@ -80,9 +65,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Đổi mật khẩu (người dùng đăng nhập đổi mật khẩu của chính mình)
-        /// </summary>
         [HttpPost("{id}/doi-mat-khau")]
         [Authorize]
         public async Task<IActionResult> DoiMatKhau(Guid id, [FromBody] DoiMatKhauRequest request)
@@ -110,9 +92,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Reset mật khẩu (Admin/HR reset cho tài khoản khác)
-        /// </summary>
         [HttpPost("{id}/reset-mat-khau")]
         [Authorize(Roles = $"{RoleConstants.ADMIN},{RoleConstants.DIRECTOR}")]  // CHỈ DÀNH CHO ADMIN VÀ DIRECTOR
         public async Task<IActionResult> ResetMatKhau(Guid id, [FromBody] string newPassword)

@@ -44,9 +44,6 @@ namespace HRM.Api.Middleware
         }
     }
 
-    /// <summary>
-    /// Alias tương thích ngược cho TokenBlacklistMiddleware
-    /// </summary>
     public class TokenBlacklistMiddleware : ChanTokenMiddleware
     {
         public TokenBlacklistMiddleware(RequestDelegate next) : base(next) { }

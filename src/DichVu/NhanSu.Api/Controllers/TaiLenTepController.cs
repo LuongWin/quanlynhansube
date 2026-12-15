@@ -24,9 +24,6 @@ namespace HRM.Api.Controllers
             _webHostEnvironment = webHostEnvironment;
         }
 
-        /// <summary>
-        /// Upload ảnh thẻ nhân viên
-        /// </summary>
         [HttpPost("upload-anh-the")]
         public async Task<IActionResult> UploadAnhThe(IFormFile file)
         {
@@ -85,9 +82,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Upload ảnh đại diện nhân viên
-        /// </summary>
         [HttpPost("upload-anh-dai-dien")]
         public async Task<IActionResult> UploadAnhDaiDien(IFormFile file)
         {
@@ -144,9 +138,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Xóa tệp (sau khi xóa nhân viên)
-        /// </summary>
         [HttpDelete("delete/{*filePath}")]
         [Authorize(Roles = "ADMIN,Admin,Quản trị viên")]
         public IActionResult DeleteFile(string filePath)

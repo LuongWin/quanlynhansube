@@ -7,9 +7,6 @@ using HRM.Infrastructure.Data;
 
 namespace HRM.Infrastructure.Repositories
 {
-    /// <summary>
-    /// Triển khai Đơn vị Công việc (Unit of Work)
-    /// </summary>
     public class DonViCongViec : IDonViCongViec
     {
         private readonly ApplicationDbContext _dbContext;

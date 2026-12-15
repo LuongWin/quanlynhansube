@@ -41,9 +41,6 @@ namespace HRM.Application.Services
             _cacheService = cacheService;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ đăng nhập và tạo JWT token
-        /// </summary>
         public async Task<DangNhapResponse> DangNhapAsync(DangNhapRequest request)
         {
             var loginIdentifier = request.TenDangNhap?.Trim() ?? string.Empty;
@@ -161,9 +158,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ đăng nhập và tạo JWT token
-        /// </summary>
         public async Task<DangNhapResponse> DangNhapGoogleAsync(GoogleLoginRequest request)
         {
             var settings = new GoogleJsonWebSignature.ValidationSettings()
@@ -267,9 +261,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Gia hạn JWT Token bằng RefreshToken
-        /// </summary>
         public async Task<DangNhapResponse> LamMoiTokenAsync(string refreshToken)
         {
             var hashedToken = BamhToken(refreshToken);
@@ -399,9 +390,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ quên mật khẩu và gửi OTP
-        /// </summary>
         public async Task QuenMatKhauAsync(QuenMatKhauRequest request)
         {
             var taiKhoanRepo = _donViCongViec.Repository<TaiKhoan>();
@@ -471,9 +459,6 @@ namespace HRM.Application.Services
             await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ đổi mật khẩu tài khoản
-        /// </summary>
         public async Task DoiMatKhauAsync(Guid userId, HRM.Application.DTOs.TaiKhoan.DoiMatKhauRequest request)
         {
             var taiKhoanRepo = _donViCongViec.Repository<TaiKhoan>();
@@ -502,10 +487,7 @@ namespace HRM.Application.Services
             await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
         }
 
-        /// <summary>
-        /// Lấy thông tin tài khoản đăng nhập theo cơ chế Cache-First (Redis RAM: 0.2ms)
-        /// Tránh nghẽn SQL Server khi có hàng ngàn người dùng đăng nhập đồng thời.
-        /// </summary>
+        // Lấy thông tin tài khoản đăng nhập theo cơ chế Cache-First (Redis RAM: 0.2ms) Tránh nghẽn SQL Server khi có hàng ngàn người dùng đăng nhập đồng thời.
         private async Task<TaiKhoanXacThucCacheDto?> LayThongTinTaiKhoanXacThucAsync(string loginIdentifier)
         {
             var safeIdentifier = loginIdentifier.ToLowerInvariant();
@@ -590,9 +572,6 @@ namespace HRM.Application.Services
             return dto;
         }
 
-        /// <summary>
-        /// Xóa cache tài khoản khi có thay đổi mật khẩu hoặc trạng thái
-        /// </summary>
         private async Task XoaCacheTaiKhoanAsync(string tenDangNhap, string? email = null)
         {
             try
@@ -661,9 +640,6 @@ namespace HRM.Application.Services
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
-        /// <summary>
-        /// Tiện ích: Sinh chuỗi mã ngẫu nhiên an toàn cho Refresh Token
-        /// </summary>
         private string TaoRefreshToken()
         {
             var randomNumber = new byte[32];
@@ -679,9 +655,6 @@ namespace HRM.Application.Services
             return Convert.ToBase64String(bytes);
         }
 
-        /// <summary>
-        /// Tiện ích: Lấy chuỗi khóa bí mật dùng để ký xác thực JWT Token
-        /// </summary>
         private string LayJwtKey()
         {
             return _jwtKeyManager.GetCurrentKey();

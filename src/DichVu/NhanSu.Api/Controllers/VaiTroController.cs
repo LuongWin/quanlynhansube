@@ -17,9 +17,6 @@ namespace HRM.Api.Controllers
             _vaiTroService = vaiTroService;
         }
 
-        /// <summary>
-        /// API lấy dữ liệu: LayDanhSachVaiTro
-        /// </summary>
         [HttpGet]
         public async Task<IActionResult> LayDanhSachVaiTro()
         {

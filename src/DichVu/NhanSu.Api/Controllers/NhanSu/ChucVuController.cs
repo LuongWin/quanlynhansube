@@ -20,9 +20,6 @@ namespace HRM.Api.Controllers
             _chucVuService = chucVuService;
         }
 
-        /// <summary>
-        /// Lấy danh sách chức vụ có phân trang và tìm kiếm theo từ khóa
-        /// </summary>
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> LayDanhSach([FromQuery] int trang = 1, [FromQuery] int soLuong = 100, [FromQuery] string? tuKhoa = null)
@@ -31,9 +28,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Lấy thông tin chi tiết chức vụ theo ID
-        /// </summary>
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> LayTheoId(Guid id)
         {
@@ -45,9 +39,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Tạo mới chức vụ (Yêu cầu quyền Admin hoặc Giám đốc)
-        /// </summary>
         [HttpPost]
         [Authorize(Roles = RoleConstants.ALL_ADMIN)]
         public async Task<IActionResult> TaoMoi([FromBody] TaoChucVuRequest request)
@@ -56,9 +47,6 @@ namespace HRM.Api.Controllers
             return CreatedAtAction(nameof(LayTheoId), new { id = result.Id }, result);
         }
 
-        /// <summary>
-        /// Cập nhật thông tin chức vụ (Yêu cầu quyền Admin hoặc Giám đốc)
-        /// </summary>
         [HttpPut("{id:guid}")]
         [Authorize(Roles = RoleConstants.ALL_ADMIN)]
         public async Task<IActionResult> CapNhat(Guid id, [FromBody] CapNhatChucVuRequest request)
@@ -67,9 +55,6 @@ namespace HRM.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Xóa chức vụ (Kiểm tra ràng buộc nhân viên giữ chức vụ)
-        /// </summary>
         [HttpDelete("{id:guid}")]
         [Authorize(Roles = RoleConstants.ALL_ADMIN)]
         public async Task<IActionResult> Xoa(Guid id)

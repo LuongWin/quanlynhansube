@@ -2,10 +2,6 @@ using System;
 
 namespace HRM.Application.DTOs.HeThong
 {
-    /// <summary>
-    /// DTO lưu thông tin tài khoản trên Redis Cache phục vụ xác thực đăng nhập tốc độ cao (0.2ms)
-    /// Giúp chịu tải hàng ngàn lượt đăng nhập đồng thời mà không nghẽn SQL Server.
-    /// </summary>
     public class TaiKhoanXacThucCacheDto
     {
         public Guid TaiKhoanId { get; set; }

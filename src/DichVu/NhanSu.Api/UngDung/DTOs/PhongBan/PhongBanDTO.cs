@@ -1,10 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa toàn bộ các DTO phục vụ phân hệ Quản lý Phòng Ban.
-/// Bao gồm: DTO tạo mới phòng ban, sửa thông tin, chỉ định trưởng phòng, danh sách phòng ban kèm cơ cấu nhân sự.
-/// </summary>
 namespace HRM.Application.DTOs.PhongBan
 {
 public class CapNhatPhongBanRequest

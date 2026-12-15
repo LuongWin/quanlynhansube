@@ -1,9 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa toàn bộ các DTO phục vụ phân hệ Xác Thực & Bảo Mật (Authentication).
-/// Bao gồm: DTO Đăng nhập, Đổi mật khẩu, Quên mật khẩu / Gửi OTP, Cấp mới Token (Refresh Token).
-/// </summary>
 namespace HRM.Application.DTOs.XacThuc
 {
 public class DangNhapRequest

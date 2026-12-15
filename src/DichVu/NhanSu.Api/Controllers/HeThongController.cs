@@ -22,9 +22,6 @@ namespace HRM.Api.Controllers
             _cauHinhToChucService = cauHinhToChucService;
         }
 
-        /// <summary>
-        /// Đồng bộ cấu hình quản lý trực tiếp cho tất cả nhân viên
-        /// </summary>
         [HttpPost("dong-bo-to-chuc")]
         public async Task<IActionResult> DongBoToChuc()
         {
@@ -39,9 +36,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Lấy thông tin cấu hình phần cứng và trạng thái máy chủ Server thực tế
-        /// </summary>
         [HttpGet("thong-tin-server")]
         public IActionResult LayThongTinServer()
         {
@@ -118,9 +112,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Xử lý yêu cầu API PhanTichLogic
-        /// </summary>
         [HttpGet("phan-tich-logic")]
         public async Task<IActionResult> PhanTichLogic()
         {
@@ -135,9 +126,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Xử lý yêu cầu API DongBoVaiTro
-        /// </summary>
         [HttpPost("dong-bo-vai-tro")]
         public async Task<IActionResult> DongBoVaiTro([FromBody] System.Collections.Generic.List<Guid> nhanVienIds)
         {

@@ -9,11 +9,9 @@ using Microsoft.EntityFrameworkCore;
 using NhanSuMoi.HopDong;
 namespace NhanSu.Api.Controllers;
 
-/// <summary>Xác nhận danh tính/phạm vi thông báo; chỉ gọi nội bộ bằng JWT và khóa Thông báo.</summary>
 [ApiController, Authorize, Route("noi-bo/thong-bao")]
 public sealed class NoiBoThongBaoController(ApplicationDbContext duLieu, IConfiguration cauHinh) : ControllerBase
 {
-    /// <summary>Phân giải người nhận đang hoạt động theo quyền và cơ cấu hiện tại.</summary>
     [HttpPost("nguoi-nhan")]
     public async Task<IActionResult> LayNguoiNhanAsync(PhanGiaiThongBaoRequest yeuCau, CancellationToken huy)
     {

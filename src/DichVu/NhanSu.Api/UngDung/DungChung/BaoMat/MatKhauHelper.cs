@@ -2,9 +2,6 @@ using System;
 
 namespace HRM.Application.DungChung.BaoMat
 {
-    /// <summary>
-    /// Tiện ích băm và xác thực mật khẩu sử dụng BCrypt
-    /// </summary>
     public static class MatKhauHelper
     {
         public static string BamMatKhau(string matKhau)

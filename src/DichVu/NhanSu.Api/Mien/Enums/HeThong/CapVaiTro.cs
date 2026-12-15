@@ -1,8 +1,5 @@
 namespace HRM.Domain.Enums
 {
-    /// <summary>
-    /// Cấp bậc vai trò của tài khoản trong hệ thống
-    /// </summary>
     public enum CapVaiTro
     {
         NhanVien = 1,

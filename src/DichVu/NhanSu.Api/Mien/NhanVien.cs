@@ -11,10 +11,6 @@ namespace HRM.Domain.Entities
         public Guid? PhongBanId { get; set; }
         public Guid ChucVuId { get; set; }
 
-        /// <summary>
-        /// Số thứ tự tự động (dùng để generate MaNhanVien)
-        /// Auto-generated từ Database Sequence MaNhanVienSeq
-        /// </summary>
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int SoThuTu { get; set; }
 

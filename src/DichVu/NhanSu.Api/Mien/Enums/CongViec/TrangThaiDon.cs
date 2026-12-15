@@ -1,8 +1,5 @@
 namespace HRM.Domain.Enums
 {
-    /// <summary>
-    /// Trạng thái xét duyệt đơn từ
-    /// </summary>
     public enum TrangThaiDon
     {
         ChoXetDuyet = 0,

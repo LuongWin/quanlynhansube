@@ -1,9 +1,5 @@
 using System;
 
-/// <summary>
-/// NHIỆM VỤ FILE: Chứa toàn bộ các DTO phục vụ phân hệ Quản lý Chức Vụ / Chức danh.
-/// Bao gồm: DTO thêm, sửa, xóa chức vụ, phân cấp bậc lương và danh mục chức vụ.
-/// </summary>
 namespace HRM.Application.DTOs.ChucVu
 {
 public class CapNhatChucVuRequest

@@ -1024,9 +1024,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Kiểm tra chức vụ có hợp lệ cho Trưởng phòng phân bổ hay không (chỉ được gán chức vụ cấp dưới)
-        /// </summary>
         private async Task KiemTraQuyenChucVuTruongPhongAsync(Guid chucVuId)
         {
             var chucVuRepo = _donViCongViec.Repository<ChucVu>();
@@ -1078,9 +1075,6 @@ namespace HRM.Application.Services
 
             return result;
         }
-        /// <summary>
-        /// Lấy danh sách nhân viên để nhắn tin (hỗ trợ lọc theo phòng ban và tìm kiếm toàn công ty tối ưu SQL Server)
-        /// </summary>
         public async Task<IEnumerable<object>> LayDanhSachNhanVienDeNhanTinAsync(
             Guid currentUserId,
             Guid? phongBanId,
@@ -1140,9 +1134,6 @@ namespace HRM.Application.Services
             return query.ToList();
         }
 
-        /// <summary>
-        /// Chuyển đổi chuỗi giới tính sang enum GioiTinh tương ứng, hỗ trợ cả Tiếng Việt có dấu và không dấu
-        /// </summary>
         private static HRM.Domain.Enums.GioiTinh ChuyenDoiGioiTinh(string? rawGioiTinh)
         {
             if (string.IsNullOrWhiteSpace(rawGioiTinh)) return HRM.Domain.Enums.GioiTinh.Nam;
@@ -1159,9 +1150,6 @@ namespace HRM.Application.Services
             return HRM.Domain.Enums.GioiTinh.Nam;
         }
 
-        /// <summary>
-        /// Xuất danh sách nhân viên ra file Excel (.xlsx) theo bộ lọc
-        /// </summary>
         public async Task<byte[]> XuatExcelDanhSachNhanVienAsync(
             Guid? phongBanId = null,
             Guid? chucVuId = null,
@@ -1225,9 +1213,6 @@ namespace HRM.Application.Services
                 tieuDeBang: "DANH SÁCH NHÂN SỰ DOANH NGHIỆP");
         }
 
-        /// <summary>
-        /// Tạo file mẫu Excel (.xlsx) để người dùng tải về nhập nhân viên hàng loạt
-        /// </summary>
         public async Task<byte[]> TaoFileMauNhapNhanVienExcelAsync()
         {
             var tieuDes = new List<string>
@@ -1265,9 +1250,6 @@ namespace HRM.Application.Services
             return await Task.FromResult(_xuatNhapExcelService.TaoFileMauExcel(tieuDes, dongMau, tenSheet: "MauNhapNhanVien"));
         }
 
-        /// <summary>
-        /// Xử lý nhập dữ liệu danh sách nhân viên từ file Excel
-        /// </summary>
         public async Task<KetQuaNhapExcelDto> NhapNhanVienTuExcelAsync(
             System.IO.Stream fileStream,
             string currentUserRole,

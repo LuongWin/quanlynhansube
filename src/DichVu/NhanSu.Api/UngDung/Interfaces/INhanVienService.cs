@@ -22,6 +22,14 @@ namespace HRM.Application.Interfaces.Services
 
         Task<NhanVienChiTietDto> LayChiTietNhanVienAsync(Guid nhanVienId);
 
+        Task<bool> CoQuyenTruyCapHoSoAsync(
+            Guid mucTieuId,
+            Guid? nhanVienIdHienTai,
+            Guid? taiKhoanIdHienTai,
+            bool laQuanTri,
+            bool laQuanLy,
+            Guid? phongBanIdHienTai);
+
         Task<TaoNhanVienResponse> TaoNhanVienAsync(
             TaoNhanVienRequest request,
             string currentUserRole,

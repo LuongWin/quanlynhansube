@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using HRM.Application.DTOs.Chung;
 using HRM.Application.DTOs.NhanVien;
+using HRM.Application.Exceptions;
 using HRM.Application.Interfaces;
 using HRM.Application.Interfaces.Services;
 using HRM.Application.Helpers;
@@ -23,19 +24,22 @@ namespace HRM.Application.Services
         private readonly IEmailService _emailService;
         private readonly IXuatNhapExcelService _xuatNhapExcelService;
         private readonly ILogger<NhanVienService> _logger;
+        private readonly DongBoQuyenDuAnService? _dongBoQuyen;
 
         public NhanVienService(
             IDonViCongViec donViCongViec,
             IPublishEndpoint publishEndpoint,
             IEmailService emailService,
             IXuatNhapExcelService xuatNhapExcelService,
-            ILogger<NhanVienService> logger)
+            ILogger<NhanVienService> logger,
+            DongBoQuyenDuAnService? dongBoQuyen = null)
         {
             _donViCongViec = donViCongViec;
             _publishEndpoint = publishEndpoint;
             _emailService = emailService;
             _xuatNhapExcelService = xuatNhapExcelService;
             _logger = logger;
+            _dongBoQuyen = dongBoQuyen;
         }
 
         public async Task<PhanTrangResponse<NhanVienDto>> LayDanhSachTaiKhoanAsync(
@@ -230,6 +234,36 @@ namespace HRM.Application.Services
             return result;
         }
 
+        public async Task<bool> CoQuyenTruyCapHoSoAsync(
+            Guid mucTieuId,
+            Guid? nhanVienIdHienTai,
+            Guid? taiKhoanIdHienTai,
+            bool laQuanTri,
+            bool laQuanLy,
+            Guid? phongBanIdHienTai)
+        {
+            if (laQuanTri) return true;
+            if ((nhanVienIdHienTai.HasValue && mucTieuId == nhanVienIdHienTai.Value) ||
+                (taiKhoanIdHienTai.HasValue && mucTieuId == taiKhoanIdHienTai.Value))
+                return true;
+
+            var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
+            var nhanVien = await nhanVienRepo.GetByIdAsync(mucTieuId);
+            if (nhanVien == null || nhanVien.DaXoa)
+            {
+                var nhanViens = await nhanVienRepo.GetAsync(nv => nv.TaiKhoanId == mucTieuId && !nv.DaXoa);
+                nhanVien = nhanViens.FirstOrDefault();
+            }
+
+            if (nhanVien == null || nhanVien.DaXoa) return false;
+
+            if ((nhanVienIdHienTai.HasValue && nhanVien.Id == nhanVienIdHienTai.Value) ||
+                (taiKhoanIdHienTai.HasValue && nhanVien.TaiKhoanId == taiKhoanIdHienTai.Value))
+                return true;
+
+            return laQuanLy && phongBanIdHienTai.HasValue && nhanVien.PhongBanId == phongBanIdHienTai.Value;
+        }
+
         public async Task<NhanVienChiTietDto> LayChiTietNhanVienAsync(Guid nhanVienId)
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -272,7 +306,7 @@ namespace HRM.Application.Services
                         TrangThaiLamViec = "DangLamViec"
                     };
                 }
-                throw new Exception("Nhân viên không tồn tại hoặc đã bị xóa.");
+                throw new LoiNghiepVuException(404, "Nhân viên không tồn tại hoặc đã bị xóa.");
             }
 
             var taiKhoans = await taiKhoanRepo.GetAsync(t => t.Id == nhanVien.TaiKhoanId, t => t.TaiKhoan_VaiTros);
@@ -340,7 +374,7 @@ namespace HRM.Application.Services
 
             if (nhanVien == null || nhanVien.DaXoa)
             {
-                throw new Exception("Nhân viên không tồn tại hoặc đã bị xóa.");
+                throw new LoiNghiepVuException(404, "Nhân viên không tồn tại hoặc đã bị xóa.");
             }
 
             // Cập nhật thông tin cá nhân
@@ -359,7 +393,7 @@ namespace HRM.Application.Services
                     var existingPhone = await nhanVienRepo.GetAsync(nv => nv.SoDienThoai == phoneTrim && nv.Id != nhanVien.Id && !nv.DaXoa);
                     if (existingPhone.Any())
                     {
-                        throw new Exception("Số điện thoại này đã được đăng ký bởi một nhân sự khác trong hệ thống.");
+                        throw new LoiNghiepVuException(409, "Số điện thoại này đã được đăng ký bởi một nhân sự khác trong hệ thống.");
                     }
                     nhanVien.SoDienThoai = phoneTrim;
                 }
@@ -383,7 +417,7 @@ namespace HRM.Application.Services
                     var existingCccd = await nhanVienRepo.GetAsync(nv => nv.CCCD == cccdTrim && nv.Id != nhanVien.Id && !nv.DaXoa);
                     if (existingCccd.Any())
                     {
-                        throw new Exception("Số Căn cước công dân (CCCD) này đã được đăng ký cho một nhân sự khác trong hệ thống.");
+                        throw new LoiNghiepVuException(409, "Số Căn cước công dân (CCCD) này đã được đăng ký cho một nhân sự khác trong hệ thống.");
                     }
                     nhanVien.CCCD = cccdTrim;
                 }
@@ -408,7 +442,7 @@ namespace HRM.Application.Services
                     var existingEmail = await taiKhoanRepo.GetAsync(t => t.Email.ToLower() == emailTrim && t.Id != taiKhoan.Id && !t.DaXoa);
                     if (existingEmail.Any())
                     {
-                        throw new Exception("Email này đã được sử dụng bởi một tài khoản khác trong hệ thống.");
+                        throw new LoiNghiepVuException(409, "Email này đã được sử dụng bởi một tài khoản khác trong hệ thống.");
                     }
                     taiKhoan.Email = emailTrim;
                     taiKhoan.NgayCapNhat = DateTime.UtcNow;
@@ -455,7 +489,7 @@ namespace HRM.Application.Services
 
             if (nhanVien == null || nhanVien.DaXoa)
             {
-                throw new Exception("Nhân viên không tồn tại hoặc đã bị xóa.");
+                throw new LoiNghiepVuException(404, "Nhân viên không tồn tại hoặc đã bị xóa.");
             }
 
             nhanVien.AnhTheNhanVien = duongDanAnh;
@@ -487,7 +521,7 @@ namespace HRM.Application.Services
 
             if (nhanVien == null || nhanVien.DaXoa)
             {
-                throw new Exception("Nhân viên không tồn tại hoặc đã bị xóa.");
+                throw new LoiNghiepVuException(404, "Nhân viên không tồn tại hoặc đã bị xóa.");
             }
 
             nhanVien.AnhDaiDien = duongDanAnh;
@@ -525,7 +559,7 @@ namespace HRM.Application.Services
                                      currentUserRole.Contains("Quản trị viên", StringComparison.OrdinalIgnoreCase) ||
                                      currentUserRole.Contains("Giám đốc", StringComparison.OrdinalIgnoreCase);
 
-            bool isTruongPhong = currentPhongBanId.HasValue;
+            bool isTruongPhong = !isAdminOrDirector && currentPhongBanId.HasValue;
 
             if (!isAdminOrDirector && !isTruongPhong)
             {
@@ -543,9 +577,9 @@ namespace HRM.Application.Services
             var existingAccounts = await taiKhoanRepo.GetAsync(tk =>
                 !tk.DaXoa && (tk.TenDangNhap == request.TenDangNhap || tk.Email == request.Email));
             if (existingAccounts.Any(tk => tk.TenDangNhap == request.TenDangNhap))
-                throw new Exception("Tên đăng nhập đã tồn tại.");
+                throw new LoiNghiepVuException(409, "Tên đăng nhập đã tồn tại.");
             if (existingAccounts.Any(tk => tk.Email == request.Email))
-                throw new Exception("Email đã được sử dụng.");
+                throw new LoiNghiepVuException(409, "Email đã được sử dụng.");
 
             await _donViCongViec.BeginTransactionAsync();
             try
@@ -729,6 +763,8 @@ namespace HRM.Application.Services
                 // Thông báo chào mừng thuộc service Thông báo; outbox lưu cùng hồ sơ, không phát thông tin đăng nhập.
                 await _publishEndpoint.Publish(new NhanSuThayDoiEvent(Guid.NewGuid(), 1, DateTime.UtcNow,
                     nhanVien.Id, "Tao", [nhanVien.Id], nhanVien.Id.ToString()));
+                if (_dongBoQuyen != null)
+                    await _dongBoQuyen.PhatSuKienThayDoiAsync("TaoNhanVien");
                 await _donViCongViec.SaveChangesAsync();
                 await _donViCongViec.CommitTransactionAsync();
                 return new TaoNhanVienResponse
@@ -765,7 +801,7 @@ namespace HRM.Application.Services
             }
 
             if (nhanVien == null || nhanVien.DaXoa)
-                throw new Exception("Nhân viên không tồn tại hoặc đã bị xóa.");
+                throw new LoiNghiepVuException(404, "Nhân viên không tồn tại hoặc đã bị xóa.");
 
             // 1. Kiểm tra quyền
             bool isAdmin = currentUserRole.Contains("Admin", StringComparison.OrdinalIgnoreCase) ||
@@ -774,7 +810,9 @@ namespace HRM.Application.Services
                        currentUserRole.Contains("Nhân sự", StringComparison.OrdinalIgnoreCase);
             bool isDirector = currentUserRole.Contains("Director", StringComparison.OrdinalIgnoreCase) ||
                              currentUserRole.Contains("Giám đốc", StringComparison.OrdinalIgnoreCase);
-            bool isTruongPhong = currentPhongBanId.HasValue;
+            var nguoiGoc = await taiKhoanRepo.GetAsync(t => t.LaAdminGoc &&
+                (t.Id == currentUserId || (t.NhanVien != null && t.NhanVien.Id == currentUserId)));
+            bool isTruongPhong = !isAdmin && !isDirector && currentPhongBanId.HasValue && !nguoiGoc.Any();
 
             //  Kiểm tra xem có phải chính nhân viên này đang tự chỉnh sửa hồ sơ của mình không
             bool isSelf = currentUserId.HasValue &&
@@ -832,7 +870,7 @@ namespace HRM.Application.Services
                         var existingPhone = await nhanVienRepo.GetAsync(nv => nv.SoDienThoai == phoneTrim && nv.Id != nhanVien.Id && !nv.DaXoa);
                         if (existingPhone.Any())
                         {
-                            throw new Exception("Số điện thoại này đã được đăng ký bởi một nhân sự khác trong hệ thống.");
+                            throw new LoiNghiepVuException(409, "Số điện thoại này đã được đăng ký bởi một nhân sự khác trong hệ thống.");
                         }
                         nhanVien.SoDienThoai = phoneTrim;
                     }
@@ -854,7 +892,7 @@ namespace HRM.Application.Services
                         var existingCccd = await nhanVienRepo.GetAsync(nv => nv.CCCD == cccdTrim && nv.Id != nhanVien.Id && !nv.DaXoa);
                         if (existingCccd.Any())
                         {
-                            throw new Exception("Số Căn cước công dân (CCCD) này đã được đăng ký cho một nhân sự khác trong hệ thống.");
+                            throw new LoiNghiepVuException(409, "Số Căn cước công dân (CCCD) này đã được đăng ký cho một nhân sự khác trong hệ thống.");
                         }
                         nhanVien.CCCD = cccdTrim;
                     }
@@ -911,7 +949,7 @@ namespace HRM.Application.Services
                         var existingTen = await taiKhoanRepo.GetAsync(t => !t.DaXoa && t.Id != taiKhoan.Id && t.TenDangNhap == tenMoi);
                         if (existingTen.Any())
                         {
-                            throw new Exception($"Tên đăng nhập '{tenMoi}' đã được sử dụng bởi tài khoản khác.");
+                            throw new LoiNghiepVuException(409, $"Tên đăng nhập '{tenMoi}' đã được sử dụng bởi tài khoản khác.");
                         }
                         taiKhoan.TenDangNhap = tenMoi;
                     }
@@ -923,7 +961,7 @@ namespace HRM.Application.Services
                         var existingEmail = await taiKhoanRepo.GetAsync(t => !t.DaXoa && t.Id != taiKhoan.Id && t.Email == emailMoi);
                         if (existingEmail.Any())
                         {
-                            throw new Exception($"Email '{emailMoi}' đã được sử dụng bởi tài khoản khác.");
+                            throw new LoiNghiepVuException(409, $"Email '{emailMoi}' đã được sử dụng bởi tài khoản khác.");
                         }
                         taiKhoan.Email = emailMoi;
                     }
@@ -933,13 +971,13 @@ namespace HRM.Application.Services
                     {
                         if (request.MatKhau.Length < 6)
                         {
-                            throw new Exception("Mật khẩu mới phải có tối thiểu 6 ký tự.");
+                            throw new LoiNghiepVuException(400, "Mật khẩu mới phải có tối thiểu 6 ký tự.");
                         }
                         taiKhoan.MatKhauHash = BCrypt.Net.BCrypt.HashPassword(request.MatKhau);
                     }
 
                     // Cập nhật vai trò theo chức vụ
-                    if (chucVu?.VaiTroId != null)
+                    if (!taiKhoan.LaAdminGoc && chucVu?.VaiTroId != null)
                     {
                         var currentRoleIds = taiKhoan.TaiKhoan_VaiTros.Select(tv => tv.VaiTroId).ToList();
                         var hasCorrectRole = currentRoleIds.Count == 1 && currentRoleIds.Contains(chucVu.VaiTroId.Value);
@@ -1002,6 +1040,11 @@ namespace HRM.Application.Services
                 await _publishEndpoint.Publish(new NhanSuThayDoiEvent(Guid.NewGuid(), 1, DateTime.UtcNow,
                     nhanVien.Id, "CapNhat", [nhanVien.Id], nhanVien.Id.ToString()));
                 await _donViCongViec.SaveChangesAsync();
+                if (_dongBoQuyen != null)
+                {
+                    await _dongBoQuyen.PhatSuKienThayDoiAsync("CapNhatNhanVien");
+                    await _donViCongViec.SaveChangesAsync();
+                }
                 await _donViCongViec.CommitTransactionAsync();
 
                 var taiKhoanInfo = await taiKhoanRepo.GetByIdAsync(nhanVien.TaiKhoanId);
@@ -1032,7 +1075,7 @@ namespace HRM.Application.Services
             var chucVu = await chucVuRepo.GetByIdAsync(chucVuId);
             if (chucVu == null || chucVu.DaXoa)
             {
-                throw new Exception("Chức vụ không tồn tại hoặc đã bị xóa.");
+                throw new LoiNghiepVuException(404, "Chức vụ không tồn tại hoặc đã bị xóa.");
             }
 
             var tenChucVu = (chucVu.TenChucVu ?? "").ToLower();
@@ -1263,7 +1306,7 @@ namespace HRM.Application.Services
                                      currentUserRole.Contains("Quản trị viên", StringComparison.OrdinalIgnoreCase) ||
                                      currentUserRole.Contains("Giám đốc", StringComparison.OrdinalIgnoreCase);
 
-            bool isTruongPhong = currentPhongBanId.HasValue;
+            bool isTruongPhong = !isAdminOrDirector && currentPhongBanId.HasValue;
 
             if (!isAdminOrDirector && !isTruongPhong)
             {

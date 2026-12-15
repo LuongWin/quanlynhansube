@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using HRM.Application.Constants;
 using HRM.Application.DTOs.NhanVien;
+using HRM.Application.Exceptions;
 using HRM.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -107,10 +108,21 @@ namespace HRM.Api.Controllers
         }
 
 
+        private Task<bool> KiemTraQuyenTruyCapHoSoAsync(Guid mucTieuId)
+        {
+            var laQuanTri = User.IsInRole("ADMIN") || User.IsInRole("DIRECTOR");
+            var laQuanLy = User.IsInRole("MANAGER");
+            Guid? nhanVienId = Guid.TryParse(User.FindFirstValue("NhanVienId"), out var nvId) ? nvId : null;
+            Guid? taiKhoanId = Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var tkId) ? tkId : null;
+            Guid? phongBanId = Guid.TryParse(User.FindFirstValue("PhongBanId"), out var pbId) ? pbId : null;
+            return _nhanVienService.CoQuyenTruyCapHoSoAsync(mucTieuId, nhanVienId, taiKhoanId, laQuanTri, laQuanLy, phongBanId);
+        }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> LayChiTietNhanVien(Guid id)
         {
-            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!await KiemTraQuyenTruyCapHoSoAsync(id))
+                return Forbid();
             var result = await _nhanVienService.LayChiTietNhanVienAsync(id);
             return Ok(result);
         }
@@ -152,6 +164,10 @@ namespace HRM.Api.Controllers
                 var result = await _nhanVienService.CapNhatHoSoCaNhanAsync(userId, request);
                 return Ok(result);
             }
+            catch (LoiNghiepVuException ex)
+            {
+                return StatusCode(ex.MaHttp, new { message = ex.Message });
+            }
             catch (Exception ex)
             {
                 var detailedError = ex.InnerException?.Message ?? ex.Message;
@@ -163,6 +179,8 @@ namespace HRM.Api.Controllers
         [HttpPut("{id}/ho-so")]
         public async Task<IActionResult> CapNhatHoSoCaNhan(Guid id, [FromBody] CapNhatHoSoCaNhanRequest request)
         {
+            if (!await KiemTraQuyenTruyCapHoSoAsync(id))
+                return Forbid();
             var result = await _nhanVienService.CapNhatHoSoCaNhanAsync(id, request);
             return Ok(result);
         }
@@ -170,6 +188,8 @@ namespace HRM.Api.Controllers
         [HttpPut("{id}/anh-the")]
         public async Task<IActionResult> CapNhatAnhThe(Guid id, [FromBody] CapNhatAnhTheRequest request)
         {
+            if (!await KiemTraQuyenTruyCapHoSoAsync(id))
+                return Forbid();
             var result = await _nhanVienService.CapNhatAnhTheAsync(id, request.DuongDanAnh);
             return Ok(result);
         }
@@ -177,6 +197,8 @@ namespace HRM.Api.Controllers
         [HttpPut("{id}/anh-dai-dien")]
         public async Task<IActionResult> CapNhatAnhDaiDien(Guid id, [FromBody] CapNhatAnhDaiDienRequest request)
         {
+            if (!await KiemTraQuyenTruyCapHoSoAsync(id))
+                return Forbid();
             var result = await _nhanVienService.CapNhatAnhDaiDienAsync(id, request.DuongDanAnh);
             return Ok(result);
         }
@@ -187,12 +209,14 @@ namespace HRM.Api.Controllers
         {
             try
             {
-                var currentUserRole = User.FindFirstValue(ClaimTypes.Role) ?? "";
+                var currentUserRole = User.IsInRole("ADMIN") ? "ADMIN"
+                    : User.IsInRole("DIRECTOR") ? "DIRECTOR"
+                    : User.FindFirstValue(ClaimTypes.Role) ?? "";
 
-                // Extract PhongBanId from JWT claim for department managers
                 Guid? currentPhongBanId = null;
                 var phongBanClaim = User.FindFirstValue("PhongBanId");
-                if (!string.IsNullOrEmpty(phongBanClaim) && Guid.TryParse(phongBanClaim, out var pbId))
+                if (!User.IsInRole("ADMIN") && !User.IsInRole("DIRECTOR") &&
+                    !string.IsNullOrEmpty(phongBanClaim) && Guid.TryParse(phongBanClaim, out var pbId))
                 {
                     currentPhongBanId = pbId;
                 }
@@ -200,10 +224,14 @@ namespace HRM.Api.Controllers
                 var result = await _nhanVienService.TaoNhanVienAsync(request, currentUserRole, currentPhongBanId);
                 return Ok(result);
             }
+            catch (LoiNghiepVuException ex)
+            {
+                return StatusCode(ex.MaHttp, new { message = ex.Message });
+            }
             catch (UnauthorizedAccessException ex)
             {
                 _logger.LogError(ex, "Unauthorized access to create account: {Message}", ex.Message);
-                return Forbid(ex.Message);
+                return StatusCode(403, new { message = ex.Message });
             }
             catch (Exception ex)
             {
@@ -256,6 +284,10 @@ namespace HRM.Api.Controllers
                 var result = await _nhanVienService.CapNhatNhanVienAsync(id, request, currentUserRole, currentPhongBanId, currentUserId);
                 return Ok(result);
             }
+            catch (LoiNghiepVuException ex)
+            {
+                return StatusCode(ex.MaHttp, new { message = ex.Message });
+            }
             catch (UnauthorizedAccessException ex)
             {
                 _logger.LogError(ex, "Unauthorized access to update account {Id}: {Message}", id, ex.Message);
@@ -265,10 +297,7 @@ namespace HRM.Api.Controllers
             {
                 var detailedError = ex.InnerException?.Message ?? ex.Message;
                 _logger.LogError(ex, "Error updating account {Id}: {Message}. Inner: {Inner}", id, ex.Message, detailedError);
-                return BadRequest(new {
-                    message = detailedError,
-                    fullError = ex.ToString()
-                });
+                return BadRequest(new { message = detailedError });
             }
         }
 

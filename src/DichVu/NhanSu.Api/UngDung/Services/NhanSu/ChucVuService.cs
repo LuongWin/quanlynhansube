@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using HRM.Application.DTOs.ChucVu;
+using HRM.Application.Exceptions;
 using HRM.Application.DTOs.Chung;
 using HRM.Application.Interfaces;
 using HRM.Application.Interfaces.Services;
@@ -99,12 +100,12 @@ namespace HRM.Application.Services
 
             if (existings.Any(x => x.MaChucVu.Equals(request.MaChucVu, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new Exception($"Mã chức vụ '{request.MaChucVu}' đã tồn tại.");
+                throw new LoiNghiepVuException(409, $"Mã chức vụ '{request.MaChucVu}' đã tồn tại.");
             }
 
             if (existings.Any(x => x.TenChucVu.Equals(request.TenChucVu, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new Exception($"Tên chức vụ '{request.TenChucVu}' đã tồn tại.");
+                throw new LoiNghiepVuException(409, $"Tên chức vụ '{request.TenChucVu}' đã tồn tại.");
             }
 
             // 2. Khởi tạo Entity
@@ -134,7 +135,7 @@ namespace HRM.Application.Services
 
             if (chucVu == null || chucVu.DaXoa)
             {
-                throw new Exception($"Không tìm thấy chức vụ với ID: {id}");
+                throw new LoiNghiepVuException(404, $"Không tìm thấy chức vụ với ID: {id}");
             }
 
             // Kiểm tra trùng tên chức vụ khác
@@ -144,7 +145,7 @@ namespace HRM.Application.Services
 
             if (duplicateTen.Any())
             {
-                throw new Exception($"Tên chức vụ '{request.TenChucVu}' đã trùng với chức vụ khác.");
+                throw new LoiNghiepVuException(409, $"Tên chức vụ '{request.TenChucVu}' đã trùng với chức vụ khác.");
             }
 
             chucVu.TenChucVu = request.TenChucVu.Trim();
@@ -168,14 +169,14 @@ namespace HRM.Application.Services
             var chucVu = await chucVuRepo.GetByIdAsync(id);
             if (chucVu == null || chucVu.DaXoa)
             {
-                throw new Exception($"Không tìm thấy chức vụ với ID: {id}");
+                throw new LoiNghiepVuException(404, $"Không tìm thấy chức vụ với ID: {id}");
             }
 
             // RÀNG BUỘC TOÀN VẸN: Kiểm tra xem có nhân viên nào đang giữ chức vụ này không
             var nhanViensInChucVu = await nhanVienRepo.GetAsync(x => !x.DaXoa && x.ChucVuId == id);
             if (nhanViensInChucVu.Any())
             {
-                throw new Exception($"Không thể xóa chức vụ '{chucVu.TenChucVu}' vì đang có {nhanViensInChucVu.Count()} nhân viên giữ chức vụ này.");
+                throw new LoiNghiepVuException(409, $"Không thể xóa chức vụ '{chucVu.TenChucVu}' vì đang có {nhanViensInChucVu.Count()} nhân viên giữ chức vụ này.");
             }
 
             chucVu.DaXoa = true;

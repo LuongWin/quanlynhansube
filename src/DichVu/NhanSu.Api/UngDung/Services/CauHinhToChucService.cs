@@ -95,6 +95,7 @@ namespace HRM.Application.Services
             foreach (var nv in allNhanViens)
             {
                 var tk = allTaiKhoans.FirstOrDefault(t => t.Id == nv.TaiKhoanId);
+                if (tk?.LaAdminGoc == true) continue;
                 if (tk == null)
                 {
                     // Lỗi: Quản lý hoặc trưởng phòng nhưng chưa có tài khoản?
@@ -223,7 +224,7 @@ namespace HRM.Application.Services
                 if (targetRole == null) continue;
 
                 var tk = taiKhoansToUpdate.FirstOrDefault(x => x.Id == loi.TaiKhoanId);
-                if (tk == null) continue;
+                if (tk == null || tk.LaAdminGoc) continue;
 
                 // Xóa vai trò cũ
                 tk.TaiKhoan_VaiTros.Clear();

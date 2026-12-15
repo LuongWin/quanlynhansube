@@ -1,6 +1,7 @@
 using TepTin.DungChung;
 using System.Text;
 using FluentValidation;
+using HRM.Api.BaoMat;
 using HRM.Application.Interfaces;
 using HRM.Application.Interfaces.Caching;
 using HRM.Application.Interfaces.Services;
@@ -32,7 +33,7 @@ if (dangKhoiTao)
 builder.Services.AddControllers();
 builder.Services.ThemTepTinDungChung();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c => c.OperationFilter<TaiLieuPhanQuyen>());
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IDonViCongViec, DonViCongViec>();
@@ -79,7 +80,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         }
     };
 });
-builder.Services.AddAuthorization();
+builder.Services.ThemPhanQuyen();
 builder.Services.AddValidatorsFromAssemblyContaining<TaoPhongBanRequestValidator>();
 builder.Services.AddMassTransit(cauHinh =>
 {
@@ -104,15 +105,17 @@ app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = nguCanh => nguCan
 app.UseAuthentication();
 app.UseAuthorization();
 if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
-app.MapGet("/health/live", () => Results.Ok(new { dichVu = "NhanSu", trangThai = "DangChay" }));
-app.MapGet("/health/ready", async (ApplicationDbContext duLieu) =>
+async Task<IResult> KiemTraSanSangAsync(ApplicationDbContext duLieu)
 {
     try
     {
         await duLieu.VaiTro.CountAsync();
-        return Results.Ok(new { dichVu = "NhanSu", database = duLieu.Database.GetDbConnection().Database });
+        return Results.Ok(new { dichVu = "NhanSu", trangThai = "Healthy", database = duLieu.Database.GetDbConnection().Database });
     }
     catch { return Results.StatusCode(503); }
-});
+}
+app.MapGet("/health", KiemTraSanSangAsync);
+app.MapGet("/health/live", () => Results.Ok(new { dichVu = "NhanSu", trangThai = "DangChay" }));
+app.MapGet("/health/ready", KiemTraSanSangAsync);
 app.MapControllers();
 app.Run();

@@ -37,7 +37,20 @@ public sealed class NoiBoNghiPhepController(ApplicationDbContext duLieu, IConfig
             .SingleOrDefaultAsync(n => n.Id == nguoiDuyetId && !n.DaXoa && n.TrangThaiLamViec == TrangThaiLamViec.DangLamViec, huy);
         if (nguoiDuyet?.TaiKhoan == null || nguoiDuyet.TaiKhoan.DaXoa || !nguoiDuyet.TaiKhoan.TrangThai)
             return StatusCode(422, new { message = "Người duyệt không có tài khoản đang hoạt động." });
-        var laQuanLy = User.IsInRole("MANAGER") || User.IsInRole("DIRECTOR") || User.IsInRole("ADMIN");
+        var laTruongPhong = nhanVien.PhongBan?.TruongPhongId == nhanVien.Id ||
+            await duLieu.PhongBan.AsNoTracking().AnyAsync(p => !p.DaXoa && p.TruongPhongId == nhanVien.Id, huy);
+        var tenChucVu = nhanVien.ChucVu?.TenChucVu ?? "";
+        var chucVuQuanLy = tenChucVu.Contains("Trưởng", StringComparison.OrdinalIgnoreCase) ||
+            tenChucVu.Contains("Quản lý", StringComparison.OrdinalIgnoreCase) ||
+            tenChucVu.Contains("Giám đốc", StringComparison.OrdinalIgnoreCase) ||
+            tenChucVu.Contains("Leader", StringComparison.OrdinalIgnoreCase) ||
+            tenChucVu.Contains("Manager", StringComparison.OrdinalIgnoreCase);
+        var vaiTroQuanLy = User.IsInRole("MANAGER") || User.IsInRole("DIRECTOR") || User.IsInRole("ADMIN") ||
+            User.FindAll(ClaimTypes.Role).Any(c =>
+                c.Value.Contains("Quản lý", StringComparison.OrdinalIgnoreCase) ||
+                c.Value.Contains("Trưởng phòng", StringComparison.OrdinalIgnoreCase) ||
+                c.Value.Contains("Giám đốc", StringComparison.OrdinalIgnoreCase));
+        var laQuanLy = laTruongPhong || chucVuQuanLy || vaiTroQuanLy;
         return Ok(new NguoiNopDonResponse(nhanVien.Id, taiKhoanId, nhanVien.MaNhanVien, nhanVien.HoTen,
             nhanVien.PhongBan?.TenPhongBan ?? "", nhanVien.ChucVu?.TenChucVu, laQuanLy,
             nguoiDuyet.Id, nguoiDuyet.TaiKhoanId, nguoiDuyet.HoTen));

@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Net;
-using System.Text.Json;
 using System.Threading.Tasks;
+using HRM.Application.Exceptions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace HRM.Api.Middleware
@@ -26,20 +29,28 @@ namespace HRM.Api.Middleware
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Đã xảy ra lỗi không xác định.");
+                if (ex is not LoiNghiepVuException && ex is not UnauthorizedAccessException)
+                    _logger.LogError(ex, "Đã xảy ra lỗi khi xử lý yêu cầu Nhân sự.");
                 await HandleExceptionAsync(context, ex);
             }
         }
 
         private static Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
-            context.Response.ContentType = "application/json";
-
             int statusCode = (int)HttpStatusCode.InternalServerError;
             string message = "Đã xảy ra lỗi máy chủ. Vui lòng thử lại sau.";
 
             switch (exception)
             {
+                case SqlException sql when sql.Number == 51001:
+                case DbUpdateException { InnerException: SqlException { Number: 51001 } }:
+                    statusCode = 409;
+                    message = "Không được khóa, xóa hoặc hạ quyền Admin gốc.";
+                    break;
+                case LoiNghiepVuException loiNghiepVu:
+                    statusCode = loiNghiepVu.MaHttp;
+                    message = loiNghiepVu.Message;
+                    break;
                 case UnauthorizedAccessException:
                     statusCode = (int)HttpStatusCode.Forbidden;
                     message = exception.Message;
@@ -52,21 +63,18 @@ namespace HRM.Api.Middleware
                     statusCode = (int)HttpStatusCode.BadRequest;
                     message = exception.Message;
                     break;
-                default:
-                    message = exception.Message;
+                case DbUpdateException loiLuu when loiLuu.InnerException is SqlException loiSql && loiSql.Number is 2601 or 2627:
+                    statusCode = (int)HttpStatusCode.Conflict;
+                    message = "Dữ liệu bị trùng lặp với bản ghi đã tồn tại.";
                     break;
             }
 
             context.Response.StatusCode = statusCode;
-
-            var result = JsonSerializer.Serialize(new
+            return context.Response.WriteAsJsonAsync(new
             {
-                StatusCode = statusCode,
-                Message = message,
-                Detailed = exception.Message
+                statusCode,
+                message
             });
-
-            return context.Response.WriteAsync(result);
         }
     }
 

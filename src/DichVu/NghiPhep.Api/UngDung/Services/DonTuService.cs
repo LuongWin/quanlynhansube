@@ -5,59 +5,105 @@ using System.Text.Json;
 using MassTransit;
 using NghiPhep.Api.Mien;
 using NhanSuMoi.HopDong;
+
 namespace NghiPhep.Api.UngDung;
 
-public sealed partial class DonTuService(IDonTuRepository khoDonTu, IDonViCongViec donViCongViec, INhanSuClient nhanSu, IPublishEndpoint phatSuKien) : IDonTuService
+public sealed partial class DonTuService(
+    IDonTuRepository khoDonTu,
+    IDonViCongViec donViCongViec,
+    INhanSuClient nhanSu,
+    IPublishEndpoint phatSuKien) : IDonTuService
 {
-    public async Task<DonTuResponse> TaoAsync(Guid nhanVienId, TaoDonTuRequest yeuCau, string? maYeuCau, CancellationToken huy)
+    public async Task<DonTuResponse> TaoAsync(
+        Guid nhanVienId,
+        TaoDonTuRequest yeuCau,
+        string? maYeuCau,
+        CancellationToken huy)
     {
-        if (!Enum.IsDefined(yeuCau.LoaiDon) || yeuCau.TuNgay == default || yeuCau.DenNgay == default ||
-            yeuCau.DenNgay.Date < yeuCau.TuNgay.Date || string.IsNullOrWhiteSpace(yeuCau.LyDo))
+        if (!Enum.IsDefined(yeuCau.LoaiDon) ||
+            yeuCau.TuNgay == default ||
+            yeuCau.DenNgay == default ||
+            yeuCau.DenNgay.Date < yeuCau.TuNgay.Date ||
+            string.IsNullOrWhiteSpace(yeuCau.LyDo))
             throw new LoiNghiepVuException(400, "Loại đơn, khoảng ngày hoặc lý do không hợp lệ.");
         if (maYeuCau != null && (maYeuCau.Length > 128 || string.IsNullOrWhiteSpace(maYeuCau)))
             throw new LoiNghiepVuException(400, "Idempotency-Key phải có từ 1 đến 128 ký tự.");
-        var dauVanTay = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(
-            new { yeuCau.LoaiDon, TuNgay = yeuCau.TuNgay.Date, DenNgay = yeuCau.DenNgay.Date, LyDo = yeuCau.LyDo.Trim() }))));
+        var dauVanTay = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
+        {
+            yeuCau.LoaiDon,
+            TuNgay = yeuCau.TuNgay.Date,
+            DenNgay = yeuCau.DenNgay.Date,
+            LyDo = yeuCau.LyDo.Trim()
+        }))));
         if (maYeuCau != null)
         {
             var daCo = await khoDonTu.LayTheoYeuCauAsync(nhanVienId, maYeuCau, huy);
-            if (daCo != null) return KiemTraRetry(daCo, dauVanTay);
+            if (daCo != null)
+                return KiemTraRetry(daCo, dauVanTay);
         }
+
         var nguoiNop = await nhanSu.LayNguoiNopAsync(huy);
         if (nguoiNop.NhanVienId != nhanVienId || nguoiNop.NguoiDuyetId == nhanVienId)
             throw new LoiNghiepVuException(422, "Danh tính hoặc người duyệt không hợp lệ.");
         var don = new DonTu
         {
-            NhanVienId = nhanVienId, NguoiDuyetId = nguoiNop.NguoiDuyetId,
-            TenNhanVien = nguoiNop.HoTen, MaNhanVien = nguoiNop.MaNhanVien,
-            TenPhongBan = nguoiNop.TenPhongBan, TenChucVu = nguoiNop.TenChucVu, LaQuanLy = nguoiNop.LaQuanLy,
-            TenNguoiDuyet = nguoiNop.TenNguoiDuyet, LoaiDon = yeuCau.LoaiDon,
-            TuNgay = yeuCau.TuNgay.Date, DenNgay = yeuCau.DenNgay.Date, LyDo = yeuCau.LyDo.Trim(),
-            MaYeuCau = maYeuCau, DauVanTay = dauVanTay
+            NhanVienId = nhanVienId,
+            NguoiDuyetId = nguoiNop.NguoiDuyetId,
+            TenNhanVien = nguoiNop.HoTen,
+            MaNhanVien = nguoiNop.MaNhanVien,
+            TenPhongBan = nguoiNop.TenPhongBan,
+            TenChucVu = nguoiNop.TenChucVu,
+            LaQuanLy = nguoiNop.LaQuanLy,
+            TenNguoiDuyet = nguoiNop.TenNguoiDuyet,
+            LoaiDon = yeuCau.LoaiDon,
+            TuNgay = yeuCau.TuNgay.Date,
+            DenNgay = yeuCau.DenNgay.Date,
+            LyDo = yeuCau.LyDo.Trim(),
+            MaYeuCau = maYeuCau,
+            DauVanTay = dauVanTay
         };
         khoDonTu.Them(don);
         await GhiNhanAsync(don, nhanVienId, "Tao", null, huy);
-        try { await donViCongViec.LuuAsync(huy); }
+        try
+        {
+            await donViCongViec.LuuAsync(huy);
+        }
         catch (LoiTrungDuLieuException) when (maYeuCau != null)
         {
             donViCongViec.XoaTheoDoi();
             var daCo = await khoDonTu.LayTheoYeuCauAsync(nhanVienId, maYeuCau, huy);
-            if (daCo == null) throw;
+            if (daCo == null)
+                throw;
             return KiemTraRetry(daCo, dauVanTay);
         }
+
         return ChuyenResponse(don);
     }
 
-    public async Task<object> LayCuaToiAsync(Guid nhanVienId, int trang, int soLuong, CancellationToken huy) =>
+    public async Task<object> LayCuaToiAsync(
+        Guid nhanVienId,
+        int trang,
+        int soLuong,
+        CancellationToken huy) =>
         await LayDanhSachAsync(nhanVienId, false, false, trang, soLuong, huy);
 
     // Chỉ liệt kê đơn đang chờ thuộc trách nhiệm duyệt; admin/giám đốc có phạm vi công ty.
-    public async Task<object> LayChoDuyetAsync(Guid nhanVienId, bool laQuanTri, int trang, int soLuong, CancellationToken huy) =>
+    public async Task<object> LayChoDuyetAsync(
+        Guid nhanVienId,
+        bool laQuanTri,
+        int trang,
+        int soLuong,
+        CancellationToken huy) =>
         await LayDanhSachAsync(nhanVienId, true, laQuanTri, trang, soLuong, huy);
 
     // Phê duyệt/từ chối đơn đang chờ, ngăn tự duyệt và ghi đè quyết định đồng thời.
-    public async Task<DonTuResponse> DuyetAsync(Guid id, Guid nguoiDuyetId, bool laQuanTri, DuyetDonTuRequest yeuCau,
-        string? phienBan, CancellationToken huy)
+    public async Task<DonTuResponse> DuyetAsync(
+        Guid id,
+        Guid nguoiDuyetId,
+        bool laQuanTri,
+        DuyetDonTuRequest yeuCau,
+        string? phienBan,
+        CancellationToken huy)
     {
         var don = await LayDonAsync(id, huy);
         if (don.NhanVienId == nguoiDuyetId || (!laQuanTri && don.NguoiDuyetId != nguoiDuyetId))
@@ -75,50 +121,105 @@ public sealed partial class DonTuService(IDonTuRepository khoDonTu, IDonViCongVi
         return ChuyenResponse(don);
     }
 
-    public async Task HuyAsync(Guid id, Guid nhanVienId, string? phienBan, CancellationToken huy)
+    public async Task HuyAsync(
+        Guid id,
+        Guid nhanVienId,
+        string? phienBan,
+        CancellationToken huy)
     {
         var don = await LayDonAsync(id, huy);
-        if (don.NhanVienId != nhanVienId) throw new LoiNghiepVuException(403, "Chỉ người nộp được hủy đơn.");
+        if (don.NhanVienId != nhanVienId)
+            throw new LoiNghiepVuException(403, "Chỉ người nộp được hủy đơn.");
         KiemTraPhienBan(don, phienBan);
-        if (don.TrangThaiDon != TrangThaiDon.ChoXetDuyet) throw new LoiNghiepVuException(409, "Chỉ hủy được đơn đang chờ.");
+        if (don.TrangThaiDon != TrangThaiDon.ChoXetDuyet)
+            throw new LoiNghiepVuException(409, "Chỉ hủy được đơn đang chờ.");
         don.TrangThaiDon = TrangThaiDon.DaHuy;
         await GhiNhanAsync(don, nhanVienId, "Huy", null, huy);
         await donViCongViec.LuuAsync(huy);
     }
 
-    public async Task<object> LayLichSuAsync(Guid id, Guid nhanVienId, bool laQuanTri, CancellationToken huy)
+    public async Task<object> LayLichSuAsync(
+        Guid id,
+        Guid nhanVienId,
+        bool laQuanTri,
+        CancellationToken huy)
     {
         var don = await LayDonAsync(id, huy);
         if (!laQuanTri && don.NhanVienId != nhanVienId && don.NguoiDuyetId != nhanVienId)
             throw new LoiNghiepVuException(403, "Bạn không có quyền xem lịch sử đơn này.");
         return (await khoDonTu.LayLichSuAsync(id, huy))
-            .Select(l => new { l.Id, l.NguoiThucHienId, l.HanhDong, TrangThai = l.TrangThai.ToString(), l.GhiChu, l.ThoiDiem }).ToArray();
+            .Select(l => new
+            {
+                l.Id,
+                l.NguoiThucHienId,
+                l.HanhDong,
+                TrangThai = l.TrangThai.ToString(),
+                l.GhiChu,
+                l.ThoiDiem
+            })
+            .ToArray();
     }
 
     // Thêm lịch sử và enqueue outbox, không gọi trực tiếp broker trong transaction.
-    private async Task GhiNhanAsync(DonTu don, Guid nguoiThucHienId, string hanhDong, string? ghiChu, CancellationToken huy)
+    private async Task GhiNhanAsync(
+        DonTu don,
+        Guid nguoiThucHienId,
+        string hanhDong,
+        string? ghiChu,
+        CancellationToken huy)
     {
-        khoDonTu.ThemLichSu(new LichSuDonTu { DonTuId = don.Id, NguoiThucHienId = nguoiThucHienId,
-            HanhDong = hanhDong, TrangThai = don.TrangThaiDon, GhiChu = ghiChu?.Trim() });
-        var suKien = new DonTuThayDoiEvent(Guid.NewGuid(), 1, DateTime.UtcNow, don.Id, hanhDong,
-            don.NhanVienId, don.NguoiDuyetId, nguoiThucHienId,
-            hanhDong == "Huy" ? new[] { don.NguoiDuyetId, don.NhanVienId }.Distinct().ToArray()
+        khoDonTu.ThemLichSu(new LichSuDonTu
+        {
+            DonTuId = don.Id,
+            NguoiThucHienId = nguoiThucHienId,
+            HanhDong = hanhDong,
+            TrangThai = don.TrangThaiDon,
+            GhiChu = ghiChu?.Trim()
+        });
+        var suKien = new DonTuThayDoiEvent(
+            Guid.NewGuid(),
+            1,
+            DateTime.UtcNow,
+            don.Id,
+            hanhDong,
+            don.NhanVienId,
+            don.NguoiDuyetId,
+            nguoiThucHienId,
+            hanhDong == "Huy"
+                ? new[] { don.NguoiDuyetId, don.NhanVienId }.Distinct().ToArray()
                 : [hanhDong == "Tao" ? don.NguoiDuyetId : don.NhanVienId],
-            don.TrangThaiDon.ToString(), don.MaYeuCau ?? don.Id.ToString());
+            don.TrangThaiDon.ToString(),
+            don.MaYeuCau ?? don.Id.ToString());
         khoDonTu.ThemTienTrinh(new()
         {
-            MaSuKien = suKien.MaSuKien, DonTuId = don.Id, HanhDong = hanhDong,
-            NgayTao = suKien.ThoiDiemPhatSinh, LanGuiCuoi = suKien.ThoiDiemPhatSinh,
+            MaSuKien = suKien.MaSuKien,
+            DonTuId = don.Id,
+            HanhDong = hanhDong,
+            NgayTao = suKien.ThoiDiemPhatSinh,
+            LanGuiCuoi = suKien.ThoiDiemPhatSinh,
             NoiDungSuKien = JsonSerializer.Serialize(suKien)
         });
         await phatSuKien.Publish(suKien, huy);
     }
 
-    private async Task<object> LayDanhSachAsync(Guid nhanVienId, bool choDuyet, bool laQuanTri, int trang, int soLuong, CancellationToken huy)
+    private async Task<object> LayDanhSachAsync(
+        Guid nhanVienId,
+        bool choDuyet,
+        bool laQuanTri,
+        int trang,
+        int soLuong,
+        CancellationToken huy)
     {
-        if (trang < 1 || trang > 100000 || soLuong < 1 || soLuong > 100) throw new LoiNghiepVuException(400, "Phân trang không hợp lệ (1–100 dòng).");
+        if (trang < 1 || trang > 100000 || soLuong < 1 || soLuong > 100)
+            throw new LoiNghiepVuException(400, "Phân trang không hợp lệ (1–100 dòng).");
         var (danhSach, tong) = await khoDonTu.LayDanhSachAsync(nhanVienId, choDuyet, laQuanTri, trang, soLuong, huy);
-        return new { danhSach = danhSach.Select(ChuyenResponse), trangHienTai = trang, soDongTrenTrang = soLuong, tongSoDong = tong };
+        return new
+        {
+            danhSach = danhSach.Select(ChuyenResponse),
+            trangHienTai = trang,
+            soDongTrenTrang = soLuong,
+            tongSoDong = tong
+        };
     }
 
     private async Task<DonTu> LayDonAsync(Guid id, CancellationToken huy) =>
@@ -130,11 +231,29 @@ public sealed partial class DonTuService(IDonTuRepository khoDonTu, IDonViCongVi
             throw new LoiNghiepVuException(409, "Đơn đã thay đổi. Hãy tải lại trước khi xử lý.");
     }
 
-    private static DonTuResponse KiemTraRetry(DonTu don, string dauVanTay) => don.DauVanTay == dauVanTay
-        ? ChuyenResponse(don) : throw new LoiNghiepVuException(409, "Idempotency-Key đã dùng cho nội dung khác.");
+    private static DonTuResponse KiemTraRetry(DonTu don, string dauVanTay) =>
+        don.DauVanTay == dauVanTay
+            ? ChuyenResponse(don)
+            : throw new LoiNghiepVuException(409, "Idempotency-Key đã dùng cho nội dung khác.");
 
-    private static DonTuResponse ChuyenResponse(DonTu d) => new(d.Id, d.NhanVienId, d.TenNhanVien, d.MaNhanVien,
-        d.TenPhongBan, d.TenChucVu, d.LaQuanLy, d.NguoiDuyetId, d.TenNguoiDuyet, d.LoaiDon.ToString(),
-        d.TuNgay, d.DenNgay, (d.DenNgay - d.TuNgay).TotalDays + 1, d.LyDo, d.TrangThaiDon.ToString(),
-        d.NgayDuyet, d.GhiChuCuaNguoiDuyet, d.NgayTao, Convert.ToBase64String(d.PhienBan));
+    private static DonTuResponse ChuyenResponse(DonTu d) => new(
+            d.Id,
+            d.NhanVienId,
+            d.TenNhanVien,
+            d.MaNhanVien,
+            d.TenPhongBan,
+            d.TenChucVu,
+            d.LaQuanLy,
+            d.NguoiDuyetId,
+            d.TenNguoiDuyet,
+            d.LoaiDon.ToString(),
+            d.TuNgay,
+            d.DenNgay,
+            (d.DenNgay - d.TuNgay).TotalDays + 1,
+            d.LyDo,
+            d.TrangThaiDon.ToString(),
+            d.NgayDuyet,
+            d.GhiChuCuaNguoiDuyet,
+            d.NgayTao,
+            Convert.ToBase64String(d.PhienBan));
 }

@@ -85,8 +85,13 @@ Muốn tạo migration tiếp theo, vào `src/DichVu`, chạy `dotnet tool resto
 - `src/DichVu/BonService.sln`: solution năm API, không tham chiếu project nguyên khối.
 - `NhanSu.Api/`: Controllers, UngDung, Mien, HaTang, DuLieu, Migrations. Giữ namespace HRM của base nhưng biên dịch mã riêng, bỏ entity/navigation xuyên biên.
 - `NghiPhep.Api/`: xử lý đơn/lịch sử/outbox trên DB riêng. `HopDong.LienService/` chỉ chứa DTO và sự kiện, không chứa entity/repository.
+- Nghỉ phép, Dự án và Thông báo cùng bố cục: `Controllers/`, `UngDung/DTOs/`, `UngDung/Interfaces/` (gồm hợp đồng repository), `UngDung/Services/`, `Mien/`, `HaTang/Repositories/`, `HaTang/LienService/`, `DuLieu/`, `Migrations/`. Service giữ quy tắc và quyền; repository giữ truy vấn EF, không trả IQueryable ra service. `IDonViCongViec` lưu bằng cùng DbContext scoped với repository/outbox; không commit riêng trong từng repository. Consumer cũng dùng các hợp đồng này.
 - `docker-compose.bon-service.yml`, `docker/Dockerfile.DichVu`: đóng gói cùng Compose hạ tầng.
 - [Kết quả kiểm chứng](KetQuaTachNhanSu.md); [bản chia dữ liệu/API](PhanChiaBonService.md).
+
+Giữ script dựng môi trường, migration, chạy/dừng và hồi quy trong `Scripts/`. Đã bỏ 15 script sửa tài liệu/chat một lần của base (các `append_*.py`, `fix_docs.py`, `fix-chat-errors.ps1`, `restart-backend.ps1`, `run_migration.ps1`); các script đó không thuộc quy trình dựng bốn service. Quy ước chú thích đã bỏ yêu cầu gắn summary cho mọi hàm.
+
+Kiểm chứng refactor 15/12/2026: build thành công; 430 kiểm tra đạt gồm Nghỉ phép 67 + phụ thuộc 14, Dự án 93 + phụ thuộc 42, Thông báo 98 + phụ thuộc 41, tiến trình PENDING 37, SignalR 21 và nền sạch 17. OpenAPI ba API giống bản trước; EF xác nhận không đổi model DB. Đã sao lưu bốn DB rồi dọn fixture, giữ admin/danh mục. Kết quả chi tiết cục bộ: `KiemTraChay/KetQuaTachTang.json`. Không thay các chính sách nghiệp vụ còn chờ chốt trong báo cáo rà soát.
 
 Chưa chuyển dashboard tổng hợp hoặc chat/cuộc gọi/chấm công/sao lưu. Chưa kiểm thử đầy đủ upload/Excel, SMTP/OAuth thật hay scan file trên Linux. Cả bốn API đều tích hợp xác thực; Nghỉ phép/Dự án/Thông báo kiểm tra JWT và cùng namespace thu hồi token của Nhân sự, kèm quyền tài nguyên.
 

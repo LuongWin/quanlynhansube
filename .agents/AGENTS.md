@@ -23,8 +23,8 @@ Tất cả các AI Assistant (Cursor, Windsurf, Gemini, Copilot...) khi tham gia
 
 ## 4. Quy ước Code (Clean Code)
 - Không dùng `cat` hay `ls` để sửa file.
-- Luôn giữ lại các comment hoặc docstring có sẵn nếu không thực sự cần thay đổi.
-- Mọi hàm mới sinh ra cần đi kèm summary (comment `///`) bằng Tiếng Việt có dấu để giải thích chức năng.
+- Chú thích ngắn bằng tiếng Việt tại quy tắc nghiệp vụ, bảo mật, transaction/outbox và xử lý lỗi khó suy ra từ tên hàm.
+- Không thêm `<summary>` rập khuôn cho namespace, enum, DTO, thuộc tính hoặc mỗi hàm; không dùng nhãn NEW/FIXED hay bình luận chỉ nhắc lại tên mã.
 
 ## 5. Quy ước Giao diện Tài liệu HTML (Documentation Theme)
 - Tất cả các file tài liệu HTML trong dự án (`TaiLieu-Doc/html/`) BẮT BUỘC sử dụng **Giao diện Màu Tối (Dark Mode / Dark Theme)** sang trọng, tương phản cao, dịu mắt.

@@ -19,6 +19,7 @@ public interface IDuAnService
     Task<object> LayViecCuaToiAsync(int trang, int soLuong, CancellationToken huy);
     Task<object> LayViecDuAnAsync(Guid duAnId, int trang, int soLuong, CancellationToken huy);
     Task<object> LayChiTietViecAsync(Guid id, CancellationToken huy);
+    Task<bool> KiemTraQuyenTepViecAsync(Guid id, bool canGhi, CancellationToken huy);
     Task<object> CapNhatTrangThaiAsync(Guid id, CapNhatTrangThaiRequest yeuCau, CancellationToken huy);
     Task<object> DuyetDongAsync(Guid id, DuyetVaDongTaskRequest yeuCau, CancellationToken huy);
 }

@@ -530,3 +530,6 @@ Backups/
 **/wwwroot/uploads/
 docker-compose.chay-thu.yml
 docker/coturn/turnserver.local.conf
+
+# Tep nguoi dung do tung service so huu
+**/DuLieuTep/

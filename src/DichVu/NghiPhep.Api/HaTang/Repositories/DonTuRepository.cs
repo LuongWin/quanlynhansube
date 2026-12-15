@@ -3,7 +3,7 @@ using NghiPhep.Api.Mien;
 using NghiPhep.Api.UngDung.Interfaces;
 namespace NghiPhep.Api.HaTang.Repositories;
 
-public sealed class DonTuRepository(DuLieuDichVu duLieu) : IDonTuRepository
+public sealed partial class DonTuRepository(DuLieuDichVu duLieu) : IDonTuRepository
 {
     public Task<DonTu?> LayAsync(Guid id, CancellationToken huy) => duLieu.DonTu.SingleOrDefaultAsync(d => d.Id == id, huy);
     public Task<DonTu?> LayTheoYeuCauAsync(Guid nhanVienId, string maYeuCau, CancellationToken huy) =>

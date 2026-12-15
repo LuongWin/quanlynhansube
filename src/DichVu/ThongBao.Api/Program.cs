@@ -1,3 +1,4 @@
+using TepTin.DungChung;
 using ThongBao.Api.UngDung.Interfaces;
 using ThongBao.Api.HaTang;
 using ThongBao.Api.HaTang.Repositories;
@@ -26,6 +27,7 @@ if (dangKhoiTao)
 builder.Services.AddScoped<IThongBaoRepository, ThongBaoRepository>();
 builder.Services.AddScoped<IDonViCongViec, DonViCongViec>();
 builder.Services.AddControllers();
+builder.Services.ThemTepTinDungChung();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<BangKetNoiThongBao>();
 builder.Services.AddScoped<ILuuThongBaoSuKien, LuuThongBaoSuKien>();

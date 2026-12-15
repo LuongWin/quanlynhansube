@@ -15,4 +15,5 @@
 <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.22.0" />
 </ItemGroup>
 <ItemGroup><ProjectReference Include="../HopDong.LienService/HopDong.LienService.csproj" /></ItemGroup>
+<ItemGroup><ProjectReference Include="../TepTin.DungChung/TepTin.DungChung.csproj" /></ItemGroup>
 </Project>

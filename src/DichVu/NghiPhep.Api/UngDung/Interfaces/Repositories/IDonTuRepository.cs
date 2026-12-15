@@ -3,6 +3,7 @@ namespace NghiPhep.Api.UngDung.Interfaces;
 
 public interface IDonTuRepository
 {
+    Task<DonTu?> LayDeKiemTraQuyenTepAsync(Guid id, CancellationToken huy);
     Task<DonTu?> LayAsync(Guid id, CancellationToken huy);
     Task<DonTu?> LayTheoYeuCauAsync(Guid nhanVienId, string maYeuCau, CancellationToken huy);
     Task<(DonTu[] DanhSach, int Tong)> LayDanhSachAsync(Guid nhanVienId, bool choDuyet, bool laQuanTri, int trang, int soLuong, CancellationToken huy);

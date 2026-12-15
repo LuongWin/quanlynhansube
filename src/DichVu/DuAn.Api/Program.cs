@@ -1,3 +1,4 @@
+using TepTin.DungChung;
 using DuAn.Api.UngDung.Interfaces;
 using DuAn.Api.HaTang;
 using DuAn.Api.HaTang.Repositories;
@@ -25,6 +26,7 @@ if (dangKhoiTao)
 builder.Services.AddScoped<IDuAnRepository, DuAnRepository>();
 builder.Services.AddScoped<IDonViCongViec, DonViCongViec>();
 builder.Services.AddControllers();
+builder.Services.ThemTepTinDungChung();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();

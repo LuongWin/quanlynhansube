@@ -3,9 +3,9 @@ services:
   nhansu:
     build:
       context: .
-      dockerfile: docker/Dockerfile.DichVu
-      args: { DU_AN: NhanSu.Api }
+      dockerfile: src/DichVu/NhanSu.Api/Dockerfile
     environment:
+      TepTin__ClamAv__MayChu: clamav
       LienService__KhoaThongBao: ${KHOA_NOI_BO_THONG_BAO}
       LienService__KhoaDuAn: ${KHOA_NOI_BO_DU_AN}
       LienService__KhoaNghiPhep: ${KHOA_NOI_BO_NGHI_PHEP}
@@ -22,6 +22,7 @@ services:
       RabbitMq__Username: nhansu
       RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
     depends_on:
+      clamav: { condition: service_healthy }
       sqlserver: { condition: service_healthy }
       redis: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
@@ -33,12 +34,12 @@ services:
       retries: 12
       start_period: 20s
     volumes:
+      - tep-nhansu:/ung-dung/DuLieuTep
       - anh-nhan-su:/ung-dung/wwwroot/uploads
   migration-nhansu:
     build:
       context: .
-      dockerfile: docker/Dockerfile.DichVu
-      args: { DU_AN: NhanSu.Api }
+      dockerfile: src/DichVu/NhanSu.Api/Dockerfile
     environment:
       THAM_SO: --khoi-tao-db
       ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiNhanSu;User Id=migration_NhanSu;Password=${MAT_KHAU_MIGRATION_NHANSU};TrustServerCertificate=True"
@@ -47,9 +48,9 @@ services:
   nghiphep:
     build:
       context: .
-      dockerfile: docker/Dockerfile.DichVu
-      args: { DU_AN: NghiPhep.Api }
+      dockerfile: src/DichVu/NghiPhep.Api/Dockerfile
     environment:
+      TepTin__ClamAv__MayChu: clamav
       LienService__KhoaNghiPhep: ${KHOA_NOI_BO_NGHI_PHEP}
       LienService__NhanSuUrl: http://nhansu:8080/
       ASPNETCORE_ENVIRONMENT: Development
@@ -65,6 +66,7 @@ services:
       RabbitMq__Username: nhansu
       RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
     depends_on:
+      clamav: { condition: service_healthy }
       sqlserver: { condition: service_healthy }
       redis: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
@@ -75,11 +77,12 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
+    volumes:
+      - tep-nghiphep:/ung-dung/DuLieuTep
   migration-nghiphep:
     build:
       context: .
-      dockerfile: docker/Dockerfile.DichVu
-      args: { DU_AN: NghiPhep.Api }
+      dockerfile: src/DichVu/NghiPhep.Api/Dockerfile
     environment:
       THAM_SO: --khoi-tao-db
       ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiNghiPhep;User Id=migration_NghiPhep;Password=${MAT_KHAU_MIGRATION_NGHIPHEP};TrustServerCertificate=True"
@@ -88,9 +91,9 @@ services:
   duan:
     build:
       context: .
-      dockerfile: docker/Dockerfile.DichVu
-      args: { DU_AN: DuAn.Api }
+      dockerfile: src/DichVu/DuAn.Api/Dockerfile
     environment:
+      TepTin__ClamAv__MayChu: clamav
       LienService__KhoaThongBao: ${KHOA_NOI_BO_THONG_BAO}
       LienService__KhoaDuAn: ${KHOA_NOI_BO_DU_AN}
       LienService__NhanSuUrl: http://nhansu:8080/
@@ -107,6 +110,7 @@ services:
       RabbitMq__Username: nhansu
       RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
     depends_on:
+      clamav: { condition: service_healthy }
       sqlserver: { condition: service_healthy }
       redis: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
@@ -117,11 +121,12 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
+    volumes:
+      - tep-duan:/ung-dung/DuLieuTep
   migration-duan:
     build:
       context: .
-      dockerfile: docker/Dockerfile.DichVu
-      args: { DU_AN: DuAn.Api }
+      dockerfile: src/DichVu/DuAn.Api/Dockerfile
     environment:
       THAM_SO: --khoi-tao-db
       ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiDuAn;User Id=migration_DuAn;Password=${MAT_KHAU_MIGRATION_DUAN};TrustServerCertificate=True"
@@ -130,9 +135,9 @@ services:
   thongbao:
     build:
       context: .
-      dockerfile: docker/Dockerfile.DichVu
-      args: { DU_AN: ThongBao.Api }
+      dockerfile: src/DichVu/ThongBao.Api/Dockerfile
     environment:
+      TepTin__ClamAv__MayChu: clamav
       LienService__NhanSuUrl: http://nhansu:8080/
       LienService__DuAnUrl: http://duan:8080/
       LienService__KhoaThongBao: ${KHOA_NOI_BO_THONG_BAO}
@@ -149,6 +154,7 @@ services:
       RabbitMq__Username: nhansu
       RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
     depends_on:
+      clamav: { condition: service_healthy }
       sqlserver: { condition: service_healthy }
       redis: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
@@ -159,11 +165,12 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
+    volumes:
+      - tep-thongbao:/ung-dung/DuLieuTep
   migration-thongbao:
     build:
       context: .
-      dockerfile: docker/Dockerfile.DichVu
-      args: { DU_AN: ThongBao.Api }
+      dockerfile: src/DichVu/ThongBao.Api/Dockerfile
     environment:
       THAM_SO: --khoi-tao-db
       ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiThongBao;User Id=migration_ThongBao;Password=${MAT_KHAU_MIGRATION_THONGBAO};TrustServerCertificate=True"
@@ -172,8 +179,7 @@ services:
   gateway:
     build:
       context: .
-      dockerfile: docker/Dockerfile.DichVu
-      args: { DU_AN: Gateway.Api }
+      dockerfile: src/DichVu/Gateway.Api/Dockerfile
     ports: ["127.0.0.1:5214:8080"]
     environment:
       ReverseProxy__Clusters__NhanSu__Destinations__chinh__Address: http://nhansu:8080/
@@ -190,6 +196,22 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+  clamav:
+    image: clamav/clamav:1.5
+    ports: ["127.0.0.1:13310:3310"]
+    restart: unless-stopped
+    volumes:
+      - chu-ky-ma-doc:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
 volumes:
   anh-nhan-su:
-
+  chu-ky-ma-doc:
+  tep-nhansu:
+  tep-nghiphep:
+  tep-duan:
+  tep-thongbao:

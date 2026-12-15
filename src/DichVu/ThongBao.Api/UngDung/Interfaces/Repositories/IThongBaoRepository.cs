@@ -3,6 +3,8 @@ namespace ThongBao.Api.UngDung.Interfaces;
 
 public interface IThongBaoRepository
 {
+    Task<Mien.ThongBao?> LayDeKiemTraQuyenTepAsync(Guid id, CancellationToken huy);
+    Task<bool> CoNguoiNhanThongBaoAsync(Guid thongBaoId, Guid nhanVienId, CancellationToken huy);
     Task<Mien.ThongBao?> LayTheoYeuCauAsync(Guid nguoiGuiId, string maYeuCau, CancellationToken huy);
     Task<Mien.ThongBao?> LayAsync(Guid id, CancellationToken huy);
     Task<SuKienDaXuLy?> LayDauSuKienAsync(Guid maSuKien, CancellationToken huy);

@@ -7,7 +7,7 @@ using NghiPhep.Api.Mien;
 using NhanSuMoi.HopDong;
 namespace NghiPhep.Api.UngDung;
 
-public sealed class DonTuService(IDonTuRepository khoDonTu, IDonViCongViec donViCongViec, INhanSuClient nhanSu, IPublishEndpoint phatSuKien) : IDonTuService
+public sealed partial class DonTuService(IDonTuRepository khoDonTu, IDonViCongViec donViCongViec, INhanSuClient nhanSu, IPublishEndpoint phatSuKien) : IDonTuService
 {
     public async Task<DonTuResponse> TaoAsync(Guid nhanVienId, TaoDonTuRequest yeuCau, string? maYeuCau, CancellationToken huy)
     {

@@ -1,189 +1,40 @@
-using System;
-using System.IO;
-using System.Threading.Tasks;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Hosting;
-using HRM.Application.Helpers;
+using TepTin.DungChung;
 
-namespace HRM.Api.Controllers
+namespace HRM.Api.Controllers;
+
+[ApiController, Authorize, Route("api/file")]
+public sealed class FileUploadController(IKhoTepTin kho, IWebHostEnvironment moiTruong) : ControllerBase
 {
-    [Route("api/file")]
-    [ApiController]
-    [Authorize]
-    public class FileUploadController : ControllerBase
+    [HttpPost("upload-anh-the"), RequestSizeLimit(6 * 1024 * 1024)]
+    public Task<IActionResult> UploadAnhThe(IFormFile file, CancellationToken huy) => TaiAnhAsync(file, "employee-cards", huy);
+
+    [HttpPost("upload-anh-dai-dien"), RequestSizeLimit(6 * 1024 * 1024)]
+    public Task<IActionResult> UploadAnhDaiDien(IFormFile file, CancellationToken huy) => TaiAnhAsync(file, "employee-avatars", huy);
+
+    private async Task<IActionResult> TaiAnhAsync(IFormFile file, string nhomAnh, CancellationToken huy)
     {
-        private readonly IWebHostEnvironment _webHostEnvironment;
-        private const string UPLOAD_FOLDER = "uploads";
-        private const string EMPLOYEE_CARD_FOLDER = "employee-cards";
-        private const string EMPLOYEE_AVATAR_FOLDER = "employee-avatars";
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub"), out var nguoiDungId))
+            return Unauthorized();
+        await using var noiDung = file.OpenReadStream();
+        var duongDan = await kho.LuuAnhCongKhaiAsync(nguoiDungId, noiDung, file.FileName, file.Length, nhomAnh, huy);
+        return Ok(new { success = true, message = "Tải ảnh thành công.", filePath = duongDan, fileName = Path.GetFileName(duongDan) });
+    }
 
-        public FileUploadController(IWebHostEnvironment webHostEnvironment)
-        {
-            _webHostEnvironment = webHostEnvironment;
-        }
-
-        [HttpPost("upload-anh-the")]
-        public async Task<IActionResult> UploadAnhThe(IFormFile file)
-        {
-            if (file == null)
-            {
-                return BadRequest("Vui lòng chọn tệp để upload.");
-            }
-
-            // Mở stream và chuyển xuống tầng Application để xử lý logic, đảm bảo SRP (Tránh truyền trực tiếp IFormFile)
-            using var stream = file.OpenReadStream();
-
-            // BƯỚC 1 & 2: Validate cơ bản (Null, dung lượng), validate định dạng (Extension) và Magic Bytes
-            if (!ImageValidationHelper.IsValidImage(stream, file.FileName, file.Length, out var errorMessage))
-            {
-                return BadRequest(errorMessage);
-            }
-
-            try
-            {
-                var uploadPath = Path.Combine(_webHostEnvironment.WebRootPath ?? "wwwroot", UPLOAD_FOLDER, EMPLOYEE_CARD_FOLDER);
-                if (!Directory.Exists(uploadPath))
-                {
-                    Directory.CreateDirectory(uploadPath);
-                }
-
-                var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
-
-                // BƯỚC 3: Mã hóa tên file (Random File Naming) với Guid
-                var fileName = $"{Guid.NewGuid()}{fileExtension}";
-                var filePath = Path.Combine(uploadPath, fileName);
-
-                using (var saveStream = new FileStream(filePath, FileMode.Create))
-                {
-                    // Copy từ stream cũ (từ IFormFile) đã đọc xong magic bytes, nó đã được tự động rewind (Position = 0) bên trong helper
-                    await stream.CopyToAsync(saveStream);
-                }
-
-                var relativePath = $"/{UPLOAD_FOLDER}/{EMPLOYEE_CARD_FOLDER}/{fileName}";
-
-                return Ok(new
-                {
-                    success = true,
-                    message = "Upload ảnh thẻ thành công.",
-                    filePath = relativePath,
-                    fileName = fileName
-                });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new
-                {
-                    success = false,
-                    message = "Lỗi khi upload ảnh.",
-                    error = ex.Message
-                });
-            }
-        }
-
-        [HttpPost("upload-anh-dai-dien")]
-        public async Task<IActionResult> UploadAnhDaiDien(IFormFile file)
-        {
-            if (file == null)
-            {
-                return BadRequest("Vui lòng chọn tệp để upload.");
-            }
-
-            using var stream = file.OpenReadStream();
-
-            // BƯỚC 1 & 2: Validate cơ bản (Null, dung lượng), validate định dạng (Extension) và Magic Bytes
-            if (!ImageValidationHelper.IsValidImage(stream, file.FileName, file.Length, out var errorMessage))
-            {
-                return BadRequest(errorMessage);
-            }
-
-            try
-            {
-                var uploadPath = Path.Combine(_webHostEnvironment.WebRootPath ?? "wwwroot", UPLOAD_FOLDER, EMPLOYEE_AVATAR_FOLDER);
-                if (!Directory.Exists(uploadPath))
-                {
-                    Directory.CreateDirectory(uploadPath);
-                }
-
-                var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
-
-                // BƯỚC 3: Mã hóa tên file (Random File Naming) với Guid
-                var fileName = $"{Guid.NewGuid()}{fileExtension}";
-                var filePath = Path.Combine(uploadPath, fileName);
-
-                using (var saveStream = new FileStream(filePath, FileMode.Create))
-                {
-                    await stream.CopyToAsync(saveStream);
-                }
-
-                var relativePath = $"/{UPLOAD_FOLDER}/{EMPLOYEE_AVATAR_FOLDER}/{fileName}";
-
-                return Ok(new
-                {
-                    success = true,
-                    message = "Upload ảnh đại diện thành công.",
-                    filePath = relativePath,
-                    fileName = fileName
-                });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new
-                {
-                    success = false,
-                    message = "Lỗi khi upload ảnh.",
-                    error = ex.Message
-                });
-            }
-        }
-
-        [HttpDelete("delete/{*filePath}")]
-        [Authorize(Roles = "ADMIN,Admin,Quản trị viên")]
-        public IActionResult DeleteFile(string filePath)
-        {
-            // BƯỚC 3: Chống Path Traversal (chỉ chấp nhận đường dẫn an toàn)
-            if (!ImageValidationHelper.IsSafePath(filePath))
-            {
-                return BadRequest("Đường dẫn tệp không hợp lệ.");
-            }
-
-            try
-            {
-                var fullPath = Path.Combine(_webHostEnvironment.WebRootPath ?? "wwwroot", filePath.TrimStart('/'));
-
-                // Kiểm tra nâng cao: Đảm bảo đường dẫn thực tế (resolved full path) không thoát ra khỏi thư mục wwwroot
-                var rootPath = Path.GetFullPath(_webHostEnvironment.WebRootPath ?? "wwwroot");
-                var resolvedFullPath = Path.GetFullPath(fullPath);
-
-                if (!resolvedFullPath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase))
-                {
-                    return BadRequest("Đường dẫn tệp không hợp lệ (Path Traversal Detected).");
-                }
-
-                if (!System.IO.File.Exists(resolvedFullPath))
-                {
-                    return NotFound("Tệp không tồn tại.");
-                }
-
-                System.IO.File.Delete(resolvedFullPath);
-
-                return Ok(new
-                {
-                    success = true,
-                    message = "Xóa tệp thành công.",
-                    filePath = filePath
-                });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new
-                {
-                    success = false,
-                    message = "Lỗi khi xóa tệp.",
-                    error = ex.Message
-                });
-            }
-        }
+    [HttpDelete("delete/{*filePath}"), Authorize(Roles = "ADMIN,Admin,Quản trị viên")]
+    public IActionResult DeleteFile(string filePath)
+    {
+        var cacPhan = filePath.Split('/');
+        if (cacPhan.Length != 3 || cacPhan[0] != "uploads" || cacPhan[1] is not ("employee-avatars" or "employee-cards")
+            || cacPhan[2].Contains('\\') || cacPhan[2].Contains(':')
+            || !Guid.TryParse(Path.GetFileNameWithoutExtension(cacPhan[2]), out _)
+            || Path.GetExtension(cacPhan[2]).ToLowerInvariant() is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+            return BadRequest(new { message = "Chỉ được xóa ảnh hồ sơ có đường dẫn hợp lệ." });
+        var dich = Path.Combine(moiTruong.WebRootPath ?? Path.Combine(moiTruong.ContentRootPath, "wwwroot"), "uploads", cacPhan[1], cacPhan[2]);
+        if (!System.IO.File.Exists(dich)) return NotFound();
+        System.IO.File.Delete(dich);
+        return Ok(new { success = true, message = "Đã xóa ảnh.", filePath });
     }
 }

@@ -7,7 +7,7 @@ using MassTransit;
 using ThongBao.Api.Mien;
 namespace ThongBao.Api.UngDung;
 
-public sealed class ThongBaoService(IThongBaoRepository khoThongBao, IDonViCongViec donViCongViec, INguoiNhanClient nguoiNhan, IPublishEndpoint phatSuKien,
+public sealed partial class ThongBaoService(IThongBaoRepository khoThongBao, IDonViCongViec donViCongViec, INguoiNhanClient nguoiNhan, IPublishEndpoint phatSuKien,
     IHttpContextAccessor nguCanh) : IThongBaoService
 {
     private Guid NhanVienId => Guid.TryParse(nguCanh.HttpContext!.User.FindFirstValue("NhanVienId"), out var id) && id != Guid.Empty

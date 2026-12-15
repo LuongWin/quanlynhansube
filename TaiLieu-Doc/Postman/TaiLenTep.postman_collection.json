@@ -1,0 +1,455 @@
+{
+  "info": {
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Đăng nhập trước. Chọn file cục bộ trong các request multipart. phanHe có thể là nhan-su, nghi-phep, du-an, thong-bao. Không lưu token thật vào collection.",
+    "name": "Tai len tep dung chung"
+  },
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:5214"
+    },
+    {
+      "key": "phanHe",
+      "value": "nhan-su"
+    },
+    {
+      "key": "tenDangNhap",
+      "value": "admin"
+    },
+    {
+      "key": "matKhau",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "tepId",
+      "value": ""
+    },
+    {
+      "key": "congViecId",
+      "value": ""
+    },
+    {
+      "key": "donId",
+      "value": ""
+    },
+    {
+      "key": "thongBaoId",
+      "value": ""
+    },
+    {
+      "key": "tepDonId",
+      "value": ""
+    },
+    {
+      "key": "tepThongBaoId",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "type": "string",
+        "value": "{{accessToken}}",
+        "key": "token"
+      }
+    ]
+  },
+  "item": [
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ],
+      "name": "Dang nhap",
+      "request": {
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\":\"{{tenDangNhap}}\",\"matKhau\":\"{{matKhau}}\"}"
+        },
+        "url": "{{gatewayUrl}}/api/xac-thuc/dang-nhap",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "if(pm.response.code === 201) pm.collectionVariables.set('tepId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "name": "Tai tep ca nhan",
+      "request": {
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "type": "file",
+              "src": "",
+              "key": "file"
+            }
+          ]
+        },
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/{{phanHe}}/tep-tin",
+        "header": []
+      }
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "name": "Danh sach tep ca nhan",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/{{phanHe}}/tep-tin",
+        "header": []
+      }
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "name": "Tai xuong tep ca nhan",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/{{phanHe}}/tep-tin/{{tepId}}",
+        "header": []
+      }
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "name": "Xoa tep ca nhan",
+      "request": {
+        "method": "DELETE",
+        "url": "{{gatewayUrl}}/api/{{phanHe}}/tep-tin/{{tepId}}",
+        "header": []
+      }
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "name": "Tai tep cong viec",
+      "request": {
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "type": "file",
+              "src": "",
+              "key": "file"
+            }
+          ]
+        },
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/giaoviec/{{congViecId}}/tep-dinh-kem",
+        "header": []
+      }
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "name": "Danh sach tep cong viec",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/giaoviec/{{congViecId}}/tep-dinh-kem",
+        "header": []
+      }
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "name": "Tai anh dai dien",
+      "request": {
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "type": "file",
+              "src": "",
+              "key": "file"
+            }
+          ]
+        },
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/file/upload-anh-dai-dien",
+        "header": []
+      }
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Don nghi phep - Quyen",
+      "request": {
+        "header": [],
+        "url": "{{gatewayUrl}}/api/don-tu/{{donId}}/tep-dinh-kem/quyen",
+        "method": "GET"
+      }
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Don nghi phep - Danh sach",
+      "request": {
+        "header": [],
+        "url": "{{gatewayUrl}}/api/don-tu/{{donId}}/tep-dinh-kem",
+        "method": "GET"
+      }
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "if(pm.response.code === 201) pm.collectionVariables.set('tepDonId', pm.response.json().id);"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Don nghi phep - Tai len",
+      "request": {
+        "header": [],
+        "url": "{{gatewayUrl}}/api/don-tu/{{donId}}/tep-dinh-kem",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "type": "file",
+              "key": "file",
+              "src": ""
+            }
+          ]
+        },
+        "method": "POST"
+      }
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Don nghi phep - Tai xuong",
+      "request": {
+        "header": [],
+        "url": "{{gatewayUrl}}/api/don-tu/{{donId}}/tep-dinh-kem/{{tepDonId}}",
+        "method": "GET"
+      }
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Don nghi phep - Xoa",
+      "request": {
+        "header": [],
+        "url": "{{gatewayUrl}}/api/don-tu/{{donId}}/tep-dinh-kem/{{tepDonId}}",
+        "method": "DELETE"
+      }
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Thong bao - Quyen",
+      "request": {
+        "header": [],
+        "url": "{{gatewayUrl}}/api/thong-bao/{{thongBaoId}}/tep-dinh-kem/quyen",
+        "method": "GET"
+      }
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Thong bao - Danh sach",
+      "request": {
+        "header": [],
+        "url": "{{gatewayUrl}}/api/thong-bao/{{thongBaoId}}/tep-dinh-kem",
+        "method": "GET"
+      }
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "if(pm.response.code === 201) pm.collectionVariables.set('tepThongBaoId', pm.response.json().id);"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Thong bao - Tai len",
+      "request": {
+        "header": [],
+        "url": "{{gatewayUrl}}/api/thong-bao/{{thongBaoId}}/tep-dinh-kem",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "type": "file",
+              "key": "file",
+              "src": ""
+            }
+          ]
+        },
+        "method": "POST"
+      }
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Thong bao - Tai xuong",
+      "request": {
+        "header": [],
+        "url": "{{gatewayUrl}}/api/thong-bao/{{thongBaoId}}/tep-dinh-kem/{{tepThongBaoId}}",
+        "method": "GET"
+      }
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Thong bao - Xoa",
+      "request": {
+        "header": [],
+        "url": "{{gatewayUrl}}/api/thong-bao/{{thongBaoId}}/tep-dinh-kem/{{tepThongBaoId}}",
+        "method": "DELETE"
+      }
+    }
+  ]
+}

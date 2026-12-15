@@ -1,3 +1,5 @@
+Tải file/ảnh: [hướng dẫn dùng chung cho bốn service](TaiLieu-Doc/TaiLenTepDungChung.md).
+
 # Quản lý nhân sự — Backend
 
 > **Cập nhật 14/12/2026:** cả bốn nghiệp vụ Nhân sự, Nghỉ phép, Dự án/công việc và Thông báo đã có API/database riêng qua Gateway. Dùng [hướng dẫn chạy bốn service](TaiLieu-Doc/HuongDanBonService.md) và xem [kết quả Thông báo](TaiLieu-Doc/KetQuaTachThongBao.md). Nội dung nguyên khối bên dưới được giữ để đối chiếu; không chạy API nền cổng 5214 đồng thời với Gateway.

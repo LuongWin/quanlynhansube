@@ -15,7 +15,7 @@ foreach($dichVu in $cacDichVu){
     $ten=$dichVu.Ten
     $thuMuc=Join-Path $gocDuAn "src/DichVu/$ten.Api"
     $tepDll=Join-Path $thuMuc "bin/Debug/net8.0/$ten.Api.dll"
-    $tienTrinhMoi=Start-Process dotnet -ArgumentList @("`"$tepDll`"") -WorkingDirectory $thuMuc -WindowStyle Hidden -Environment @{ASPNETCORE_ENVIRONMENT='Development';ASPNETCORE_URLS="http://localhost:$($dichVu.Cong)"} -RedirectStandardOutput (Join-Path $thuMucLog "$ten.out.log") -RedirectStandardError (Join-Path $thuMucLog "$ten.err.log") -PassThru
+    $tienTrinhMoi=Start-Process dotnet -ArgumentList @("`"$tepDll`"") -WorkingDirectory $thuMuc -WindowStyle Hidden -Environment @{ASPNETCORE_ENVIRONMENT='Development';ASPNETCORE_URLS="http://localhost:$($dichVu.Cong)";TepTin__ClamAv__MayChu='127.0.0.1';TepTin__ClamAv__Cong='13310'} -RedirectStandardOutput (Join-Path $thuMucLog "$ten.out.log") -RedirectStandardError (Join-Path $thuMucLog "$ten.err.log") -PassThru
     $tienTrinh+=@{Ten=$ten;Cong=$dichVu.Cong;Pid=$tienTrinhMoi.Id;TepDll=$tepDll}
     $tienTrinh|ConvertTo-Json|Set-Content (Join-Path $thuMucLog 'TienTrinh.json')
 }

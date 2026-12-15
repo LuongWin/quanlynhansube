@@ -4,7 +4,7 @@ using ThongBao.Api.UngDung;
 using ThongBao.Api.UngDung.Interfaces;
 namespace ThongBao.Api.HaTang.Repositories;
 
-public sealed class ThongBaoRepository(DuLieuDichVu duLieu) : IThongBaoRepository
+public sealed partial class ThongBaoRepository(DuLieuDichVu duLieu) : IThongBaoRepository
 {
     public Task<Mien.ThongBao?> LayTheoYeuCauAsync(Guid nguoiGuiId, string maYeuCau, CancellationToken huy) => duLieu.ThongBao.Include(t => t.NguoiNhan)
         .SingleOrDefaultAsync(t => t.NguoiGuiId == nguoiGuiId && t.MaYeuCau == maYeuCau, huy);

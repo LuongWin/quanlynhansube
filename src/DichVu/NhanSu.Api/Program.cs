@@ -1,3 +1,4 @@
+using TepTin.DungChung;
 using System.Text;
 using FluentValidation;
 using HRM.Application.Interfaces;
@@ -29,6 +30,7 @@ if (dangKhoiTao)
 }
 
 builder.Services.AddControllers();
+builder.Services.ThemTepTinDungChung();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
@@ -98,7 +100,7 @@ var app = builder.Build();
 app.UseMiddleware<HRM.Api.Middleware.XuLyLoiMiddleware>();
 app.UseMiddleware<HRM.Api.Middleware.ChanTokenMiddleware>();
 Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "wwwroot"));
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = nguCanh => nguCanh.Context.Response.Headers["X-Content-Type-Options"] = "nosniff" });
 app.UseAuthentication();
 app.UseAuthorization();
 if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }

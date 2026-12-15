@@ -25,7 +25,7 @@ public sealed class GiaoViecController(IDuAnService dichVu) : ControllerBase
 {
     [HttpPost("tao-giao-viec/{duAnId:guid}")] public async Task<IActionResult> TaoAsync(Guid duAnId, TaoGiaoViecRequest yeuCau, CancellationToken huy) => Ok(await dichVu.TaoGiaoViecAsync(duAnId, yeuCau, huy));
     [HttpGet("danh-sach-cua-toi")] public async Task<IActionResult> LayCuaToiAsync(CancellationToken huy, [FromQuery] int trang = 1, [FromQuery] int soLuong = 10) => Ok(await dichVu.LayViecCuaToiAsync(trang, soLuong, huy));
-    [HttpGet("danh-sach-du-an/{duAnId:guid}")] public async Task<IActionResult> LayDuAnAsync(Guid duAnId, CancellationToken huy, [FromQuery] int trang = 1, [FromQuery] int soLuong = 10) => Ok(await dichVu.LayViecDuAnAsync(duAnId, trang, soLuong, huy));
+    [HttpGet("danh-sach-du-an/{duAnId:guid}")] public async Task<IActionResult> LayDuAnAsync(Guid duAnId, CancellationToken huy, [FromQuery] Guid? giaiDoanId = null, [FromQuery] int trang = 1, [FromQuery] int soLuong = 10) => Ok(await dichVu.LayViecDuAnAsync(duAnId, giaiDoanId, trang, soLuong, huy));
     [HttpGet("{id:guid}/chi-tiet")] public async Task<IActionResult> LayChiTietAsync(Guid id, CancellationToken huy) => Ok(await dichVu.LayChiTietViecAsync(id, huy));
     [HttpPut("cap-nhat-trang-thai/{id:guid}")] public async Task<IActionResult> DoiTrangThaiAsync(Guid id, CapNhatTrangThaiRequest yeuCau, CancellationToken huy) => Ok(await dichVu.CapNhatTrangThaiAsync(id, yeuCau, huy));
     [HttpPost("duyet-va-dong-task/{id:guid}")] public async Task<IActionResult> DuyetDongAsync(Guid id, DuyetVaDongTaskRequest yeuCau, CancellationToken huy) => Ok(await dichVu.DuyetDongAsync(id, yeuCau, huy));

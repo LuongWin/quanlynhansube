@@ -1,4 +1,6 @@
 using TepTin.DungChung;
+using DuAn.Api.DuLieu;
+using DuAn.Api.TiepNhan;
 using DuAn.Api.UngDung.Interfaces;
 using DuAn.Api.HaTang;
 using DuAn.Api.HaTang.Repositories;
@@ -20,7 +22,9 @@ if (dangKhoiTao)
 {
     await using var khoiTao = builder.Build();
     using var phamVi = khoiTao.Services.CreateScope();
-    await phamVi.ServiceProvider.GetRequiredService<DuLieuDichVu>().Database.MigrateAsync();
+    var db = phamVi.ServiceProvider.GetRequiredService<DuLieuDichVu>();
+    await db.Database.MigrateAsync();
+    await KhoiTaoQuyenDuAn.KhoiTaoAsync(db);
     return;
 }
 builder.Services.AddScoped<IDuAnRepository, DuAnRepository>();
@@ -30,7 +34,11 @@ builder.Services.ThemTepTinDungChung();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<BoKiemQuyenDuAn>();
+builder.Services.AddScoped<BoApDungSnapshotQuyen>();
+builder.Services.AddScoped<QuanLyQuyenVaiTroDuAnService>();
 builder.Services.AddScoped<IDuAnService, DuAnService>();
+builder.Services.AddHostedService<KhoiTaoDongBoQuyenService>();
 builder.Services.AddHttpClient<INhanSuClient, NhanSuClient>(http =>
 {
     http.BaseAddress = new Uri(builder.Configuration["LienService:NhanSuUrl"] ?? "http://localhost:5215/");
@@ -64,16 +72,26 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 builder.Services.AddAuthorization();
 builder.Services.AddMassTransit(cauHinh =>
 {
+    cauHinh.AddConsumer<DongBoQuyenDuAnConsumer>();
     cauHinh.AddEntityFrameworkOutbox<DuLieuDichVu>(outbox =>
     {
         outbox.UseSqlServer(); outbox.UseBusOutbox(); outbox.QueryDelay = TimeSpan.FromSeconds(1);
     });
-    cauHinh.UsingRabbitMq((nguCanh, bus) => bus.Host(builder.Configuration["RabbitMq:Host"]!,
-        builder.Configuration.GetValue<ushort>("RabbitMq:Port"), "/", taiKhoan =>
+    cauHinh.UsingRabbitMq((nguCanh, bus) =>
+    {
+        bus.Host(builder.Configuration["RabbitMq:Host"]!,
+            builder.Configuration.GetValue<ushort>("RabbitMq:Port"), "/", taiKhoan =>
+            {
+                taiKhoan.Username(builder.Configuration["RabbitMq:Username"]!);
+                taiKhoan.Password(builder.Configuration["RabbitMq:Password"]!);
+            });
+        bus.ReceiveEndpoint("nhansu-moi-duan-dongbo-quyen", e =>
         {
-            taiKhoan.Username(builder.Configuration["RabbitMq:Username"]!);
-            taiKhoan.Password(builder.Configuration["RabbitMq:Password"]!);
-        }));
+            e.UseMessageRetry(r => r.Intervals(200, 1000, 3000));
+            e.UseEntityFrameworkOutbox<DuLieuDichVu>(nguCanh);
+            e.ConfigureConsumer<DongBoQuyenDuAnConsumer>(nguCanh);
+        });
+    });
 });
 var app = builder.Build();
 app.Use(async (nguCanh, tiepTheo) =>
@@ -120,16 +138,18 @@ app.Use(async (nguCanh, tiepTheo) =>
 });
 app.UseAuthorization();
 if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
-app.MapGet("/health/live", () => Results.Ok(new { dichVu = "DuAn" }));
-app.MapGet("/health/ready", async (DuLieuDichVu duLieu) =>
+async Task<IResult> KiemTraSanSangAsync(DuLieuDichVu duLieu)
 {
     try
     {
         await duLieu.DuAn.CountAsync();
-        return Results.Ok(new { dichVu = "DuAn", database = duLieu.Database.GetDbConnection().Database });
+        return Results.Ok(new { dichVu = "DuAn", trangThai = "Healthy", database = duLieu.Database.GetDbConnection().Database });
     }
     catch { return Results.StatusCode(503); }
-});
+}
+app.MapGet("/health", KiemTraSanSangAsync);
+app.MapGet("/health/live", () => Results.Ok(new { dichVu = "DuAn" }));
+app.MapGet("/health/ready", KiemTraSanSangAsync);
 app.MapControllers();
 app.Run();
 

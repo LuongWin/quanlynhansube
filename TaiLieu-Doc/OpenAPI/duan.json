@@ -5,6 +5,381 @@
     "version": "1.0"
   },
   "paths": {
+    "/api/cong-viec/quan-ly": {
+      "get": {
+        "tags": [
+          "CongViec"
+        ],
+        "parameters": [
+          {
+            "name": "duAnId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "giaiDoanId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "loaiCongViec",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trangThai",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TrangThaiViec"
+            }
+          },
+          {
+            "name": "trang",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "soLuong",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cong-viec/quan-ly/giao-viec": {
+      "post": {
+        "tags": [
+          "CongViec"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoCongViecQuanLyRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoCongViecQuanLyRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoCongViecQuanLyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cong-viec/{id}/chuyen-giai-doan": {
+      "put": {
+        "tags": [
+          "CongViec"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChuyenGiaiDoanRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChuyenGiaiDoanRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChuyenGiaiDoanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cong-viec/ca-nhan": {
+      "get": {
+        "tags": [
+          "CongViec"
+        ],
+        "parameters": [
+          {
+            "name": "duAnId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "giaiDoanId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "loaiCongViec",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trangThai",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TrangThaiViec"
+            }
+          },
+          {
+            "name": "trang",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "soLuong",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CongViec"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoCongViecCaNhanRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoCongViecCaNhanRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoCongViecCaNhanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cong-viec/{id}/tu-hoan-tat": {
+      "post": {
+        "tags": [
+          "CongViec"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TuHoanTatRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TuHoanTatRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TuHoanTatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cong-viec/{id}": {
+      "get": {
+        "tags": [
+          "CongViec"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cong-viec/{id}/trang-thai": {
+      "put": {
+        "tags": [
+          "CongViec"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatTrangThaiRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatTrangThaiRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatTrangThaiRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cong-viec/{id}/duyet-dong": {
+      "post": {
+        "tags": [
+          "CongViec"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuyetVaDongTaskRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuyetVaDongTaskRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuyetVaDongTaskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/du-an": {
       "get": {
         "tags": [
@@ -347,6 +722,18 @@
         }
       }
     },
+    "/health": {
+      "get": {
+        "tags": [
+          "DuAn.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/health/live": {
       "get": {
         "tags": [
@@ -364,6 +751,295 @@
         "tags": [
           "DuAn.Api"
         ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/du-an/{duAnId}/giai-doan": {
+      "get": {
+        "tags": [
+          "GiaiDoan"
+        ],
+        "parameters": [
+          {
+            "name": "duAnId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "GiaiDoan"
+        ],
+        "parameters": [
+          {
+            "name": "duAnId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoGiaiDoanRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoGiaiDoanRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoGiaiDoanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/du-an/{duAnId}/giai-doan/{id}": {
+      "get": {
+        "tags": [
+          "GiaiDoan"
+        ],
+        "parameters": [
+          {
+            "name": "duAnId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "GiaiDoan"
+        ],
+        "parameters": [
+          {
+            "name": "duAnId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatGiaiDoanRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatGiaiDoanRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatGiaiDoanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "GiaiDoan"
+        ],
+        "parameters": [
+          {
+            "name": "duAnId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/du-an/{duAnId}/giai-doan/{id}/tam-dung": {
+      "post": {
+        "tags": [
+          "GiaiDoan"
+        ],
+        "parameters": [
+          {
+            "name": "duAnId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/du-an/{duAnId}/giai-doan/{id}/dong": {
+      "post": {
+        "tags": [
+          "GiaiDoan"
+        ],
+        "parameters": [
+          {
+            "name": "duAnId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/du-an/{duAnId}/giai-doan/{id}/mo-lai": {
+      "post": {
+        "tags": [
+          "GiaiDoan"
+        ],
+        "parameters": [
+          {
+            "name": "duAnId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoLaiGiaiDoanRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoLaiGiaiDoanRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoLaiGiaiDoanRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK"
@@ -455,6 +1131,14 @@
             "name": "duAnId",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "giaiDoanId",
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -617,6 +1301,91 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/du-an/phan-quyen-vai-tro": {
+      "get": {
+        "tags": [
+          "PhanQuyenVaiTroDuAn"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/du-an/phan-quyen-vai-tro/{vaiTro}": {
+      "get": {
+        "tags": [
+          "PhanQuyenVaiTroDuAn"
+        ],
+        "parameters": [
+          {
+            "name": "vaiTro",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/VaiTroDuAn"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "PhanQuyenVaiTroDuAn"
+        ],
+        "parameters": [
+          {
+            "name": "vaiTro",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/VaiTroDuAn"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatQuyenVaiTroDuAnRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatQuyenVaiTroDuAnRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatQuyenVaiTroDuAnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/du-an/phan-quyen-vai-tro/dong-bo": {
+      "post": {
+        "tags": [
+          "PhanQuyenVaiTroDuAn"
+        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -922,9 +1691,61 @@
           "loaiDuAn": {
             "$ref": "#/components/schemas/LoaiDuAn"
           },
+          "phongBanChuTriId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "pmIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          },
           "ngayKetThucThucTe": {
             "type": "string",
             "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CapNhatGiaiDoanRequest": {
+        "type": "object",
+        "properties": {
+          "tenGiaiDoan": {
+            "type": "string",
+            "nullable": true
+          },
+          "moTa": {
+            "type": "string",
+            "nullable": true
+          },
+          "thuTu": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ngayBatDau": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ngayHanChot": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CapNhatQuyenVaiTroDuAnRequest": {
+        "type": "object",
+        "properties": {
+          "quyen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MucQuyenVaiTroDuAnDto"
+            },
             "nullable": true
           }
         },
@@ -952,6 +1773,16 @@
         },
         "additionalProperties": false
       },
+      "ChuyenGiaiDoanRequest": {
+        "type": "object",
+        "properties": {
+          "giaiDoanMoiId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "DuyetVaDongTaskRequest": {
         "type": "object",
         "properties": {
@@ -974,6 +1805,16 @@
         "type": "integer",
         "format": "int32"
       },
+      "MoLaiGiaiDoanRequest": {
+        "type": "object",
+        "properties": {
+          "lyDo": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "MucDoUuTien": {
         "enum": [
           0,
@@ -982,6 +1823,20 @@
         ],
         "type": "integer",
         "format": "int32"
+      },
+      "MucQuyenVaiTroDuAnDto": {
+        "type": "object",
+        "properties": {
+          "maChucNang": {
+            "type": "string",
+            "nullable": true
+          },
+          "hoatDong": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
       },
       "PhanGiaiThongBaoRequest": {
         "type": "object",
@@ -997,6 +1852,80 @@
               "format": "uuid"
             },
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TaoCongViecCaNhanRequest": {
+        "type": "object",
+        "properties": {
+          "duAnId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "giaiDoanId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "tieuDe": {
+            "type": "string",
+            "nullable": true
+          },
+          "moTa": {
+            "type": "string",
+            "nullable": true
+          },
+          "ngayBatDau": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ngayHanChot": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mucDoUuTien": {
+            "$ref": "#/components/schemas/MucDoUuTien"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TaoCongViecQuanLyRequest": {
+        "type": "object",
+        "properties": {
+          "duAnId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "giaiDoanId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "nguoiNhanViecId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tieuDe": {
+            "type": "string",
+            "nullable": true
+          },
+          "moTa": {
+            "type": "string",
+            "nullable": true
+          },
+          "ngayBatDau": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ngayHanChot": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mucDoUuTien": {
+            "$ref": "#/components/schemas/MucDoUuTien"
           }
         },
         "additionalProperties": false
@@ -1031,6 +1960,45 @@
           },
           "loaiDuAn": {
             "$ref": "#/components/schemas/LoaiDuAn"
+          },
+          "phongBanChuTriId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "pmIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TaoGiaiDoanRequest": {
+        "type": "object",
+        "properties": {
+          "tenGiaiDoan": {
+            "type": "string",
+            "nullable": true
+          },
+          "moTa": {
+            "type": "string",
+            "nullable": true
+          },
+          "thuTu": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ngayBatDau": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ngayHanChot": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "additionalProperties": false
@@ -1060,6 +2028,45 @@
           },
           "mucDoUuTien": {
             "$ref": "#/components/schemas/MucDoUuTien"
+          },
+          "giaiDoanId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TepTinResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenTep": {
+            "type": "string",
+            "nullable": true
+          },
+          "contentType": {
+            "type": "string",
+            "nullable": true
+          },
+          "dungLuong": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ngayTaiLen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nguoiTaiLenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "duongDan": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1104,6 +2111,16 @@
         "type": "integer",
         "format": "int32"
       },
+      "TuHoanTatRequest": {
+        "type": "object",
+        "properties": {
+          "baoCaoKetQua": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "VaiTroDuAn": {
         "enum": [
           0,
@@ -1114,40 +2131,6 @@
         ],
         "type": "integer",
         "format": "int32"
-      },
-      "TepTinResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "tenTep": {
-            "type": "string",
-            "nullable": true
-          },
-          "contentType": {
-            "type": "string",
-            "nullable": true
-          },
-          "dungLuong": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "ngayTaiLen": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "nguoiTaiLenId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "duongDan": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
       }
     }
   }

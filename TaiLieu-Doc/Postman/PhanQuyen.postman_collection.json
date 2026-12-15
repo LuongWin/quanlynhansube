@@ -1,0 +1,211 @@
+{
+  "info": {
+    "name": "HRM • Phân quyền Phòng ban",
+    "description": "Dùng accessToken của tài khoản thử. Đọc trước khi PUT. Mặc định gửi lại đúng ma trận vừa đọc để không thay đổi dữ liệu.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:15214"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "maVaiTro",
+      "value": "USER"
+    },
+    {
+      "key": "vaiTroId",
+      "value": ""
+    },
+    {
+      "key": "phienBan",
+      "value": ""
+    },
+    {
+      "key": "quyenHienTai",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Quyền và phạm vi hiện tại",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gatewayUrl}}/api/phan-quyen/cua-toi"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Danh mục vai trò và thao tác",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gatewayUrl}}/api/phan-quyen/danh-muc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.unset('vaiTroId');",
+              "if (pm.response.code === 200) {",
+              "  const v = pm.response.json().vaiTro.find(v => v.maVaiTro === pm.variables.get('maVaiTro'));",
+              "  pm.expect(v).to.exist;",
+              "  pm.collectionVariables.set('vaiTroId', v.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đọc ma trận và ETag",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gatewayUrl}}/api/phan-quyen/vai-tro/{{vaiTroId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  pm.collectionVariables.set('phienBan', pm.response.headers.get('ETag'));",
+              "  pm.collectionVariables.set('quyenHienTai', JSON.stringify(pm.response.json().quyen));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lưu ma trận vừa đọc",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{phienBan}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quyen\": {{quyenHienTai}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{gatewayUrl}}/api/phan-quyen/vai-tro/{{vaiTroId}}",
+        "description": "Giữ nguyên danh sách để thử lưu không thay đổi. Mảng rỗng sẽ thu hồi hết quyền. Khi nhận 412 cần đọc lại."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  pm.collectionVariables.set('phienBan', pm.response.headers.get('ETag'));",
+              "  pm.collectionVariables.set('quyenHienTai', JSON.stringify(pm.response.json().quyen));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Danh mục phòng ban tối thiểu",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gatewayUrl}}/api/phong-ban/danh-muc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ứng viên trưởng phòng",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gatewayUrl}}/api/phong-ban/ung-vien-truong-phong"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Danh sách quản trị",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gatewayUrl}}/api/phong-ban"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -322,6 +322,18 @@
         }
       }
     },
+    "/health": {
+      "get": {
+        "tags": [
+          "NhanSu.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/health/live": {
       "get": {
         "tags": [
@@ -828,6 +840,41 @@
         }
       }
     },
+    "/noi-bo/du-an/dong-bo-quyen": {
+      "get": {
+        "tags": [
+          "NoiBoDuAn"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/noi-bo/du-an/phong-ban/{id}": {
+      "get": {
+        "tags": [
+          "NoiBoDuAn"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/noi-bo/du-an/tra-cuu": {
       "post": {
         "tags": [
@@ -945,11 +992,490 @@
         }
       }
     },
+    "/api/phan-quyen/cua-toi": {
+      "get": {
+        "tags": [
+          "PhanQuyen"
+        ],
+        "description": "Tài khoản đang hoạt động. Quyền, menu và phạm vi nhân sự lấy từ database.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenCuaToiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenCuaToiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenCuaToiResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
+          }
+        }
+      }
+    },
+    "/api/phan-quyen/danh-muc": {
+      "get": {
+        "tags": [
+          "PhanQuyen"
+        ],
+        "description": "ADMIN. Danh sách vai trò, chức năng và thao tác được phép cấu hình.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DanhMucPhanQuyenResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DanhMucPhanQuyenResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DanhMucPhanQuyenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
+          }
+        }
+      }
+    },
+    "/api/phan-quyen/vai-tro/{id}": {
+      "get": {
+        "tags": [
+          "PhanQuyen"
+        ],
+        "description": "ADMIN. Đọc cấu hình vai trò và lưu ETag để gửi khi cập nhật.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "Phiên bản ma trận đã chuẩn hóa",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
+          },
+          "404": {
+            "description": "Không tìm thấy vai trò"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "PhanQuyen"
+        ],
+        "description": "ADMIN. Thay thế quyền Phòng ban. Mảng quyen rỗng thu hồi toàn bộ. Các thao tác khác cần Xem.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "ETag vừa đọc, bao gồm dấu ngoặc kép",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatQuyenRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatQuyenRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatQuyenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "Phiên bản ma trận đã chuẩn hóa",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ma trận không hợp lệ"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
+          },
+          "404": {
+            "description": "Không tìm thấy vai trò"
+          },
+          "412": {
+            "description": "Cần đọc lại phiên bản mới"
+          },
+          "428": {
+            "description": "Thiếu If-Match"
+          }
+        }
+      }
+    },
+    "/api/phan-quyen/du-an/cua-toi": {
+      "get": {
+        "tags": [
+          "PhanQuyenDuAn"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenDuAnCuaToiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenDuAnCuaToiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenDuAnCuaToiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/phan-quyen/du-an/danh-muc": {
+      "get": {
+        "tags": [
+          "PhanQuyenDuAn"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DanhMucPhanQuyenDuAnResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DanhMucPhanQuyenDuAnResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DanhMucPhanQuyenDuAnResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/phan-quyen/du-an/vai-tro/{id}": {
+      "get": {
+        "tags": [
+          "PhanQuyenDuAn"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroDuAnResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroDuAnResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroDuAnResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "PhanQuyenDuAn"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatQuyenDuAnRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatQuyenDuAnRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapNhatQuyenDuAnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroDuAnResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroDuAnResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuyenVaiTroDuAnResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/phong-ban/danh-muc": {
+      "get": {
+        "tags": [
+          "PhongBan"
+        ],
+        "description": "Tài khoản đang hoạt động. Chỉ trả mã, tên và ID phòng ban.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DanhMucPhongBanResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DanhMucPhongBanResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DanhMucPhongBanResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
+          }
+        }
+      }
+    },
+    "/api/phong-ban/ung-vien-truong-phong": {
+      "get": {
+        "tags": [
+          "PhongBan"
+        ],
+        "description": "Xem và PhanCongTruongPhong. Truyền phongBanId khi chỉnh sửa.",
+        "parameters": [
+          {
+            "name": "phongBanId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UngVienTruongPhongResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UngVienTruongPhongResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UngVienTruongPhongResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
+          }
+        }
+      }
+    },
     "/api/phong-ban": {
       "get": {
         "tags": [
           "PhongBan"
         ],
+        "description": "Cần quyền Xem phòng ban.",
         "parameters": [
           {
             "name": "trang",
@@ -980,6 +1506,12 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
           }
         }
       },
@@ -987,6 +1519,7 @@
         "tags": [
           "PhongBan"
         ],
+        "description": "Xem và Them. Cần PhanCongTruongPhong nếu chọn trưởng phòng.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1009,6 +1542,12 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
           }
         }
       }
@@ -1018,6 +1557,7 @@
         "tags": [
           "PhongBan"
         ],
+        "description": "Cần quyền Xem phòng ban.",
         "parameters": [
           {
             "name": "id",
@@ -1032,6 +1572,12 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
           }
         }
       },
@@ -1039,6 +1585,7 @@
         "tags": [
           "PhongBan"
         ],
+        "description": "Xem và Sua. Bỏ qua truongPhongId để giữ nguyên. Đổi hoặc gửi null để bỏ phân công cần PhanCongTruongPhong.",
         "parameters": [
           {
             "name": "id",
@@ -1072,6 +1619,12 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
           }
         }
       },
@@ -1079,6 +1632,7 @@
         "tags": [
           "PhongBan"
         ],
+        "description": "Xem và Xoa. Phòng không còn nhân viên.",
         "parameters": [
           {
             "name": "id",
@@ -1093,6 +1647,12 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
           }
         }
       }
@@ -1102,6 +1662,7 @@
         "tags": [
           "PhongBan"
         ],
+        "description": "Xem và XemNhanSu trong phạm vi phòng được quản lý.",
         "parameters": [
           {
             "name": "id",
@@ -1141,6 +1702,12 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi dữ liệu"
           }
         }
       }
@@ -1356,6 +1923,118 @@
         }
       }
     },
+    "/api/tep-tin": {
+      "post": {
+        "tags": [
+          "TepTin"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "file": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "TepTin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TepTinResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TepTinResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TepTinResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tep-tin/{id}": {
+      "get": {
+        "tags": [
+          "TepTin"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "TepTin"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/vai-tro": {
       "get": {
         "tags": [
@@ -1540,118 +2219,6 @@
             }
           }
         },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/tep-tin": {
-      "post": {
-        "tags": [
-          "TepTin"
-        ],
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              },
-              "encoding": {
-                "file": {
-                  "style": "form"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "TepTin"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TepTinResponse"
-                  }
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TepTinResponse"
-                  }
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TepTinResponse"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/tep-tin/{id}": {
-      "get": {
-        "tags": [
-          "TepTin"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "TepTin"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -1885,6 +2452,48 @@
         },
         "additionalProperties": false
       },
+      "CapNhatQuyenDuAnRequest": {
+        "type": "object",
+        "properties": {
+          "quyen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuyenDuAnItemDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CapNhatQuyenRequest": {
+        "type": "object",
+        "properties": {
+          "quyen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuyenHieuLuc"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChucNangPhanQuyenResponse": {
+        "type": "object",
+        "properties": {
+          "chucNang": {
+            "$ref": "#/components/schemas/MucTrinhDonResponse"
+          },
+          "hoatDong": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoatDongResponse"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "DangNhapRequest": {
         "required": [
           "matKhau",
@@ -1902,6 +2511,71 @@
           },
           "ghiNhoDangNhap": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DanhMucPhanQuyenDuAnResponse": {
+        "type": "object",
+        "properties": {
+          "vaiTro": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VaiTroPhanQuyenResponse"
+            },
+            "nullable": true
+          },
+          "chucNang": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChucNangPhanQuyenResponse"
+            },
+            "nullable": true
+          },
+          "phamVi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhamViOptionResponse"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DanhMucPhanQuyenResponse": {
+        "type": "object",
+        "properties": {
+          "vaiTro": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VaiTroPhanQuyenResponse"
+            },
+            "nullable": true
+          },
+          "chucNang": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChucNangPhanQuyenResponse"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DanhMucPhongBanResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "maPhongBan": {
+            "type": "string",
+            "nullable": true
+          },
+          "tenPhongBan": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1980,6 +2654,135 @@
         },
         "additionalProperties": false
       },
+      "HoatDong": {
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "HoatDongResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/HoatDong"
+          },
+          "maHoatDong": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MucTrinhDonCongViecResponse": {
+        "type": "object",
+        "properties": {
+          "cha": {
+            "$ref": "#/components/schemas/MucTrinhDonResponse"
+          },
+          "con": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MucTrinhDonResponse"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MucTrinhDonResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "maChucNang": {
+            "type": "string",
+            "nullable": true
+          },
+          "tenChucNang": {
+            "type": "string",
+            "nullable": true
+          },
+          "chucNangChaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "duongDan": {
+            "type": "string",
+            "nullable": true
+          },
+          "bieuTuong": {
+            "type": "string",
+            "nullable": true
+          },
+          "thuTu": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PhamViNhanSuResponse": {
+        "type": "object",
+        "properties": {
+          "toanBo": {
+            "type": "boolean"
+          },
+          "phongBanIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PhamViOptionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PhamViQuyenDuAn"
+          },
+          "maPhamVi": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PhamViQuyenDuAn": {
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
       "PhanGiaiThongBaoRequest": {
         "type": "object",
         "properties": {
@@ -2008,6 +2811,140 @@
             "minLength": 1,
             "type": "string",
             "format": "email"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuyenCuaToiResponse": {
+        "type": "object",
+        "properties": {
+          "quyen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuyenHieuLuc"
+            },
+            "nullable": true
+          },
+          "trinhDon": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MucTrinhDonResponse"
+            },
+            "nullable": true
+          },
+          "laQuanTriPhanQuyen": {
+            "type": "boolean"
+          },
+          "taiKhoanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phamViNhanSu": {
+            "$ref": "#/components/schemas/PhamViNhanSuResponse"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuyenDuAnCuaToiResponse": {
+        "type": "object",
+        "properties": {
+          "quyen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuyenDuAnItemDto"
+            },
+            "nullable": true
+          },
+          "trinhDonDuAn": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MucTrinhDonResponse"
+            },
+            "nullable": true
+          },
+          "trinhDonCongViec": {
+            "$ref": "#/components/schemas/MucTrinhDonCongViecResponse"
+          },
+          "laAdminGoc": {
+            "type": "boolean"
+          },
+          "laQuanTriPhanQuyen": {
+            "type": "boolean"
+          },
+          "taiKhoanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phongBanPhuTrachIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuyenDuAnItemDto": {
+        "type": "object",
+        "properties": {
+          "maChucNang": {
+            "type": "string",
+            "nullable": true
+          },
+          "hoatDong": {
+            "$ref": "#/components/schemas/HoatDong"
+          },
+          "phamVi": {
+            "$ref": "#/components/schemas/PhamViQuyenDuAn"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuyenHieuLuc": {
+        "type": "object",
+        "properties": {
+          "maChucNang": {
+            "type": "string",
+            "nullable": true
+          },
+          "hoatDong": {
+            "$ref": "#/components/schemas/HoatDong"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuyenVaiTroDuAnResponse": {
+        "type": "object",
+        "properties": {
+          "vaiTroId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quyen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuyenDuAnItemDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuyenVaiTroResponse": {
+        "type": "object",
+        "properties": {
+          "vaiTroId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quyen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuyenHieuLuc"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -2268,32 +3205,6 @@
         },
         "additionalProperties": false
       },
-      "TimNhanSuDuAnRequest": {
-        "type": "object",
-        "properties": {
-          "tuKhoa": {
-            "type": "string",
-            "nullable": true
-          },
-          "trang": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "soLuong": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "loaiTruIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "TepTinResponse": {
         "type": "object",
         "properties": {
@@ -2322,6 +3233,68 @@
             "format": "uuid"
           },
           "duongDan": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TimNhanSuDuAnRequest": {
+        "type": "object",
+        "properties": {
+          "tuKhoa": {
+            "type": "string",
+            "nullable": true
+          },
+          "trang": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "soLuong": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "loaiTruIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UngVienTruongPhongResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "maNhanVien": {
+            "type": "string",
+            "nullable": true
+          },
+          "hoTen": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "VaiTroPhanQuyenResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "maVaiTro": {
+            "type": "string",
+            "nullable": true
+          },
+          "tenVaiTro": {
             "type": "string",
             "nullable": true
           }

@@ -306,6 +306,18 @@
         }
       }
     },
+    "/health": {
+      "get": {
+        "tags": [
+          "NghiPhep.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/health/live": {
       "get": {
         "tags": [
@@ -662,6 +674,18 @@
         "type": "integer",
         "format": "int32"
       },
+      "QuyenTepDinhKemResponse": {
+        "type": "object",
+        "properties": {
+          "coQuyenTaiLen": {
+            "type": "boolean"
+          },
+          "coQuyenXoa": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "TaoDonTuRequest": {
         "type": "object",
         "properties": {
@@ -677,6 +701,40 @@
             "format": "date-time"
           },
           "lyDo": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TepTinResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenTep": {
+            "type": "string",
+            "nullable": true
+          },
+          "contentType": {
+            "type": "string",
+            "nullable": true
+          },
+          "dungLuong": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ngayTaiLen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nguoiTaiLenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "duongDan": {
             "type": "string",
             "nullable": true
           }
@@ -736,52 +794,6 @@
         ],
         "type": "integer",
         "format": "int32"
-      },
-      "TepTinResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "tenTep": {
-            "type": "string",
-            "nullable": true
-          },
-          "contentType": {
-            "type": "string",
-            "nullable": true
-          },
-          "dungLuong": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "ngayTaiLen": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "nguoiTaiLenId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "duongDan": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "QuyenTepDinhKemResponse": {
-        "type": "object",
-        "properties": {
-          "coQuyenTaiLen": {
-            "type": "boolean"
-          },
-          "coQuyenXoa": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
       }
     }
   }

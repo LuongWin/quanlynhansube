@@ -2,9 +2,6 @@ using System.Security.Claims;
 using HRM.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ NguoiDungHienTaiService.
-/// </summary>
 namespace HRM.Infrastructure.Services;
 
 public class NguoiDungHienTaiService : INguoiDungHienTaiService, ICurrentUserService

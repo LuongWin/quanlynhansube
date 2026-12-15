@@ -1,8 +1,5 @@
 using System;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn MatKhauHelper trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.DungChung.BaoMat
 {
     /// <summary>
@@ -30,9 +27,6 @@ namespace HRM.Application.DungChung.BaoMat
     }
 }
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn MatKhauHelper trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.Helpers
 {
     public static class PasswordHelper

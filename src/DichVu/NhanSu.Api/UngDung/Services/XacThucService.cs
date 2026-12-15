@@ -14,9 +14,6 @@ using HRM.Application.Helpers;
 using HRM.Application.Interfaces.Caching;
 using Microsoft.IdentityModel.Tokens;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ XacThucService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class XacThucService : IXacThucService
@@ -366,9 +363,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: DangXuatAsync
-        /// </summary>
         public async Task DangXuatAsync(string accessToken, string refreshToken)
         {
             var handler = new JwtSecurityTokenHandler();
@@ -439,9 +433,6 @@ namespace HRM.Application.Services
             await _emailService.SendEmailAsync(taiKhoan.Email, subject, body);
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: DatLaiMatKhauAsync
-        /// </summary>
         public async Task DatLaiMatKhauAsync(DatLaiMatKhauRequest request)
         {
             var taiKhoanRepo = _donViCongViec.Repository<TaiKhoan>();
@@ -618,17 +609,11 @@ namespace HRM.Application.Services
             catch { }
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: TaoAccessToken
-        /// </summary>
         private string TaoAccessToken(TaiKhoan taiKhoan, string vaiTro, string nhanVienId, string? phongBanId = null)
         {
             return TaoAccessToken(taiKhoan.Id, taiKhoan.TenDangNhap, vaiTro, nhanVienId, phongBanId);
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: TaoAccessToken
-        /// </summary>
         private string TaoAccessToken(Guid taiKhoanId, string tenDangNhap, string vaiTro, string nhanVienId, string? phongBanId = null)
         {
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(LayJwtKey()));
@@ -687,9 +672,6 @@ namespace HRM.Application.Services
             return Convert.ToBase64String(randomNumber);
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: BamhToken
-        /// </summary>
         private string BamhToken(string token)
         {
             using var sha256 = SHA256.Create();

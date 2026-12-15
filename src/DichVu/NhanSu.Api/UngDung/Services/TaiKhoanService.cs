@@ -12,9 +12,6 @@ using HRM.Domain.Entities;
 using MassTransit;
 using NhanSuMoi.HopDong;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ TaiKhoanService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class TaiKhoanService : ITaiKhoanService
@@ -30,9 +27,6 @@ namespace HRM.Application.Services
             _phatSuKien = phatSuKien;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ thêm mới: TaoTaiKhoanAsync
-        /// </summary>
         public async Task<TaoTaiKhoanResponse> TaoTaiKhoanAsync(TaoTaiKhoanRequest request, string currentUserRole)
         {
             //  Authorization validation at service layer (defense in depth)
@@ -100,9 +94,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayChiTietTaiKhoanAsync
-        /// </summary>
         public async Task<TaiKhoanChiTietResponse> LayChiTietTaiKhoanAsync(Guid taiKhoanId)
         {
             var taiKhoanRepo = _donViCongViec.Repository<TaiKhoan>();
@@ -143,9 +134,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachTaiKhoanAsync
-        /// </summary>
         public async Task<IEnumerable<DanhSachTaiKhoanResponse>> LayDanhSachTaiKhoanAsync()
         {
             var taiKhoanRepo = _donViCongViec.Repository<TaiKhoan>();
@@ -184,9 +172,6 @@ namespace HRM.Application.Services
             return result;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ cập nhật: SuaTaiKhoanAsync
-        /// </summary>
         public async Task<SuaTaiKhoanResponse> SuaTaiKhoanAsync(Guid taiKhoanId, SuaTaiKhoanRequest request, string currentUserRole)
         {
             //  Authorization validation at service layer
@@ -242,9 +227,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ xóa dữ liệu: XoaTaiKhoanAsync
-        /// </summary>
         public async Task<XoaTaiKhoanResponse> XoaTaiKhoanAsync(Guid taiKhoanId, string currentUserRole)
         {
             //  Authorization validation at service layer
@@ -327,9 +309,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: ResetMatKhauAsync
-        /// </summary>
         public async Task<TaoTaiKhoanResponse> ResetMatKhauAsync(Guid taiKhoanId, string newPassword, string currentUserRole)
         {
             //  Authorization validation at service layer
@@ -369,9 +348,6 @@ namespace HRM.Application.Services
         }
 
         // Helper methods
-        /// <summary>
-        /// Hàm tiện ích nội bộ: XuLyVaiTro
-        /// </summary>
         private async Task XuLyVaiTro(TaiKhoan taiKhoan, List<Guid> vaiTroIds, IKhoLuuChung<VaiTro> vaiTroRepo, string currentUserRole)
         {
             foreach (var vaiTroId in vaiTroIds)
@@ -396,9 +372,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: XuLyVaiTroTuChucVu
-        /// </summary>
         private async Task XuLyVaiTroTuChucVu(TaiKhoan taiKhoan, Guid chucVuId, IKhoLuuChung<VaiTro> vaiTroRepo, string currentUserRole)
         {
             var chucVuRepo = _donViCongViec.Repository<ChucVu>();
@@ -431,9 +404,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: TaoNhanVienAsync
-        /// </summary>
         private async Task TaoNhanVienAsync(Guid taiKhoanId, TaoTaiKhoanRequest request)
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -524,9 +494,6 @@ namespace HRM.Application.Services
                    currentUserRole.Equals("Quản lý", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: LaNhanVienRole
-        /// </summary>
         private bool LaNhanVienRole(string roleName)
         {
             return roleName.Equals("User", StringComparison.OrdinalIgnoreCase) ||

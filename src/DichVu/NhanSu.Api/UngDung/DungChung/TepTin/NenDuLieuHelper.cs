@@ -3,9 +3,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn NenDuLieuHelper trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.DungChung.TepTin
 {
     /// <summary>
@@ -52,9 +49,6 @@ namespace HRM.Application.DungChung.TepTin
     }
 }
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn NenDuLieuHelper trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.Helpers
 {
     public static class NenDuLieuHelper

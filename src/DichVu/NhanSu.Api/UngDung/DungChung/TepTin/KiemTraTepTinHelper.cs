@@ -2,9 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn KiemTraTepTinHelper trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.DungChung.TepTin
 {
     /// <summary>
@@ -81,9 +78,6 @@ namespace HRM.Application.DungChung.TepTin
             return true;
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: CoMagicBytesHopLe
-        /// </summary>
         private static bool CoMagicBytesHopLe(Stream stream)
         {
             if (stream == null || stream.Length < 12) return false;
@@ -122,9 +116,6 @@ namespace HRM.Application.DungChung.TepTin
     }
 }
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn KiemTraTepTinHelper trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.Helpers
 {
     /// <summary>

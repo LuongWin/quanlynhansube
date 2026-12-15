@@ -7,9 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Hosting;
 using HRM.Application.Helpers;
 
-/// <summary>
-/// Nhiệm vụ: Tiếp nhận và điều hướng các yêu cầu HTTP API cho phân hệ TaiLenTepController.
-/// </summary>
 namespace HRM.Api.Controllers
 {
     [Route("api/file")]

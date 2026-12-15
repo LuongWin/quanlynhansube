@@ -14,9 +14,6 @@ using HRM.Application.DTOs.Excel;
 using Microsoft.Extensions.Logging;
 using NhanSuMoi.HopDong;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ NhanVienService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class NhanVienService : INhanVienService
@@ -41,9 +38,6 @@ namespace HRM.Application.Services
             _logger = logger;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachTaiKhoanAsync
-        /// </summary>
         public async Task<PhanTrangResponse<NhanVienDto>> LayDanhSachTaiKhoanAsync(
             int trang = 1,
             int soLuong = 10,
@@ -166,9 +160,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachNhanVienAsync
-        /// </summary>
         public async Task<IEnumerable<NhanVienDto>> LayDanhSachNhanVienAsync()
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -239,9 +230,6 @@ namespace HRM.Application.Services
             return result;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayChiTietNhanVienAsync
-        /// </summary>
         public async Task<NhanVienChiTietDto> LayChiTietNhanVienAsync(Guid nhanVienId)
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -338,9 +326,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ cập nhật: CapNhatHoSoCaNhanAsync
-        /// </summary>
         public async Task<CapNhatHoSoCaNhanDto> CapNhatHoSoCaNhanAsync(Guid nhanVienId, CapNhatHoSoCaNhanRequest request)
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -457,9 +442,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ cập nhật: CapNhatAnhTheAsync
-        /// </summary>
         public async Task<UploadAnhTheResponse> CapNhatAnhTheAsync(Guid nhanVienId, string? duongDanAnh)
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -492,9 +474,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ cập nhật: CapNhatAnhDaiDienAsync
-        /// </summary>
         public async Task<CapNhatAnhDaiDienDto> CapNhatAnhDaiDienAsync(Guid nhanVienId, string? duongDanAnh)
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -527,9 +506,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ thêm mới: TaoNhanVienAsync
-        /// </summary>
         public async Task<TaoNhanVienResponse> TaoNhanVienAsync(
             TaoNhanVienRequest request,
             string currentUserRole,
@@ -773,9 +749,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ cập nhật: CapNhatNhanVienAsync
-        /// </summary>
         public async Task<CapNhatNhanVienResponse> CapNhatNhanVienAsync(Guid nhanVienId, CapNhatNhanVienRequest request, string currentUserRole, Guid? currentPhongBanId = null, Guid? currentUserId = null)
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -1086,9 +1059,6 @@ namespace HRM.Application.Services
             }
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachQuanLyByPhongBanAsync
-        /// </summary>
         public async Task<object> LayDanhSachQuanLyByPhongBanAsync(Guid phongBanId)
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();

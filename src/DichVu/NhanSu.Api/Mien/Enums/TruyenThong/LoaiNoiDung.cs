@@ -1,6 +1,3 @@
-/// <summary>
-/// Nhiệm vụ: Định nghĩa danh mục kiểu liệt kê (Enum) cho LoaiNoiDung.
-/// </summary>
 namespace HRM.Domain.Enums
 {
     /// <summary>

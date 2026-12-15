@@ -1,6 +1,3 @@
-/// <summary>
-/// Nhiệm vụ: Định nghĩa danh mục kiểu liệt kê (Enum) cho VaiTroDuAn.
-/// </summary>
 namespace HRM.Domain.Enums
 {
     public enum VaiTroDuAn

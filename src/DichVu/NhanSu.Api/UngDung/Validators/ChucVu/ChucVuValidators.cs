@@ -1,9 +1,6 @@
 using FluentValidation;
 using HRM.Application.DTOs.ChucVu;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn ChucVuValidators trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.Validators.ChucVu
 {
     public class TaoChucVuRequestValidator : AbstractValidator<TaoChucVuRequest>

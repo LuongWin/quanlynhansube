@@ -6,9 +6,6 @@ using HRM.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-/// <summary>
-/// Nhiệm vụ: Tiếp nhận và điều hướng các yêu cầu HTTP API cho phân hệ ChucVuController.
-/// </summary>
 namespace HRM.Api.Controllers
 {
     [Route("api/chuc-vu")]

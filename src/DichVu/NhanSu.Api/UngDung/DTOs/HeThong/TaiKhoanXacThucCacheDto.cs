@@ -1,8 +1,5 @@
 using System;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn TaiKhoanXacThucCacheDto trong hệ thống HRM.
-/// </summary>
 namespace HRM.Application.DTOs.HeThong
 {
     /// <summary>

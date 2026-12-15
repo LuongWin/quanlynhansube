@@ -4,9 +4,6 @@ using HRM.Application.Interfaces.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ ThuDienTuService.
-/// </summary>
 namespace HRM.Infrastructure.Services;
 
 public class ThuDienTuService : IThuDienTuService, IEmailService
@@ -20,9 +17,6 @@ public class ThuDienTuService : IThuDienTuService, IEmailService
         _logger = logger;
     }
 
-    /// <summary>
-    /// Thực thi phương thức: GuiThuAsync
-    /// </summary>
     public async Task GuiThuAsync(string denDiaChi, string tieuDe, string noiDungHtml)
     {
         try
@@ -66,9 +60,6 @@ public class ThuDienTuService : IThuDienTuService, IEmailService
         }
     }
 
-    /// <summary>
-    /// Thực thi phương thức: SendEmailAsync
-    /// </summary>
     public Task SendEmailAsync(string to, string subject, string htmlBody) => GuiThuAsync(to, subject, htmlBody);
 }
 

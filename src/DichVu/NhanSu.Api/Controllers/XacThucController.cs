@@ -5,9 +5,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Distributed;
 
-/// <summary>
-/// Nhiệm vụ: Tiếp nhận và điều hướng các yêu cầu HTTP API cho phân hệ XacThucController.
-/// </summary>
 namespace HRM.Api.Controllers
 {
     [Route("api/xac-thuc")]
@@ -209,9 +206,6 @@ namespace HRM.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: SetTokenCookie
-        /// </summary>
         private void SetTokenCookie(string accessToken, string refreshToken, bool ghiNhoDangNhap)
         {
             var accessExpMins = int.Parse(_configuration["Jwt:AccessTokenExpirationMinutes"] ?? "15");
@@ -240,9 +234,6 @@ namespace HRM.Api.Controllers
             Response.Cookies.Append("RefreshToken", refreshToken, refreshCookieOptions);
         }
 
-        /// <summary>
-        /// Hàm tiện ích nội bộ: BamhToken
-        /// </summary>
         private string BamhToken(string token)
         {
             using var sha256 = System.Security.Cryptography.SHA256.Create();

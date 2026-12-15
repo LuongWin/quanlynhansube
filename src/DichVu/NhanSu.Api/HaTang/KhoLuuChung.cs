@@ -8,9 +8,6 @@ using HRM.Domain.Entities;
 using HRM.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi các câu lệnh truy vấn CSDL cho KhoLuuChung.
-/// </summary>
 namespace HRM.Infrastructure.Repositories;
 
 /// <summary>
@@ -185,21 +182,9 @@ public class KhoLuuChung<T> : IKhoLuuChung<T>, IKhoLuuTrungBinh<T> where T : Thu
     public Task<IReadOnlyList<T>> GetAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes) => LayDanhSachAsync(predicate, includes);
     public Task<IReadOnlyList<T>> GetAsync(Expression<Func<T, bool>> predicate, string[] includeStrings) => LayDanhSachAsync(predicate, includeStrings);
     public Task<T> AddAsync(T entity) => ThemAsync(entity);
-    /// <summary>
-    /// Thực thi phương thức: AddRangeAsync
-    /// </summary>
     public Task AddRangeAsync(IEnumerable<T> entities) => ThemNhieuAsync(entities);
-    /// <summary>
-    /// Thực thi phương thức: UpdateAsync
-    /// </summary>
     public Task UpdateAsync(T entity) => CapNhatAsync(entity);
-    /// <summary>
-    /// Thực thi phương thức: DeleteAsync
-    /// </summary>
     public Task DeleteAsync(T entity) => XoaAsync(entity);
-    /// <summary>
-    /// Thực thi phương thức: SoftDeleteAsync
-    /// </summary>
     public Task SoftDeleteAsync(T entity) => XoaMemAsync(entity);
     public Task<int> CountAsync(Expression<Func<T, bool>>? predicate = null) => DemAsync(predicate);
     #endregion

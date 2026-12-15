@@ -1,9 +1,6 @@
 using System.Collections.Generic;
 using Microsoft.IdentityModel.Tokens;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa giao diện hợp đồng (Interface) cho IQuanLyKhoaJwt.
-/// </summary>
 namespace HRM.Application.Interfaces.Services;
 
 public interface IQuanLyKhoaJwt

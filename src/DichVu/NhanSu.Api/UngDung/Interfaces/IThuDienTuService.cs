@@ -1,6 +1,3 @@
-/// <summary>
-/// Nhiệm vụ: Định nghĩa giao diện hợp đồng (Interface) cho IThuDienTuService.
-/// </summary>
 namespace HRM.Application.Interfaces.Services;
 
 public interface IThuDienTuService

@@ -8,9 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 
 using Microsoft.AspNetCore.Authorization;
 
-/// <summary>
-/// Nhiệm vụ: Tiếp nhận và điều hướng các yêu cầu HTTP API cho phân hệ HeThongController.
-/// </summary>
 namespace HRM.Api.Controllers
 {
     [ApiController]

@@ -9,9 +9,6 @@ using HRM.Application.DTOs.Excel;
 using HRM.Application.Interfaces.Services;
 using Microsoft.Extensions.Logging;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ XuatNhapExcelService.
-/// </summary>
 namespace HRM.Infrastructure.Services
 {
     /// <summary>

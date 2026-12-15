@@ -6,9 +6,6 @@ using HRM.Application.Interfaces.Caching;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn BoNhoDemRedisService trong hệ thống HRM.
-/// </summary>
 namespace HRM.Infrastructure.Caching;
 
 public class BoNhoDemRedisService : IBoNhoDemService, ICacheService
@@ -80,9 +77,6 @@ public class BoNhoDemRedisService : IBoNhoDemService, ICacheService
         }
     }
 
-    /// <summary>
-    /// Thực thi phương thức: XoaAsync
-    /// </summary>
     public async Task XoaAsync(string key)
     {
         key = "BonService_NhanSu:" + key;
@@ -96,9 +90,6 @@ public class BoNhoDemRedisService : IBoNhoDemService, ICacheService
         }
     }
 
-    /// <summary>
-    /// Thực thi phương thức: XoaTheoMauAsync
-    /// </summary>
     public async Task XoaTheoMauAsync(string pattern)
     {
         try
@@ -136,13 +127,7 @@ public class BoNhoDemRedisService : IBoNhoDemService, ICacheService
 
     public Task<T?> GetAsync<T>(string key) => LayAsync<T>(key);
     public Task SetAsync<T>(string key, T value, TimeSpan? expirationTime = null) => DatAsync<T>(key, value, expirationTime);
-    /// <summary>
-    /// Thực thi phương thức: RemoveAsync
-    /// </summary>
     public Task RemoveAsync(string key) => XoaAsync(key);
-    /// <summary>
-    /// Thực thi phương thức: RemoveByPatternAsync
-    /// </summary>
     public Task RemoveByPatternAsync(string pattern) => XoaTheoMauAsync(pattern);
     public Task<bool> ExistsAsync(string key) => TonTaiAsync(key);
 }

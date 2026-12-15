@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using HRM.Domain.Enums;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa thực thể CSDL (Entity) cho NhanVien.
-/// </summary>
 namespace HRM.Domain.Entities
 {
     public class NhanVien : ThucTheCoSo

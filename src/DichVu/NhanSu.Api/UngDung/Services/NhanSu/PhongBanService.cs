@@ -9,9 +9,6 @@ using HRM.Application.Interfaces;
 using HRM.Application.Interfaces.Services;
 using HRM.Domain.Entities;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ PhongBanService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class PhongBanService : IPhongBanService
@@ -23,9 +20,6 @@ namespace HRM.Application.Services
             _donViCongViec = donViCongViec;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachPhongBanAsync
-        /// </summary>
         public async Task<PhanTrangResponse<PhongBanResponse>> LayDanhSachPhongBanAsync(int trang = 1, int soLuong = 10, string? tuKhoa = null)
         {
             var phongBanRepo = _donViCongViec.Repository<PhongBan>();
@@ -89,9 +83,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachNhanVienCuaPhongBanAsync
-        /// </summary>
         public async Task<PhanTrangResponse<NhanVienDto>> LayDanhSachNhanVienCuaPhongBanAsync(Guid phongBanId, int trang = 1, int soLuong = 10, string? tuKhoa = null)
         {
             var phongBanRepo = _donViCongViec.Repository<PhongBan>();
@@ -148,9 +139,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ thêm mới: TaoPhongBanAsync
-        /// </summary>
         public async Task<PhongBanResponse> TaoPhongBanAsync(TaoPhongBanRequest request)
         {
             var phongBanRepo = _donViCongViec.Repository<PhongBan>();
@@ -203,9 +191,6 @@ namespace HRM.Application.Services
                    ?? new PhongBanResponse { Id = phongBanMoi.Id, MaPhongBan = phongBanMoi.MaPhongBan, TenPhongBan = phongBanMoi.TenPhongBan, MoTa = phongBanMoi.MoTa };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ cập nhật: CapNhatPhongBanAsync
-        /// </summary>
         public async Task<PhongBanResponse> CapNhatPhongBanAsync(Guid id, CapNhatPhongBanRequest request)
         {
             var phongBanRepo = _donViCongViec.Repository<PhongBan>();
@@ -252,9 +237,6 @@ namespace HRM.Application.Services
                    ?? new PhongBanResponse { Id = phongBan.Id, MaPhongBan = phongBan.MaPhongBan, TenPhongBan = phongBan.TenPhongBan, MoTa = phongBan.MoTa };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ xóa dữ liệu: XoaPhongBanAsync
-        /// </summary>
         public async Task<bool> XoaPhongBanAsync(Guid id)
         {
             var phongBanRepo = _donViCongViec.Repository<PhongBan>();

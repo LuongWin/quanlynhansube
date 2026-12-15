@@ -5,9 +5,6 @@ using HRM.Domain.Entities;
 using HRM.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
-/// <summary>
-/// Nhiệm vụ: Thành phần xử lý mã nguồn KhoiTaoDuLieu trong hệ thống HRM.
-/// </summary>
 namespace HRM.Infrastructure.Data
 {
     public static class KhoiTaoDuLieu

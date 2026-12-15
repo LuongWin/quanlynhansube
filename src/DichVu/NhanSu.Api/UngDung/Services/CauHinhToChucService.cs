@@ -8,9 +8,6 @@ using HRM.Domain.Entities;
 using HRM.Application.DTOs.HeThong;
 using HRM.Application.Constants;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ CauHinhToChucService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class CauHinhToChucService : ICauHinhToChucService
@@ -22,9 +19,6 @@ namespace HRM.Application.Services
             _donViCongViec = donViCongViec;
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: DongBoQuanLyTrucTiepAsync
-        /// </summary>
         public async Task<bool> DongBoQuanLyTrucTiepAsync()
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -82,9 +76,6 @@ namespace HRM.Application.Services
             return true;
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: PhanTichLogicVaiTroAsync
-        /// </summary>
         public async Task<List<LoiLogicToChucDto>> PhanTichLogicVaiTroAsync()
         {
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
@@ -206,9 +197,6 @@ namespace HRM.Application.Services
             return danhSachLoi;
         }
 
-        /// <summary>
-        /// Thực hiện nghiệp vụ: DongBoVaiTroAsync
-        /// </summary>
         public async Task<bool> DongBoVaiTroAsync(List<Guid> nhanVienIds)
         {
             var dsLoi = await PhanTichLogicVaiTroAsync();

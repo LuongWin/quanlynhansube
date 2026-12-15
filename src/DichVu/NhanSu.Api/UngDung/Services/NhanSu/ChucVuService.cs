@@ -8,9 +8,6 @@ using HRM.Application.Interfaces;
 using HRM.Application.Interfaces.Services;
 using HRM.Domain.Entities;
 
-/// <summary>
-/// Nhiệm vụ: Thực thi logic nghiệp vụ xử lý cho phân hệ ChucVuService.
-/// </summary>
 namespace HRM.Application.Services
 {
     public class ChucVuService : IChucVuService
@@ -22,9 +19,6 @@ namespace HRM.Application.Services
             _donViCongViec = donViCongViec;
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ lấy dữ liệu: LayDanhSachChucVuAsync
-        /// </summary>
         public async Task<PhanTrangResponse<ChucVuResponse>> LayDanhSachChucVuAsync(int trang = 1, int soLuong = 10, string? tuKhoa = null)
         {
             var chucVuRepo = _donViCongViec.Repository<ChucVu>();
@@ -94,9 +88,6 @@ namespace HRM.Application.Services
             };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ thêm mới: TaoChucVuAsync
-        /// </summary>
         public async Task<ChucVuResponse> TaoChucVuAsync(TaoChucVuRequest request)
         {
             var chucVuRepo = _donViCongViec.Repository<ChucVu>();
@@ -136,9 +127,6 @@ namespace HRM.Application.Services
                    ?? new ChucVuResponse { Id = chucVuMoi.Id, MaChucVu = chucVuMoi.MaChucVu, TenChucVu = chucVuMoi.TenChucVu };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ cập nhật: CapNhatChucVuAsync
-        /// </summary>
         public async Task<ChucVuResponse> CapNhatChucVuAsync(Guid id, CapNhatChucVuRequest request)
         {
             var chucVuRepo = _donViCongViec.Repository<ChucVu>();
@@ -172,9 +160,6 @@ namespace HRM.Application.Services
                    ?? new ChucVuResponse { Id = chucVu.Id, MaChucVu = chucVu.MaChucVu, TenChucVu = chucVu.TenChucVu };
         }
 
-        /// <summary>
-        /// Xử lý nghiệp vụ xóa dữ liệu: XoaChucVuAsync
-        /// </summary>
         public async Task<bool> XoaChucVuAsync(Guid id)
         {
             var chucVuRepo = _donViCongViec.Repository<ChucVu>();

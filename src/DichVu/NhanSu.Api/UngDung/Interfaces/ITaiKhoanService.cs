@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using HRM.Application.DTOs.TaiKhoan;
 
-/// <summary>
-/// Nhiệm vụ: Định nghĩa giao diện hợp đồng (Interface) cho ITaiKhoanService.
-/// </summary>
 namespace HRM.Application.Interfaces.Services
 {
     public interface ITaiKhoanService

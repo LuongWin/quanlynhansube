@@ -3,11 +3,24 @@ using System;
 
 namespace HRM.Application.DTOs.PhongBan
 {
+    public sealed record DanhMucPhongBanResponse(Guid Id, string MaPhongBan, string TenPhongBan);
+    public sealed record UngVienTruongPhongResponse(Guid Id, string MaNhanVien, string HoTen);
+
 public class CapNhatPhongBanRequest
     {
         public string TenPhongBan { get; set; } = string.Empty;
         public string? MoTa { get; set; }
-        public Guid? TruongPhongId { get; set; }
+
+        // Phân biệt bỏ qua trường khi sửa thông tin với gửi null để bỏ phân công.
+        private Guid? truongPhongId;
+        public Guid? TruongPhongId
+        {
+            get => truongPhongId;
+            set { truongPhongId = value; CoGuiTruongPhong = true; }
+        }
+
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool CoGuiTruongPhong { get; private set; }
     }
 
 public class GuiThongBaoPhongBanRequest

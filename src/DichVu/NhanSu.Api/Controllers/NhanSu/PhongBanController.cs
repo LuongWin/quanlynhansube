@@ -1,5 +1,8 @@
 using System;
 using System.Threading.Tasks;
+using FluentValidation;
+using HRM.Api.BaoMat;
+using HRM.Domain.Enums;
 using HRM.Application.Constants;
 using HRM.Application.DTOs.PhongBan;
 using HRM.Application.Interfaces.Services;
@@ -20,7 +23,19 @@ namespace HRM.Api.Controllers
             _phongBanService = phongBanService;
         }
 
+        [HttpGet("danh-muc"), Authorize(Policy = YeuCauTaiKhoan.DANG_HOAT_DONG)]
+        [ProducesResponseType(typeof(DanhMucPhongBanResponse[]), 200)]
+        public async Task<IActionResult> LayDanhMucAsync(CancellationToken huy) =>
+            Ok(await _phongBanService.LayDanhMucAsync(huy));
+
+        [HttpGet("ung-vien-truong-phong")]
+        [ProducesResponseType(typeof(UngVienTruongPhongResponse[]), 200)]
+        [YeuCauQuyen(DanhMucChucNang.PHONG_BAN, HoatDong.PhanCongTruongPhong)]
+        public async Task<IActionResult> LayUngVienTruongPhongAsync([FromQuery] Guid? phongBanId, CancellationToken huy) =>
+            Ok(await _phongBanService.LayUngVienTruongPhongAsync(phongBanId, huy));
+
         [HttpGet]
+        [YeuCauQuyen(DanhMucChucNang.PHONG_BAN, HoatDong.Xem)]
         public async Task<IActionResult> LayDanhSach([FromQuery] int trang = 1, [FromQuery] int soLuong = 10, [FromQuery] string? tuKhoa = null)
         {
             var result = await _phongBanService.LayDanhSachPhongBanAsync(trang, soLuong, tuKhoa);
@@ -28,6 +43,7 @@ namespace HRM.Api.Controllers
         }
 
         [HttpGet("{id:guid}")]
+        [YeuCauQuyen(DanhMucChucNang.PHONG_BAN, HoatDong.Xem)]
         public async Task<IActionResult> LayTheoId(Guid id)
         {
             var result = await _phongBanService.LayPhongBanTheoIdAsync(id);
@@ -39,6 +55,7 @@ namespace HRM.Api.Controllers
         }
 
         [HttpGet("{id:guid}/nhan-vien")]
+        [YeuCauQuyen(DanhMucChucNang.PHONG_BAN, HoatDong.XemNhanSu)]
         public async Task<IActionResult> LayDanhSachNhanVien(Guid id, [FromQuery] int trang = 1, [FromQuery] int soLuong = 10, [FromQuery] string? tuKhoa = null)
         {
             try
@@ -53,23 +70,29 @@ namespace HRM.Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = RoleConstants.ALL_ADMIN)]
-        public async Task<IActionResult> TaoMoi([FromBody] TaoPhongBanRequest request)
+        [YeuCauQuyen(DanhMucChucNang.PHONG_BAN, HoatDong.Them)]
+        public async Task<IActionResult> TaoMoi([FromBody] TaoPhongBanRequest request,
+            [FromServices] IValidator<TaoPhongBanRequest> kiemTra)
         {
+            var hopLe = await kiemTra.ValidateAsync(request, HttpContext.RequestAborted);
+            if (!hopLe.IsValid) return BadRequest(new { message = hopLe.Errors[0].ErrorMessage });
             var result = await _phongBanService.TaoPhongBanAsync(request);
             return CreatedAtAction(nameof(LayTheoId), new { id = result.Id }, result);
         }
 
         [HttpPut("{id:guid}")]
-        [Authorize(Roles = RoleConstants.ALL_ADMIN)]
-        public async Task<IActionResult> CapNhat(Guid id, [FromBody] CapNhatPhongBanRequest request)
+        [YeuCauQuyen(DanhMucChucNang.PHONG_BAN, HoatDong.Sua)]
+        public async Task<IActionResult> CapNhat(Guid id, [FromBody] CapNhatPhongBanRequest request,
+            [FromServices] IValidator<CapNhatPhongBanRequest> kiemTra)
         {
+            var hopLe = await kiemTra.ValidateAsync(request, HttpContext.RequestAborted);
+            if (!hopLe.IsValid) return BadRequest(new { message = hopLe.Errors[0].ErrorMessage });
             var result = await _phongBanService.CapNhatPhongBanAsync(id, request);
             return Ok(result);
         }
 
         [HttpDelete("{id:guid}")]
-        [Authorize(Roles = RoleConstants.ALL_ADMIN)]
+        [YeuCauQuyen(DanhMucChucNang.PHONG_BAN, HoatDong.Xoa)]
         public async Task<IActionResult> Xoa(Guid id)
         {
             await _phongBanService.XoaPhongBanAsync(id);

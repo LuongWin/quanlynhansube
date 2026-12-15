@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using HRM.Application.Constants;
 using HRM.Application.DTOs.TaiKhoan;
+using HRM.Application.Exceptions;
 using HRM.Application.Interfaces;
 using HRM.Application.Interfaces.Caching;
 using HRM.Application.Interfaces.Services;
@@ -19,12 +20,15 @@ namespace HRM.Application.Services
         private readonly IDonViCongViec _donViCongViec;
         private readonly ICacheService _cacheService;
         private readonly IPublishEndpoint _phatSuKien;
+        private readonly DongBoQuyenDuAnService? _dongBoQuyen;
 
-        public TaiKhoanService(IDonViCongViec donViCongViec, ICacheService cacheService, IPublishEndpoint phatSuKien)
+        public TaiKhoanService(IDonViCongViec donViCongViec, ICacheService cacheService,
+            IPublishEndpoint phatSuKien, DongBoQuyenDuAnService? dongBoQuyen = null)
         {
             _donViCongViec = donViCongViec;
             _cacheService = cacheService;
             _phatSuKien = phatSuKien;
+            _dongBoQuyen = dongBoQuyen;
         }
 
         public async Task<TaoTaiKhoanResponse> TaoTaiKhoanAsync(TaoTaiKhoanRequest request, string currentUserRole)
@@ -44,12 +48,12 @@ namespace HRM.Application.Services
 
             if (existings.Any(x => x.TenDangNhap == request.TenDangNhap))
             {
-                throw new Exception("Tên đăng nhập đã tồn tại.");
+                throw new LoiNghiepVuException(409, "Tên đăng nhập đã tồn tại.");
             }
 
             if (existings.Any(x => x.Email == request.Email))
             {
-                throw new Exception("Email đã được sử dụng.");
+                throw new LoiNghiepVuException(409, "Email đã được sử dụng.");
             }
 
             // 2. Kiểm tra độ phức tạp và Hash mật khẩu bằng BCrypt
@@ -84,6 +88,11 @@ namespace HRM.Application.Services
 
             // Tạo Nhân viên liên kết và lưu cùng tài khoản/outbox trong một lần SaveChanges.
             await TaoNhanVienAsync(taiKhoanMoi.Id, request);
+            if (_dongBoQuyen != null)
+            {
+                await _dongBoQuyen.PhatSuKienThayDoiAsync("TaoTaiKhoan");
+                await _donViCongViec.SaveChangesAsync();
+            }
 
             return new TaoTaiKhoanResponse
             {
@@ -104,7 +113,7 @@ namespace HRM.Application.Services
             var taiKhoan = taiKhoans.FirstOrDefault();
             if (taiKhoan == null || taiKhoan.DaXoa)
             {
-                throw new Exception("Tài khoản không tồn tại hoặc đã bị xóa.");
+                throw new LoiNghiepVuException(404, "Tài khoản không tồn tại hoặc đã bị xóa.");
             }
 
             var vaiTros = await vaiTroRepo.GetAllAsync();
@@ -187,7 +196,14 @@ namespace HRM.Application.Services
             var taiKhoan = taiKhoans.FirstOrDefault();
             if (taiKhoan == null || taiKhoan.DaXoa)
             {
-                throw new Exception("Tài khoản không tồn tại hoặc đã bị xóa.");
+                throw new LoiNghiepVuException(404, "Tài khoản không tồn tại hoặc đã bị xóa.");
+            }
+
+            if (taiKhoan.LaAdminGoc && request.VaiTroIds?.Count > 0)
+            {
+                var admin = await vaiTroRepo.GetAsync(v => v.MaVaiTro == "ADMIN" && !v.DaXoa);
+                if (!admin.Any(v => request.VaiTroIds.Contains(v.Id)))
+                    throw new LoiNghiepVuException(409, "Không được hạ quyền Admin gốc.");
             }
 
             // Kiểm tra Email trùng lặp
@@ -196,7 +212,7 @@ namespace HRM.Application.Services
                 var existingEmail = await taiKhoanRepo.GetAsync(tk => tk.Email == request.Email && tk.Id != taiKhoanId);
                 if (existingEmail.Any())
                 {
-                    throw new Exception("Email đã được sử dụng bởi tài khoản khác.");
+                    throw new LoiNghiepVuException(409, "Email đã được sử dụng bởi tài khoản khác.");
                 }
             }
 
@@ -205,7 +221,7 @@ namespace HRM.Application.Services
             taiKhoan.NgayCapNhat = DateTime.UtcNow;
 
             // Cập nhật vai trò
-            if (request.VaiTroIds != null && request.VaiTroIds.Any())
+            if (!taiKhoan.LaAdminGoc && request.VaiTroIds != null && request.VaiTroIds.Any())
             {
                 taiKhoan.TaiKhoan_VaiTros.Clear();
                 await XuLyVaiTro(taiKhoan, request.VaiTroIds, vaiTroRepo, currentUserRole);
@@ -213,6 +229,11 @@ namespace HRM.Application.Services
 
             await taiKhoanRepo.UpdateAsync(taiKhoan);
             await _donViCongViec.SaveChangesAsync();
+            if (_dongBoQuyen != null)
+            {
+                await _dongBoQuyen.PhatSuKienThayDoiAsync("SuaTaiKhoan");
+                await _donViCongViec.SaveChangesAsync();
+            }
 
             // Xóa cache xác thực tài khoản để cập nhật quyền mới
             await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
@@ -241,10 +262,12 @@ namespace HRM.Application.Services
             var taiKhoan = await taiKhoanRepo.GetByIdAsync(taiKhoanId);
             if (taiKhoan == null)
             {
-                throw new Exception("Tài khoản không tồn tại.");
+                throw new LoiNghiepVuException(404, "Tài khoản không tồn tại.");
             }
 
             // Xóa hồ sơ nhân viên tương ứng nếu có
+            if (taiKhoan.LaAdminGoc)
+                throw new LoiNghiepVuException(409, "Không được xóa tài khoản Admin gốc.");
             var nhanViens = await nhanVienRepo.GetAsync(nv => nv.TaiKhoanId == taiKhoanId);
             foreach (var nv in nhanViens)
             {
@@ -254,6 +277,11 @@ namespace HRM.Application.Services
             // Xóa vĩnh viễn tài khoản khỏi DB
             await taiKhoanRepo.DeleteAsync(taiKhoan);
             await _donViCongViec.SaveChangesAsync();
+            if (_dongBoQuyen != null)
+            {
+                await _dongBoQuyen.PhatSuKienThayDoiAsync("XoaTaiKhoan");
+                await _donViCongViec.SaveChangesAsync();
+            }
 
             // Xóa cache Redis
             await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
@@ -274,12 +302,12 @@ namespace HRM.Application.Services
             var taiKhoan = await taiKhoanRepo.GetByIdAsync(taiKhoanId);
             if (taiKhoan == null || taiKhoan.DaXoa)
             {
-                throw new Exception("Tài khoản không tồn tại hoặc đã bị xóa.");
+                throw new LoiNghiepVuException(404, "Tài khoản không tồn tại hoặc đã bị xóa.");
             }
 
             if (!BCrypt.Net.BCrypt.Verify(request.MatKhauCu, taiKhoan.MatKhauHash))
             {
-                throw new Exception("Mật khẩu cũ không chính xác.");
+                throw new LoiNghiepVuException(400, "Mật khẩu cũ không chính xác.");
             }
 
             // 2. Kiểm tra độ phức tạp mật khẩu
@@ -293,6 +321,11 @@ namespace HRM.Application.Services
 
             await taiKhoanRepo.UpdateAsync(taiKhoan);
             await _donViCongViec.SaveChangesAsync();
+            if (_dongBoQuyen != null)
+            {
+                await _dongBoQuyen.PhatSuKienThayDoiAsync("SuaTaiKhoan");
+                await _donViCongViec.SaveChangesAsync();
+            }
 
             // Xóa cache xác thực tài khoản
             await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
@@ -319,7 +352,7 @@ namespace HRM.Application.Services
             var taiKhoan = await taiKhoanRepo.GetByIdAsync(taiKhoanId);
             if (taiKhoan == null || taiKhoan.DaXoa)
             {
-                throw new Exception("Tài khoản không tồn tại hoặc đã bị xóa.");
+                throw new LoiNghiepVuException(404, "Tài khoản không tồn tại hoặc đã bị xóa.");
             }
 
             PasswordHelper.KiemTraDoPhucTap(newPassword);
@@ -331,6 +364,11 @@ namespace HRM.Application.Services
 
             await taiKhoanRepo.UpdateAsync(taiKhoan);
             await _donViCongViec.SaveChangesAsync();
+            if (_dongBoQuyen != null)
+            {
+                await _dongBoQuyen.PhatSuKienThayDoiAsync("SuaTaiKhoan");
+                await _donViCongViec.SaveChangesAsync();
+            }
 
             // Xóa cache xác thực tài khoản
             await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
@@ -352,7 +390,7 @@ namespace HRM.Application.Services
                 var vaiTro = await vaiTroRepo.GetByIdAsync(vaiTroId);
                 if (vaiTro == null)
                 {
-                    throw new Exception($"Không tìm thấy vai trò với ID: {vaiTroId}");
+                    throw new LoiNghiepVuException(404, $"Không tìm thấy vai trò với ID: {vaiTroId}");
                 }
 
                 bool isManager = KiemTraQuyenQuanLy(currentUserRole);

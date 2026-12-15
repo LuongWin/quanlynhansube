@@ -2,22 +2,54 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using HRM.Application.Constants;
 using HRM.Application.DTOs.Chung;
 using HRM.Application.DTOs.PhongBan;
+using HRM.Application.Exceptions;
 using HRM.Application.DTOs.NhanVien;
 using HRM.Application.Interfaces;
 using HRM.Application.Interfaces.Services;
 using HRM.Domain.Entities;
+using HRM.Domain.Enums;
+using HRM.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Application.Services
 {
     public class PhongBanService : IPhongBanService
     {
         private readonly IDonViCongViec _donViCongViec;
+        private readonly ApplicationDbContext _duLieu;
+        private readonly IPhanQuyenService _phanQuyen;
+        private readonly DongBoQuyenDuAnService? _dongBoQuyen;
 
-        public PhongBanService(IDonViCongViec donViCongViec)
+        public PhongBanService(IDonViCongViec donViCongViec, ApplicationDbContext duLieu,
+            IPhanQuyenService phanQuyen, DongBoQuyenDuAnService? dongBoQuyen = null)
         {
             _donViCongViec = donViCongViec;
+            _duLieu = duLieu;
+            _phanQuyen = phanQuyen;
+            _dongBoQuyen = dongBoQuyen;
+        }
+
+        public async Task<IReadOnlyList<DanhMucPhongBanResponse>> LayDanhMucAsync(CancellationToken huy) =>
+            await _duLieu.PhongBan.AsNoTracking().Where(p => !p.DaXoa).OrderBy(p => p.TenPhongBan)
+                .Select(p => new DanhMucPhongBanResponse(p.Id, p.MaPhongBan, p.TenPhongBan)).ToListAsync(huy);
+
+        private static IQueryable<NhanVien> UngVienHopLe(IQueryable<NhanVien> nhanVien) => nhanVien.AsNoTracking()
+            .Where(n => !n.DaXoa && n.TrangThaiLamViec != TrangThaiLamViec.DaNghi &&
+                !n.TaiKhoan!.DaXoa && n.TaiKhoan.TrangThai);
+
+        public async Task<IReadOnlyList<UngVienTruongPhongResponse>> LayUngVienTruongPhongAsync(
+            Guid? phongBanId, CancellationToken huy)
+        {
+            if (phongBanId.HasValue && !await _duLieu.PhongBan.AnyAsync(p => p.Id == phongBanId && !p.DaXoa, huy))
+                throw new LoiNghiepVuException(404, "Không tìm thấy phòng ban.");
+
+            // Khi sửa, giữ ứng viên đang phụ trách chính phòng được chọn.
+            return await UngVienHopLe(_duLieu.NhanVien).Where(n => !n.QuanLyPhongBans.Any(p => !p.DaXoa && p.Id != phongBanId))
+                .OrderBy(n => n.HoTen).ThenBy(n => n.MaNhanVien)
+                .Select(n => new UngVienTruongPhongResponse(n.Id, n.MaNhanVien, n.HoTen)).ToListAsync(huy);
         }
 
         public async Task<PhanTrangResponse<PhongBanResponse>> LayDanhSachPhongBanAsync(int trang = 1, int soLuong = 10, string? tuKhoa = null)
@@ -83,8 +115,16 @@ namespace HRM.Application.Services
             };
         }
 
+        private async Task KiemTraPhamViNhanSuAsync(Guid phongBanId)
+        {
+            var phamVi = await _phanQuyen.LayPhamViNhanSuAsync();
+            if (!phamVi.ToanBo && !phamVi.PhongBanIds.Contains(phongBanId))
+                throw new LoiNghiepVuException(403, "Bạn không được xem nhân sự của phòng ban này.");
+        }
+
         public async Task<PhanTrangResponse<NhanVienDto>> LayDanhSachNhanVienCuaPhongBanAsync(Guid phongBanId, int trang = 1, int soLuong = 10, string? tuKhoa = null)
         {
+            await KiemTraPhamViNhanSuAsync(phongBanId);
             var phongBanRepo = _donViCongViec.Repository<PhongBan>();
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
             var chucVuRepo = _donViCongViec.Repository<ChucVu>();
@@ -139,8 +179,36 @@ namespace HRM.Application.Services
             };
         }
 
+        private async Task KiemTraQuyenPhanCongAsync()
+        {
+            if (!await _phanQuyen.CoQuyenAsync(DanhMucChucNang.PHONG_BAN, HoatDong.PhanCongTruongPhong))
+                throw new LoiNghiepVuException(403, "Bạn không được thay đổi phân công trưởng phòng.");
+        }
+
+        private async Task KiemTraUngVienAsync(Guid nhanVienId, Guid? phongBanId)
+        {
+            // Khóa cùng ứng viên cho tới khi lưu xong để hai phòng không cùng phân công một người.
+            var ungVien = _duLieu.NhanVien.FromSqlInterpolated(
+                $"SELECT * FROM [NhanVien] WITH (UPDLOCK, HOLDLOCK) WHERE [Id] = {nhanVienId}");
+            if (!await UngVienHopLe(ungVien).AnyAsync())
+                throw new LoiNghiepVuException(404, "Không tìm thấy nhân viên hợp lệ để làm trưởng phòng.");
+            var phongKhac = await _duLieu.PhongBan.Where(p => !p.DaXoa && p.Id != phongBanId &&
+                p.TruongPhongId == nhanVienId).Select(p => p.TenPhongBan).FirstOrDefaultAsync();
+            if (phongKhac != null)
+                throw new LoiNghiepVuException(409, $"Nhân viên này đang là trưởng phòng của phòng ban '{phongKhac}'. Mỗi người chỉ được quản lý 1 phòng ban.");
+        }
+
+        private async Task<PhongBan> LayDeSuaAsync(Guid id) =>
+            await _duLieu.PhongBan.FromSqlInterpolated(
+                $"SELECT * FROM [PhongBan] WITH (UPDLOCK, HOLDLOCK) WHERE [Id] = {id}")
+                .SingleOrDefaultAsync(p => !p.DaXoa)
+            ?? throw new LoiNghiepVuException(404, $"Không tìm thấy phòng ban với ID: {id}");
+
         public async Task<PhongBanResponse> TaoPhongBanAsync(TaoPhongBanRequest request)
         {
+            if (request.TruongPhongId.HasValue)
+                await KiemTraQuyenPhanCongAsync();
+            await using var giaoDich = await _duLieu.Database.BeginTransactionAsync();
             var phongBanRepo = _donViCongViec.Repository<PhongBan>();
 
             // 1. Kiểm tra trùng Mã phòng ban hoặc Tên phòng ban
@@ -150,27 +218,16 @@ namespace HRM.Application.Services
 
             if (existings.Any(x => x.MaPhongBan.Equals(request.MaPhongBan, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new Exception($"Mã phòng ban '{request.MaPhongBan}' đã tồn tại.");
+                throw new LoiNghiepVuException(409, $"Mã phòng ban '{request.MaPhongBan}' đã tồn tại.");
             }
 
             if (existings.Any(x => x.TenPhongBan.Equals(request.TenPhongBan, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new Exception($"Tên phòng ban '{request.TenPhongBan}' đã tồn tại.");
+                throw new LoiNghiepVuException(409, $"Tên phòng ban '{request.TenPhongBan}' đã tồn tại.");
             }
 
-            // Kiểm tra tính hợp lệ của TruongPhongId
             if (request.TruongPhongId.HasValue)
-            {
-                var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
-                var nv = await nhanVienRepo.GetByIdAsync(request.TruongPhongId.Value);
-                if (nv == null || nv.DaXoa) throw new Exception("Nhân viên được chọn làm trưởng phòng không tồn tại.");
-
-                var existPb = await phongBanRepo.GetAsync(p => p.TruongPhongId == request.TruongPhongId.Value && !p.DaXoa);
-                if (existPb.Any())
-                {
-                    throw new Exception($"Nhân viên này đang là trưởng phòng của phòng ban '{existPb.First().TenPhongBan}'. Mỗi người chỉ được quản lý 1 phòng ban.");
-                }
-            }
+                await KiemTraUngVienAsync(request.TruongPhongId.Value, null);
 
             // 2. Tạo Entity mới
             var phongBanMoi = new PhongBan
@@ -184,8 +241,14 @@ namespace HRM.Application.Services
                 DaXoa = false
             };
 
-            await phongBanRepo.AddAsync(phongBanMoi);
+            _duLieu.PhongBan.Add(phongBanMoi);
             await _donViCongViec.SaveChangesAsync();
+            if (_dongBoQuyen != null && phongBanMoi.TruongPhongId.HasValue)
+            {
+                await _dongBoQuyen.PhatSuKienThayDoiAsync("TaoPhongBan");
+                await _donViCongViec.SaveChangesAsync();
+            }
+            await giaoDich.CommitAsync();
 
             return await LayPhongBanTheoIdAsync(phongBanMoi.Id)
                    ?? new PhongBanResponse { Id = phongBanMoi.Id, MaPhongBan = phongBanMoi.MaPhongBan, TenPhongBan = phongBanMoi.TenPhongBan, MoTa = phongBanMoi.MoTa };
@@ -193,13 +256,12 @@ namespace HRM.Application.Services
 
         public async Task<PhongBanResponse> CapNhatPhongBanAsync(Guid id, CapNhatPhongBanRequest request)
         {
+            await using var giaoDich = await _duLieu.Database.BeginTransactionAsync();
             var phongBanRepo = _donViCongViec.Repository<PhongBan>();
-            var phongBan = await phongBanRepo.GetByIdAsync(id);
-
-            if (phongBan == null || phongBan.DaXoa)
-            {
-                throw new Exception($"Không tìm thấy phòng ban với ID: {id}");
-            }
+            var phongBan = await LayDeSuaAsync(id);
+            var doiTruongPhong = request.CoGuiTruongPhong && request.TruongPhongId != phongBan.TruongPhongId;
+            if (doiTruongPhong)
+                await KiemTraQuyenPhanCongAsync();
 
             // Kiểm tra trùng tên phòng ban với phòng ban khác
             var duplicateTen = await phongBanRepo.GetAsync(
@@ -208,30 +270,25 @@ namespace HRM.Application.Services
 
             if (duplicateTen.Any())
             {
-                throw new Exception($"Tên phòng ban '{request.TenPhongBan}' đã trùng với phòng ban khác.");
+                throw new LoiNghiepVuException(409, $"Tên phòng ban '{request.TenPhongBan}' đã trùng với phòng ban khác.");
             }
 
-            // Kiểm tra tính hợp lệ của TruongPhongId
-            if (request.TruongPhongId.HasValue && request.TruongPhongId != phongBan.TruongPhongId)
-            {
-                var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
-                var nv = await nhanVienRepo.GetByIdAsync(request.TruongPhongId.Value);
-                if (nv == null || nv.DaXoa) throw new Exception("Nhân viên được chọn làm trưởng phòng không tồn tại.");
-
-                var existPb = await phongBanRepo.GetAsync(p => p.Id != id && p.TruongPhongId == request.TruongPhongId.Value && !p.DaXoa);
-                if (existPb.Any())
-                {
-                    throw new Exception($"Nhân viên này đang là trưởng phòng của phòng ban '{existPb.First().TenPhongBan}'. Mỗi người chỉ được quản lý 1 phòng ban.");
-                }
-            }
+            if (doiTruongPhong && request.TruongPhongId.HasValue)
+                await KiemTraUngVienAsync(request.TruongPhongId.Value, id);
 
             phongBan.TenPhongBan = request.TenPhongBan.Trim();
             phongBan.MoTa = request.MoTa?.Trim();
-            phongBan.TruongPhongId = request.TruongPhongId;
+            if (doiTruongPhong)
+                phongBan.TruongPhongId = request.TruongPhongId;
             phongBan.NgayCapNhat = DateTime.UtcNow;
 
-            await phongBanRepo.UpdateAsync(phongBan);
             await _donViCongViec.SaveChangesAsync();
+            if (_dongBoQuyen != null && doiTruongPhong)
+            {
+                await _dongBoQuyen.PhatSuKienThayDoiAsync("CapNhatTruongPhong");
+                await _donViCongViec.SaveChangesAsync();
+            }
+            await giaoDich.CommitAsync();
 
             return await LayPhongBanTheoIdAsync(id)
                    ?? new PhongBanResponse { Id = phongBan.Id, MaPhongBan = phongBan.MaPhongBan, TenPhongBan = phongBan.TenPhongBan, MoTa = phongBan.MoTa };
@@ -239,20 +296,15 @@ namespace HRM.Application.Services
 
         public async Task<bool> XoaPhongBanAsync(Guid id)
         {
-            var phongBanRepo = _donViCongViec.Repository<PhongBan>();
+            await using var giaoDich = await _duLieu.Database.BeginTransactionAsync();
             var nhanVienRepo = _donViCongViec.Repository<NhanVien>();
-
-            var phongBan = await phongBanRepo.GetByIdAsync(id);
-            if (phongBan == null || phongBan.DaXoa)
-            {
-                throw new Exception($"Không tìm thấy phòng ban với ID: {id}");
-            }
+            var phongBan = await LayDeSuaAsync(id);
 
             // RÀNG BUỘC TOÀN VẸN: Kiểm tra xem có nhân viên nào đang thuộc phòng ban này không
             var nhanViensInPhong = await nhanVienRepo.GetAsync(x => !x.DaXoa && x.PhongBanId == id);
             if (nhanViensInPhong.Any())
             {
-                throw new Exception($"Không thể xóa phòng ban '{phongBan.TenPhongBan}' vì đang có {nhanViensInPhong.Count()} nhân viên thuộc phòng ban này.");
+                throw new LoiNghiepVuException(409, $"Không thể xóa phòng ban '{phongBan.TenPhongBan}' vì đang có {nhanViensInPhong.Count()} nhân viên thuộc phòng ban này.");
             }
 
             // Thực hiện Xóa mềm (Soft Delete)
@@ -260,8 +312,13 @@ namespace HRM.Application.Services
             phongBan.DaXoa = true;
             phongBan.NgayCapNhat = DateTime.UtcNow;
 
-            await phongBanRepo.UpdateAsync(phongBan);
             await _donViCongViec.SaveChangesAsync();
+            if (_dongBoQuyen != null)
+            {
+                await _dongBoQuyen.PhatSuKienThayDoiAsync("XoaPhongBan");
+                await _donViCongViec.SaveChangesAsync();
+            }
+            await giaoDich.CommitAsync();
             return true;
         }
     }

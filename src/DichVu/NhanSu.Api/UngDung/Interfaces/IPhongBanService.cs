@@ -8,6 +8,8 @@ namespace HRM.Application.Interfaces.Services
 {
     public interface IPhongBanService
     {
+        Task<IReadOnlyList<DanhMucPhongBanResponse>> LayDanhMucAsync(CancellationToken huy);
+        Task<IReadOnlyList<UngVienTruongPhongResponse>> LayUngVienTruongPhongAsync(Guid? phongBanId, CancellationToken huy);
         Task<PhanTrangResponse<PhongBanResponse>> LayDanhSachPhongBanAsync(int trang = 1, int soLuong = 10, string? tuKhoa = null);
         Task<PhongBanResponse?> LayPhongBanTheoIdAsync(Guid id);
         Task<PhanTrangResponse<NhanVienDto>> LayDanhSachNhanVienCuaPhongBanAsync(Guid phongBanId, int trang = 1, int soLuong = 10, string? tuKhoa = null);

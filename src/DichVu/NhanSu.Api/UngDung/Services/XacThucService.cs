@@ -45,10 +45,14 @@ namespace HRM.Application.Services
         {
             var loginIdentifier = request.TenDangNhap?.Trim() ?? string.Empty;
             var safeIdentifier = loginIdentifier.ToLowerInvariant();
+            // Đọc dấu hiệu cố định từ DB để khóa Redis cũ không chặn quản trị gốc.
+            var dsGoc = await _donViCongViec.Repository<TaiKhoan>().GetAsync(t =>
+                t.LaAdminGoc && !t.DaXoa && (t.TenDangNhap == loginIdentifier || t.Email == loginIdentifier));
+            var laAdminGoc = dsGoc.Any();
 
             // BƯỚC 1: KIỂM TRA KHÓA BRUTE-FORCE TRÊN REDIS RAM (Độ trễ < 0.2ms, không chạm SQL Server)
             var rateLimitKey = $"login_lock:{safeIdentifier}";
-            if (await _cacheService.TonTaiAsync(rateLimitKey))
+            if (!laAdminGoc && await _cacheService.TonTaiAsync(rateLimitKey))
             {
                 throw new Exception("Tài khoản đang bị khóa tạm thời do đăng nhập sai nhiều lần. Vui lòng thử lại sau 15 phút.");
             }
@@ -67,13 +71,13 @@ namespace HRM.Application.Services
                 throw new Exception("Tên đăng nhập hoặc mật khẩu không chính xác.");
             }
 
-            if (taiKhoan.ThoiGianKhoa.HasValue && taiKhoan.ThoiGianKhoa.Value > DateTime.UtcNow)
+            if (!laAdminGoc && taiKhoan.ThoiGianKhoa.HasValue && taiKhoan.ThoiGianKhoa.Value > DateTime.UtcNow)
             {
                 await _cacheService.LuuAsync(rateLimitKey, "1", TimeSpan.FromMinutes(15));
                 throw new Exception("Tài khoản đang bị khóa tạm thời do đăng nhập sai nhiều lần. Vui lòng thử lại sau.");
             }
 
-            if (!taiKhoan.TrangThai)
+            if (!laAdminGoc && !taiKhoan.TrangThai)
             {
                 throw new Exception("Tài khoản đã bị vô hiệu hóa bởi Quản trị viên.");
             }
@@ -81,6 +85,8 @@ namespace HRM.Application.Services
             // BƯỚC 3: KIỂM TRA MẬT KHẨU BCRYPT
             if (!BCrypt.Net.BCrypt.Verify(request.MatKhau, taiKhoan.MatKhauHash))
             {
+                if (laAdminGoc)
+                    throw new Exception("Tên đăng nhập hoặc mật khẩu không chính xác.");
                 // Tăng số lần đăng nhập sai trên Redis
                 var failCount = await _cacheService.TangGiaTriAsync($"login_fail:{safeIdentifier}", TimeSpan.FromMinutes(15));
                 if (failCount >= 5)

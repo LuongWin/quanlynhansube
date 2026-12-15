@@ -9,6 +9,13 @@ try {
     foreach($ten in @('NhanSu','NghiPhep','DuAn','ThongBao')) {
         $matKhau=$biMat.DichVu[$ten].Migration
         $env:ConnectionStrings__Migration="Server=127.0.0.1,14335;Database=NhanSuMoi$ten;User Id=migration_$ten;Password=$matKhau;TrustServerCertificate=True;Encrypt=False"
+        $tepCauHinh=Join-Path $gocDuAn "src/DichVu/$ten.Api/appsettings.Development.json"
+        $cauHinh=Get-Content -Raw $tepCauHinh | ConvertFrom-Json
+        if ($cauHinh.ConnectionStrings.Migration) {
+            $env:ConnectionStrings__Migration=$cauHinh.ConnectionStrings.Migration
+        } elseif ($cauHinh.ConnectionStrings.DefaultConnection -match 'Integrated Security=True') {
+            $env:ConnectionStrings__Migration=$cauHinh.ConnectionStrings.DefaultConnection
+        }
         Push-Location (Join-Path $gocDuAn "src/DichVu/$ten.Api")
         try {
             dotnet run --no-build --launch-profile http -- --khoi-tao-db

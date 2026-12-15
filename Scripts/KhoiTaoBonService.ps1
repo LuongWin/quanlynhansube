@@ -1,8 +1,9 @@
-<# .SYNOPSIS Tạo bốn database và cấu hình riêng; không đổi dữ liệu database nền. #>
+﻿<# .SYNOPSIS Tạo bốn database và cấu hình riêng; không đổi dữ liệu database nền. #>
 [CmdletBinding()]
 param([switch]$ChiTaoCauHinh)
 $ErrorActionPreference = 'Stop'
 $gocDuAn = Split-Path -Parent $PSScriptRoot
+$dungSqlWindows = Test-Path (Join-Path $gocDuAn 'KiemTraChay/ChuyenSqlWindows/DaChuyen.json')
 $thuMucLocal = Join-Path $gocDuAn 'KiemTraChay/BonService'
 New-Item -ItemType Directory -Path $thuMucLocal -Force | Out-Null
 $tepBiMat = Join-Path $thuMucLocal 'CauHinh.json'
@@ -36,7 +37,10 @@ $lenhSql = [Collections.Generic.List[string]]::new()
 $lenhSql.Add('USE master;')
 $lenhSql.Add('GO')
 $envDocker = [Collections.Generic.List[string]]::new()
-$envDocker.AddRange([string[]](Get-Content (Join-Path $gocDuAn '.env')))
+$cacDongEnvGoc = @(Get-Content (Join-Path $gocDuAn '.env') | Where-Object {
+    $_ -match '^(MAT_KHAU_SQL|MAT_KHAU_REDIS|MAT_KHAU_RABBITMQ)='
+})
+$envDocker.AddRange([string[]]$cacDongEnvGoc)
 $envDocker.Add("KHOA_JWT_BON_SERVICE=$($biMat.Jwt)")
 $envDocker.Add("KHOA_MA_HOA_BON_SERVICE=$($nen.Security.EncryptionKey)")
 $envDocker.Add("KHOA_NOI_BO_NGHI_PHEP=$($biMat.KhoaNoiBoNghiPhep)")
@@ -61,8 +65,9 @@ foreach ($ten in @('NhanSu','NghiPhep','DuAn','ThongBao')) {
     $lenhSql.Add('GO')
     $lenhSql.Add('USE master;')
     $lenhSql.Add('GO')
+    $ketNoiSql = if ($dungSqlWindows) { "Server=.;Database=$database;Integrated Security=True;Encrypt=True;TrustServerCertificate=True" } else { "Server=127.0.0.1,14335;Database=$database;User Id=$taiKhoan;Password=$matKhau;TrustServerCertificate=True;Encrypt=False" }
     $local = @{
-        ConnectionStrings = @{ DefaultConnection = "Server=127.0.0.1,14335;Database=$database;User Id=$taiKhoan;Password=$matKhau;TrustServerCertificate=True;Encrypt=False"; Redis=$nen.ConnectionStrings.Redis }
+        ConnectionStrings = @{ DefaultConnection = $ketNoiSql; Redis=$nen.ConnectionStrings.Redis }
         Jwt = @{ Key=$biMat.Jwt; Issuer='NhanSuMoi.NhanSu'; Audience='NhanSuMoi.BonService'; ExpireMinutes=60 }
         Security = $nen.Security; EncryptionSettings=$nen.EncryptionSettings; RabbitMq=$nen.RabbitMq
         LienService = @{KhoaNghiPhep=$biMat.KhoaNoiBoNghiPhep;KhoaDuAn=$biMat.KhoaNoiBoDuAn;KhoaThongBao=$biMat.KhoaNoiBoThongBao;NhanSuUrl='http://localhost:5215/';DuAnUrl='http://localhost:5217/'}
@@ -72,7 +77,12 @@ foreach ($ten in @('NhanSu','NghiPhep','DuAn','ThongBao')) {
     $envDocker.Add("MAT_KHAU_MIGRATION_$($ten.ToUpperInvariant())=$matKhauMigration")
 }
 $envDocker | Set-Content (Join-Path $gocDuAn '.env.bon-service')
+$envDocker | Set-Content (Join-Path $gocDuAn '.env')
 if ($ChiTaoCauHinh) { Write-Host 'Đã tạo cấu hình local; chưa thay đổi SQL.'; return }
+if ($dungSqlWindows) {
+    Write-Host 'Đã giữ cấu hình SQL Server Windows, xác thực Windows. Dùng CapNhatDatabaseBonService.ps1 để chạy migration khi cần.'
+    return
+}
 # SQL chứa mật khẩu chỉ đi qua stdin; không in ra log hay đưa lên Git.
 Push-Location $gocDuAn
 try {

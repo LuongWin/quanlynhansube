@@ -1,217 +1,38 @@
-# Dùng cùng docker-compose.yml và --env-file .env.bon-service.
+# Giữ tương thích ngược cho các lệnh overlay cũ; docker-compose.yml mặc định đã chứa toàn bộ 4 service và Gateway.
 services:
   nhansu:
     build:
       context: .
       dockerfile: src/DichVu/NhanSu.Api/Dockerfile
-    environment:
-      TepTin__ClamAv__MayChu: clamav
-      LienService__KhoaThongBao: ${KHOA_NOI_BO_THONG_BAO}
-      LienService__KhoaDuAn: ${KHOA_NOI_BO_DU_AN}
-      LienService__KhoaNghiPhep: ${KHOA_NOI_BO_NGHI_PHEP}
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=NhanSuMoiNhanSu;User Id=api_NhanSu;Password=${MAT_KHAU_API_NHANSU};TrustServerCertificate=True"
-      ConnectionStrings__Redis: "redis:6379,password=${MAT_KHAU_REDIS}"
-      Jwt__Key: ${KHOA_JWT_BON_SERVICE}
-      Jwt__Issuer: NhanSuMoi.NhanSu
-      Jwt__Audience: NhanSuMoi.BonService
-      Security__EncryptionKey: ${KHOA_MA_HOA_BON_SERVICE}
-      EncryptionSettings__Key: ${KHOA_MA_HOA_BON_SERVICE}
-      RabbitMq__Host: rabbitmq
-      RabbitMq__Port: 5672
-      RabbitMq__Username: nhansu
-      RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
-    depends_on:
-      clamav: { condition: service_healthy }
-      sqlserver: { condition: service_healthy }
-      redis: { condition: service_healthy }
-      rabbitmq: { condition: service_healthy }
-      migration-nhansu: { condition: service_completed_successfully }
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 20s
-    volumes:
-      - tep-nhansu:/ung-dung/DuLieuTep
-      - anh-nhan-su:/ung-dung/wwwroot/uploads
   migration-nhansu:
     build:
       context: .
       dockerfile: src/DichVu/NhanSu.Api/Dockerfile
-    environment:
-      THAM_SO: --khoi-tao-db
-      ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiNhanSu;User Id=migration_NhanSu;Password=${MAT_KHAU_MIGRATION_NHANSU};TrustServerCertificate=True"
-    depends_on:
-      sqlserver: { condition: service_healthy }
   nghiphep:
     build:
       context: .
       dockerfile: src/DichVu/NghiPhep.Api/Dockerfile
-    environment:
-      TepTin__ClamAv__MayChu: clamav
-      LienService__KhoaNghiPhep: ${KHOA_NOI_BO_NGHI_PHEP}
-      LienService__NhanSuUrl: http://nhansu:8080/
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=NhanSuMoiNghiPhep;User Id=api_NghiPhep;Password=${MAT_KHAU_API_NGHIPHEP};TrustServerCertificate=True"
-      ConnectionStrings__Redis: "redis:6379,password=${MAT_KHAU_REDIS}"
-      Jwt__Key: ${KHOA_JWT_BON_SERVICE}
-      Jwt__Issuer: NhanSuMoi.NhanSu
-      Jwt__Audience: NhanSuMoi.BonService
-      Security__EncryptionKey: ${KHOA_MA_HOA_BON_SERVICE}
-      EncryptionSettings__Key: ${KHOA_MA_HOA_BON_SERVICE}
-      RabbitMq__Host: rabbitmq
-      RabbitMq__Port: 5672
-      RabbitMq__Username: nhansu
-      RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
-    depends_on:
-      clamav: { condition: service_healthy }
-      sqlserver: { condition: service_healthy }
-      redis: { condition: service_healthy }
-      rabbitmq: { condition: service_healthy }
-      migration-nghiphep: { condition: service_completed_successfully }
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 20s
-    volumes:
-      - tep-nghiphep:/ung-dung/DuLieuTep
   migration-nghiphep:
     build:
       context: .
       dockerfile: src/DichVu/NghiPhep.Api/Dockerfile
-    environment:
-      THAM_SO: --khoi-tao-db
-      ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiNghiPhep;User Id=migration_NghiPhep;Password=${MAT_KHAU_MIGRATION_NGHIPHEP};TrustServerCertificate=True"
-    depends_on:
-      sqlserver: { condition: service_healthy }
   duan:
     build:
       context: .
       dockerfile: src/DichVu/DuAn.Api/Dockerfile
-    environment:
-      TepTin__ClamAv__MayChu: clamav
-      LienService__KhoaThongBao: ${KHOA_NOI_BO_THONG_BAO}
-      LienService__KhoaDuAn: ${KHOA_NOI_BO_DU_AN}
-      LienService__NhanSuUrl: http://nhansu:8080/
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=NhanSuMoiDuAn;User Id=api_DuAn;Password=${MAT_KHAU_API_DUAN};TrustServerCertificate=True"
-      ConnectionStrings__Redis: "redis:6379,password=${MAT_KHAU_REDIS}"
-      Jwt__Key: ${KHOA_JWT_BON_SERVICE}
-      Jwt__Issuer: NhanSuMoi.NhanSu
-      Jwt__Audience: NhanSuMoi.BonService
-      Security__EncryptionKey: ${KHOA_MA_HOA_BON_SERVICE}
-      EncryptionSettings__Key: ${KHOA_MA_HOA_BON_SERVICE}
-      RabbitMq__Host: rabbitmq
-      RabbitMq__Port: 5672
-      RabbitMq__Username: nhansu
-      RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
-    depends_on:
-      clamav: { condition: service_healthy }
-      sqlserver: { condition: service_healthy }
-      redis: { condition: service_healthy }
-      rabbitmq: { condition: service_healthy }
-      migration-duan: { condition: service_completed_successfully }
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 20s
-    volumes:
-      - tep-duan:/ung-dung/DuLieuTep
   migration-duan:
     build:
       context: .
       dockerfile: src/DichVu/DuAn.Api/Dockerfile
-    environment:
-      THAM_SO: --khoi-tao-db
-      ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiDuAn;User Id=migration_DuAn;Password=${MAT_KHAU_MIGRATION_DUAN};TrustServerCertificate=True"
-    depends_on:
-      sqlserver: { condition: service_healthy }
   thongbao:
     build:
       context: .
       dockerfile: src/DichVu/ThongBao.Api/Dockerfile
-    environment:
-      TepTin__ClamAv__MayChu: clamav
-      LienService__NhanSuUrl: http://nhansu:8080/
-      LienService__DuAnUrl: http://duan:8080/
-      LienService__KhoaThongBao: ${KHOA_NOI_BO_THONG_BAO}
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=NhanSuMoiThongBao;User Id=api_ThongBao;Password=${MAT_KHAU_API_THONGBAO};TrustServerCertificate=True"
-      ConnectionStrings__Redis: "redis:6379,password=${MAT_KHAU_REDIS}"
-      Jwt__Key: ${KHOA_JWT_BON_SERVICE}
-      Jwt__Issuer: NhanSuMoi.NhanSu
-      Jwt__Audience: NhanSuMoi.BonService
-      Security__EncryptionKey: ${KHOA_MA_HOA_BON_SERVICE}
-      EncryptionSettings__Key: ${KHOA_MA_HOA_BON_SERVICE}
-      RabbitMq__Host: rabbitmq
-      RabbitMq__Port: 5672
-      RabbitMq__Username: nhansu
-      RabbitMq__Password: ${MAT_KHAU_RABBITMQ}
-    depends_on:
-      clamav: { condition: service_healthy }
-      sqlserver: { condition: service_healthy }
-      redis: { condition: service_healthy }
-      rabbitmq: { condition: service_healthy }
-      migration-thongbao: { condition: service_completed_successfully }
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 20s
-    volumes:
-      - tep-thongbao:/ung-dung/DuLieuTep
   migration-thongbao:
     build:
       context: .
       dockerfile: src/DichVu/ThongBao.Api/Dockerfile
-    environment:
-      THAM_SO: --khoi-tao-db
-      ConnectionStrings__Migration: "Server=sqlserver;Database=NhanSuMoiThongBao;User Id=migration_ThongBao;Password=${MAT_KHAU_MIGRATION_THONGBAO};TrustServerCertificate=True"
-    depends_on:
-      sqlserver: { condition: service_healthy }
   gateway:
     build:
       context: .
       dockerfile: src/DichVu/Gateway.Api/Dockerfile
-    ports: ["127.0.0.1:5214:8080"]
-    environment:
-      ReverseProxy__Clusters__NhanSu__Destinations__chinh__Address: http://nhansu:8080/
-      ReverseProxy__Clusters__NghiPhep__Destinations__chinh__Address: http://nghiphep:8080/
-      ReverseProxy__Clusters__DuAn__Destinations__chinh__Address: http://duan:8080/
-      ReverseProxy__Clusters__ThongBao__Destinations__chinh__Address: http://thongbao:8080/
-    depends_on:
-      nhansu: { condition: service_healthy }
-      nghiphep: { condition: service_healthy }
-      duan: { condition: service_healthy }
-      thongbao: { condition: service_healthy }
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health/live"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-  clamav:
-    image: clamav/clamav:1.5
-    ports: ["127.0.0.1:13310:3310"]
-    restart: unless-stopped
-    volumes:
-      - chu-ky-ma-doc:/var/lib/clamav
-    healthcheck:
-      test: ["CMD", "clamdcheck.sh"]
-      interval: 15s
-      timeout: 10s
-      retries: 20
-      start_period: 120s
-volumes:
-  anh-nhan-su:
-  chu-ky-ma-doc:
-  tep-nhansu:
-  tep-nghiphep:
-  tep-duan:
-  tep-thongbao:

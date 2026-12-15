@@ -1,0 +1,11 @@
+# Chạy với -p riêng và -f docker-compose.yml trước tệp này. Không dùng trên stack demo.
+name: kiem-thu-quyen
+services:
+  sqlserver:
+    ports: !override ["127.0.0.1:15335:1433"]
+  redis:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  gateway:
+    ports: !override ["127.0.0.1:15214:8080"]

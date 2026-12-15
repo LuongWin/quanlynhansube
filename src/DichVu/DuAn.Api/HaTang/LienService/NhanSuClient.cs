@@ -1,11 +1,10 @@
+using DuAn.Api.UngDung.Interfaces;
 using System.Net.Http.Headers;
 using NhanSuMoi.HopDong;
 namespace DuAn.Api.UngDung;
 
-/// <summary>Tra cứu Nhân sự qua HTTP với danh tính người dùng và khóa riêng của Dự án.</summary>
-public sealed class NhanSuClient(HttpClient http, IHttpContextAccessor nguCanh, IConfiguration cauHinh)
+public sealed class NhanSuClient(HttpClient http, IHttpContextAccessor nguCanh, IConfiguration cauHinh) : INhanSuClient
 {
-    /// <summary>Xác nhận tất cả hồ sơ được yêu cầu đang hoạt động.</summary>
     public async Task<NhanSuDuAnResponse[]> TraCuuAsync(Guid[] ids, CancellationToken huy)
     {
         var danhSach = await GuiAsync<NhanSuDuAnResponse[]>("tra-cuu", ids.Distinct().ToArray(), huy);
@@ -13,11 +12,9 @@ public sealed class NhanSuClient(HttpClient http, IHttpContextAccessor nguCanh, 
         return danhSach;
     }
 
-    /// <summary>Tra cứu danh sách đã loại thành viên hiện tại trước khi phân trang.</summary>
     public Task<TimNhanSuDuAnResponse> TimKiemAsync(TimNhanSuDuAnRequest yeuCau, CancellationToken huy) =>
         GuiAsync<TimNhanSuDuAnResponse>("tim-kiem", yeuCau, huy);
 
-    /// <summary>Gửi yêu cầu có thời hạn; trả lỗi phụ thuộc rõ ràng, không dùng DB hoặc hồ sơ mặc định.</summary>
     private async Task<T> GuiAsync<T>(string duongDan, object noiDung, CancellationToken huy)
     {
         var yeuCau = nguCanh.HttpContext!.Request;

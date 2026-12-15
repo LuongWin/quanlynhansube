@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using DuAn.Api.Mien;
 namespace DuAn.Api;
 
-/// <summary>Chỉ chứa quan hệ nội bộ Dự án, không có entity Nhân viên hoặc Thông báo.</summary>
 public sealed class DuLieuDichVu(DbContextOptions<DuLieuDichVu> cauHinh) : DbContext(cauHinh)
 {
     public DbSet<Mien.DuAn> DuAn => Set<Mien.DuAn>();
@@ -12,7 +11,6 @@ public sealed class DuLieuDichVu(DbContextOptions<DuLieuDichVu> cauHinh) : DbCon
     public DbSet<TepDinhKem> TepDinhKem => Set<TepDinhKem>();
     public DbSet<LichSuDuAn> LichSuDuAn => Set<LichSuDuAn>();
 
-    /// <summary>Cấu hình snapshot, khóa retry, rowversion và outbox trong cùng DB.</summary>
     protected override void OnModelCreating(ModelBuilder moHinh)
     {
         moHinh.Entity<Mien.DuAn>(d =>

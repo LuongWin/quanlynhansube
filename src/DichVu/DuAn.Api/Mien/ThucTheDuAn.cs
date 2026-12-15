@@ -7,7 +7,6 @@ public enum VaiTroDuAn { Member = 0, PM = 1, TeamLead = 2, QA = 3, BA = 4 }
 public enum TrangThaiViec { ChuaNhan = 0, DangLam = 1, DanhGia = 2, HoanThanh = 3, QuaHan = 4, DaDong = 5 }
 public enum MucDoUuTien { Thap = 0, TrungBinh = 1, Cao = 2 }
 
-/// <summary>Dự án độc lập với DB Nhân sự; danh tính người tạo lưu dạng snapshot.</summary>
 public sealed class DuAn
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -29,7 +28,6 @@ public sealed class DuAn
     public List<ThanhVienDuAn> DanhSachThanhVien { get; set; } = [];
 }
 
-/// <summary>Thành viên và thông tin hiển thị tại thời điểm tham gia.</summary>
 public sealed class ThanhVienDuAn
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -44,7 +42,6 @@ public sealed class ThanhVienDuAn
     public DateTime NgayThamGia { get; set; } = DateTime.UtcNow;
 }
 
-/// <summary>Công việc, báo cáo và đánh giá thuộc database Dự án.</summary>
 public sealed class GiaoViec
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -71,7 +68,6 @@ public sealed class GiaoViec
     [Timestamp] public byte[] PhienBan { get; set; } = [];
 }
 
-/// <summary>Metadata tệp công việc, dành cho luồng tệp giai đoạn sau.</summary>
 public sealed class TepDinhKem
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -82,7 +78,6 @@ public sealed class TepDinhKem
     public long KichThuoc { get; set; }
 }
 
-/// <summary>Lịch sử thao tác dự án, thành viên và công việc.</summary>
 public sealed class LichSuDuAn
 {
     public Guid Id { get; set; } = Guid.NewGuid();

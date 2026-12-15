@@ -151,6 +151,20 @@ app.Use(async (nguCanh, tiepTheo) =>
 });
 app.UseAuthorization();
 if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
+app.MapGet("/health", async (DuLieuDichVu duLieu) =>
+{
+    try
+    {
+        var ketNoiDb = await duLieu.Database.CanConnectAsync();
+        return ketNoiDb
+            ? Results.Ok(new { dichVu = "ThongBao", trangThai = "Healthy" })
+            : Results.StatusCode(503);
+    }
+    catch
+    {
+        return Results.StatusCode(503);
+    }
+});
 app.MapGet("/health/live", () => Results.Ok(new { dichVu = "ThongBao" }));
 app.MapGet("/health/ready", async (DuLieuDichVu duLieu) =>
 {
@@ -164,4 +178,3 @@ app.MapGet("/health/ready", async (DuLieuDichVu duLieu) =>
 app.MapHub<ThongBaoHub>("/thongbaohub", tuyChon => tuyChon.CloseOnAuthenticationExpiration = true);
 app.MapControllers();
 app.Run();
-

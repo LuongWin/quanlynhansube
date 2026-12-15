@@ -140,6 +140,7 @@ namespace HRM.Infrastructure.Data
                     NgayTao = DateTime.UtcNow
                 };
 
+                adminAccount.DanhDauAdminGoc();
                 if (adminRole != null)
                 {
                     adminAccount.TaiKhoan_VaiTros.Add(new TaiKhoan_VaiTro
@@ -178,8 +179,8 @@ namespace HRM.Infrastructure.Data
                     await context.SaveChangesAsync();
                 }
             }
-
-
+            await KhoiTaoPhanQuyen.KhoiTaoAsync(context);
+            await KhoiTaoPhanQuyenDuAn.KhoiTaoAsync(context);
         }
     }
 }

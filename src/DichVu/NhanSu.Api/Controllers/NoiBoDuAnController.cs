@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using HRM.Application.Services;
 using HRM.Domain.Enums;
 using HRM.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +11,10 @@ using NhanSuMoi.HopDong;
 namespace NhanSu.Api.Controllers;
 
 [ApiController, Authorize, Route("noi-bo/du-an")]
-public sealed class NoiBoDuAnController(ApplicationDbContext duLieu, IConfiguration cauHinh) : ControllerBase
+public sealed class NoiBoDuAnController(
+    ApplicationDbContext duLieu,
+    IConfiguration cauHinh,
+    DongBoQuyenDuAnService dongBoQuyen) : ControllerBase
 {
     private bool CoKhoaHopLe()
     {
@@ -27,6 +31,24 @@ public sealed class NoiBoDuAnController(ApplicationDbContext duLieu, IConfigurat
     private static IQueryable<NhanSuDuAnResponse> ChieuHoSo(IQueryable<HRM.Domain.Entities.NhanVien> danhSach) =>
         danhSach.Select(n => new NhanSuDuAnResponse(n.Id, n.MaNhanVien, n.HoTen,
             n.ChucVu == null ? "" : n.ChucVu.TenChucVu, n.PhongBan == null ? "" : n.PhongBan.TenPhongBan, n.AnhDaiDien));
+
+    [HttpGet("dong-bo-quyen"), AllowAnonymous]
+    public async Task<IActionResult> LaySnapshotQuyenAsync(CancellationToken huy)
+    {
+        if (!CoKhoaHopLe()) return Forbid();
+        return Ok(await dongBoQuyen.TaoSnapshotAsync(huy));
+    }
+
+    [HttpGet("phong-ban/{id:guid}")]
+    public async Task<IActionResult> LayPhongBanAsync(Guid id, CancellationToken huy)
+    {
+        if (!CoKhoaHopLe()) return Forbid();
+        var pb = await duLieu.PhongBan.AsNoTracking()
+            .Where(p => p.Id == id && !p.DaXoa)
+            .Select(p => new PhongBanNoiBoResponse(p.Id, p.MaPhongBan, p.TenPhongBan, p.TruongPhongId))
+            .SingleOrDefaultAsync(huy);
+        return pb == null ? NotFound() : Ok(pb);
+    }
 
     [HttpPost("tra-cuu")]
     public async Task<IActionResult> TraCuuAsync([FromBody] Guid[] nhanVienIds, CancellationToken huy)

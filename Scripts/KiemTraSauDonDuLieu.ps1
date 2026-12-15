@@ -1,4 +1,4 @@
-<# .SYNOPSIS Kiểm tra bốn API sau dọn dữ liệu, đo Redis/RabbitMQ và xuất Postman không chứa token. #>
+﻿<# .SYNOPSIS Kiểm tra bốn API sau dọn dữ liệu, đo Redis/RabbitMQ và xuất Postman không chứa token. #>
 $ErrorActionPreference='Stop'
 $goc=Split-Path -Parent $PSScriptRoot
 Set-Location $goc
@@ -34,6 +34,7 @@ function ThuApi {
  if(-not $dat){throw "Khong dat $ten"}
  if($r.Content){return $r.Content|ConvertFrom-Json}
 }
+$null=ThuApi 'Health gateway' GET '/health' -voDanh
 foreach($dv in @('nhansu','nghiphep','duan','thongbao')){$null=ThuApi "Health $dv" GET "/health/$dv" -voDanh}
 $login=ThuApi 'Dang nhap admin' POST '/api/xac-thuc/dang-nhap' 200 @{tenDangNhap='admin';matKhau='Admin@123'} -voDanh
 $token=$login.accessToken
@@ -48,6 +49,7 @@ $null=ThuApi 'Chua dang nhap bi chan' GET '/api/thong-bao/cua-toi' 401 -voDanh
 $null=ThuApi 'Du an ngay dao nguoc' POST '/api/du-an' 400 @{tenDuAn='Kiểm tra dữ liệu lỗi';moTa='';ngayBatDau='2027-02-02';ngayKetThucDuKien='2027-02-01';trangThaiDuAn=1;loaiDuAn=0}
 $null=ThuApi 'Don tu enum khong hop le' POST '/api/don-tu/tao-moi' 400 @{loaiDon=99;tuNgay='2027-02-01';denNgay='2027-02-02';lyDo='Kiểm tra'}
 $null=ThuApi 'Thong bao thieu noi dung' POST '/api/thong-bao/gui-tin' 400 @{tieuDe='';noiDung='';loaiDoiTuong=1;doiTuongIds=@()}
+$null=ThuApi 'Tai khoan trung ten dang nhap tra 409' POST '/api/tai-khoan/tao-moi' 409 @{tenDangNhap='admin';matKhau='Admin@123';email='trung@example.invalid';hoTen='Kiểm tra trùng';ngaySinh='1995-01-01T00:00:00';gioiTinh=0}
 $null=ThuApi 'Dang nhap lap de do cache' POST '/api/xac-thuc/dang-nhap' 200 @{tenDangNhap='admin';matKhau='Admin@123'} -voDanh
 $sau=LayRedis
 @{Truoc=$truoc;Sau=$sau;HitTang=$sau.keyspace_hits-$truoc.keyspace_hits;SoLenhTang=$sau.total_commands_processed-$truoc.total_commands_processed}|ConvertTo-Json|Set-Content "$thuMuc/RedisSuDung.json"

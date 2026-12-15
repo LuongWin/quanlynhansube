@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
 Kiểm thử tích hợp các luồng chính trên database phát triển mới. Tạo dữ liệu thử có mã riêng, không dùng dữ liệu dự án cũ.
 #>
@@ -75,6 +75,13 @@ try {
     GhiKiemTra 'Hồ sơ trả đúng người đăng nhập' ($hoSo.id -eq $nhanVien.nhanVienId)
     $danhSachQuanTri = (GoiApi 'Quản trị xem danh sách nhân sự khác phòng' GET 'nhan-vien/danh-sach-tai-khoan?soLuong=100' -token $tokenQuanTri -batBuoc).DuLieu
     GhiKiemTra 'Quản trị thấy nhân viên vừa tạo khác phòng' (@(LayDanhSach $danhSachQuanTri | Where-Object taiKhoanId -eq $nhanVien.taiKhoanId).Count -eq 1)
+    $null = GoiApi 'Tạo trùng tên đăng nhập trả 409' POST 'tai-khoan/tao-moi' $noiDungNhanVien -token $tokenQuanTri -maMongDoi @(409)
+    $null = GoiApi 'Nhân viên không xem được hồ sơ người khác' GET "nhan-vien/$($quanLy.nhanVienId)" -token $tokenNhanVien -maMongDoi @(403)
+    $null = GoiApi 'Nhân viên không sửa được hồ sơ người khác' PUT "nhan-vien/$($quanLy.nhanVienId)/ho-so" @{hoTen='Sửa trái phép'} -token $tokenNhanVien -maMongDoi @(403)
+    $null = GoiApi 'Nhân viên xem được hồ sơ của chính mình qua ID' GET "nhan-vien/$($nhanVien.nhanVienId)" -token $tokenNhanVien -maMongDoi @(200)
+    $null = GoiApi 'Quản lý cùng phòng xem được hồ sơ nhân viên' GET "nhan-vien/$($nhanVien.nhanVienId)" -token $tokenQuanLy -maMongDoi @(200)
+    $rHealthGateway = Invoke-WebRequest 'http://localhost:5214/health' -TimeoutSec 10
+    GhiKiemTra 'Gateway GET /health trả 200' ($rHealthGateway.StatusCode -eq 200)
 
 
     foreach($ten in @('nhansu','nghiphep','duan','thongbao')) {

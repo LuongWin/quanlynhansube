@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
 Kiểm thử tích hợp các luồng chính trên database phát triển mới. Tạo dữ liệu thử có mã riêng, không dùng dữ liệu dự án cũ.
 #>
@@ -87,7 +87,7 @@ try {
     $gui=@{tieuDe="Thông báo $maLanThu";noiDung='Nội dung có dấu tiếng Việt';loaiDoiTuong=2;doiTuongIds=@($phongBan.id)}
     $khoa=[guid]::NewGuid().ToString()
     $tin=(GoiApi 'Truong phong gui toi phong minh' POST 'thong-bao/gui-tin' $gui -token $tokenQuanLy -headers @{'Idempotency-Key'=$khoa} -batBuoc).DuLieu
-    GhiKiemTra 'Tin luu hai hop thu trong phong' ($tin.soNguoiNhan -eq 2 -and $tin.id)
+    GhiKiemTra 'Tin loai nguoi gui va luu dung mot hop thu trong phong' ($tin.soNguoiNhan -eq 1 -and $tin.id)
     $lap=(GoiApi 'Gui lai cung khoa' POST 'thong-bao/gui-tin' $gui -token $tokenQuanLy -headers @{'Idempotency-Key'=$khoa} -batBuoc).DuLieu
     GhiKiemTra 'Retry tra cung ID thong bao' ($lap.id -eq $tin.id)
     $sai=$gui.Clone();$sai.noiDung='Khác nội dung'
@@ -124,7 +124,7 @@ try {
     $locKhac=(GoiApi 'Nguoi ngoai loc cung phong' GET "thong-bao?phongBanId=$($phongBan.id)&soLuong=100" -token $tokenKhac -batBuoc).DuLieu
     GhiKiemTra 'Bo loc khong mo rong quyen doc' (@($locKhac.danhSach|Where-Object thongBaoId -eq $tin.id).Count -eq 0)
     $lich=(GoiApi 'Lich su cua nguoi gui' GET 'thong-bao/lich-su-gui?soLuong=100' -token $tokenQuanLy -batBuoc).DuLieu
-    GhiKiemTra 'Lich su co dung tin va so nguoi nhan' (@($lich.danhSach|Where-Object id -eq $tin.id).Count -eq 1 -and @($lich.danhSach|Where-Object id -eq $tin.id)[0].soNguoiNhan -eq 2)
+    GhiKiemTra 'Lich su co dung tin va so nguoi nhan' (@($lich.danhSach|Where-Object id -eq $tin.id).Count -eq 1 -and @($lich.danhSach|Where-Object id -eq $tin.id)[0].soNguoiNhan -eq 1)
     $null=GoiApi 'Phan trang am bi chan' GET 'thong-bao/cua-toi?trang=0' -token $tokenNhanVien -maMongDoi @(400)
     $null=GoiApi 'Phan trang qua lon bi chan' GET 'thong-bao/cua-toi?soLuong=101' -token $tokenNhanVien -maMongDoi @(400)
     $null=GoiApi 'Khong loc hai pham vi cung luc' GET "thong-bao?phongBanId=$($phongBan.id)&duAnId=$([guid]::NewGuid())" -token $tokenNhanVien -maMongDoi @(400)
@@ -136,7 +136,7 @@ try {
     $null=GoiApi 'Them thanh vien de thu su kien' POST "du-an/$($duAn.id)/thanh-vien" @{nhanVienIds=@($nhanVien.nhanVienId);vaiTroDuAn=0} -token $tokenQuanLy -batBuoc
     $guiDuAn=@{tieuDe="Tin dự án $maLanThu";noiDung='Thông báo trong dự án';loaiDoiTuong=3;doiTuongIds=@($duAn.id)}
     $tinDuAn=(GoiApi 'PM gui thong bao du an' POST 'thong-bao/gui-tin' $guiDuAn -token $tokenQuanLy -batBuoc).DuLieu
-    GhiKiemTra 'Gui du an dung hai thanh vien' ($tinDuAn.soNguoiNhan -eq 2)
+    GhiKiemTra 'Gui du an loai nguoi gui con dung mot thanh vien' ($tinDuAn.soNguoiNhan -eq 1)
     $null=GoiApi 'Member khong gui thong bao du an' POST 'thong-bao/gui-tin' $guiDuAn -token $tokenNhanVien -maMongDoi @(403)
     $null=GoiApi 'Quan ly ngoai du an khong gui tin' POST 'thong-bao/gui-tin' $guiDuAn -token $tokenKhac -maMongDoi @(403)
     $noiDungDon=@{loaiDon=0;tuNgay='2027-06-15';denNgay='2027-06-16';lyDo="Nghỉ phép thử $maLanThu"}

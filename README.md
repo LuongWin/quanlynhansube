@@ -2,7 +2,17 @@ Tải file/ảnh: [hướng dẫn dùng chung cho bốn service](TaiLieu-Doc/Tai
 
 # Quản lý nhân sự — Backend
 
-> **Cập nhật 14/12/2026:** cả bốn nghiệp vụ Nhân sự, Nghỉ phép, Dự án/công việc và Thông báo đã có API/database riêng qua Gateway. Dùng [hướng dẫn chạy bốn service](TaiLieu-Doc/HuongDanBonService.md) và xem [kết quả Thông báo](TaiLieu-Doc/KetQuaTachThongBao.md). Nội dung nguyên khối bên dưới được giữ để đối chiếu; không chạy API nền cổng 5214 đồng thời với Gateway.
+> **Chạy dự án bằng Docker.** Mở Docker Desktop ở chế độ Linux containers rồi chạy `./Scripts/ChayDocker.ps1` hoặc lệnh Compose bên dưới. Backend, SQL Server, Redis, RabbitMQ và ClamAV chạy trong Docker. Máy khác không cần cài SQL Server hay .NET riêng. Xem [hướng dẫn chạy Docker](TaiLieu-Doc/ChayDocker.md). Máy hiện tại đã chuyển dữ liệu mới nhất từ Windows về Docker và giữ bản sao lưu hai phía.
+>
+> **Cập nhật 15/12/2026:** cả bốn nghiệp vụ Nhân sự, Nghỉ phép, Dự án/công việc và Thông báo cùng Gateway đã đóng gói bằng `Dockerfile` riêng từng service trong `docker-compose.yml` mặc định. Từ clone sạch chỉ cần chạy 1 lệnh:
+>
+> ```powershell
+> docker compose up -d --wait --wait-timeout 600
+> ```
+>
+> (Hoặc chạy trước `Scripts/KhoiTaoMoiTruong.ps1` và `Scripts/KhoiTaoBonService.ps1 -ChiTaoCauHinh` nếu muốn sinh bộ mật khẩu riêng cho máy local.) Xem thêm [hướng dẫn chạy bốn service](TaiLieu-Doc/HuongDanBonService.md) và [kết quả Thông báo](TaiLieu-Doc/KetQuaTachThongBao.md). Nội dung nguyên khối bên dưới được giữ để đối chiếu; không chạy API nền cổng 5214 đồng thời với Gateway.
+
+> **Lưu ý bản đang sửa ngày 15/12/2026.** Code Dự án hiện có lỗi CS0535 do chưa triển khai đủ hàm trong `DuAnService`. Máy hiện tại chạy bằng bộ image đã kiểm tra hoạt động. Để chạy cùng phiên bản trên máy khác, dùng bộ `Backups/BoDockerChayOn-20261215/` và làm theo `HUONG-DAN.md` trong bộ đó. Bộ này được Git bỏ qua nên cần chuyển riêng. Lệnh `--build` hoặc máy clone sạch chưa có image sẽ cần code Dự án được hoàn thiện trước.
 
 Luồng [Nghỉ phép – Thông báo](TaiLieu-Doc/LuongNghiPhepThongBao.md) đã có PENDING/COMPLETED, xác nhận qua RabbitMQ, API tra cứu và thử lại khi mất kết quả. Xem tài liệu này để demo lỗi giữa chừng và đối chiếu số liệu kiểm thử.
 

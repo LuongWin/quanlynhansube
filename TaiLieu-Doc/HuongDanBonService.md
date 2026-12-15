@@ -1,21 +1,28 @@
 # Chạy Gateway và bốn API — mốc đủ bốn nghiệp vụ
 
+Đợt phân quyền Phòng ban đã có [hướng dẫn sử dụng, kiểm thử và triển khai](HuongDanPhanQuyen.md) cùng [kết quả mốc D, E và lỗi còn tồn tại](KetQuaPhanQuyenMocDE.md). Backend và frontend của đợt này cần phát hành cùng nhau.
+
 Cập nhật 14/12/2026. Nhân sự, Nghỉ phép, Dự án/công việc và Thông báo đã chạy API, database riêng. Thông báo nhận sự kiện, lưu hộp thư, hỗ trợ gửi tin và SignalR. Bản nền nguyên khối vẫn ở `src/Backend/` và tag `ban-nen-chay-on`.
 
 ## Dựng bằng Docker
 
 Cần Git, PowerShell 7 và Docker Desktop đang chạy Linux containers. Clone BE/FE cạnh nhau. Từ gốc BE:
 
+**Cách 1 — Chạy nhanh 1 lệnh từ clone sạch (tự khởi tạo 4 DB, 8 SQL login, migration, seed và 5 container API/Gateway):**
+
 ```powershell
-pwsh -NoProfile -File ./Scripts/KhoiTaoMoiTruong.ps1
-docker compose up -d --wait --wait-timeout 180
-pwsh -NoProfile -File ./Scripts/KhoiTaoBonService.ps1
-docker compose --env-file .env.bon-service -f docker-compose.yml -f docker-compose.bon-service.yml up -d --build --wait --wait-timeout 180
+docker compose up -d --build --wait --wait-timeout 180
 ```
 
-Script đầu tạo mật khẩu hạ tầng; script tiếp theo sinh khóa JWT riêng, tám SQL login (bốn API, bốn migration), tạo DB nếu thiếu và cấu hình local. Chạy lại giữ mật khẩu. Nếu volume còn dữ liệu thì giữ cấu hình local tương ứng. Không sao chép `.env` hoặc DB của thành viên khác.
+**Cách 2 — Sinh bộ khóa/mật khẩu ngẫu nhiên riêng cho máy local rồi chạy:**
 
-Compose chạy bốn container migration một lần, seed Nhân sự, rồi khởi động bốn API và Gateway. Tài khoản API chỉ đọc/ghi DB của mình; tài khoản migration có quyền triển khai trên đúng DB đó. Chỉ Gateway mở cổng API ra host. Không chạy bản SDK/API nguyên khối cổng 5214 cùng Gateway Docker.
+```powershell
+pwsh -NoProfile -File ./Scripts/KhoiTaoMoiTruong.ps1
+pwsh -NoProfile -File ./Scripts/KhoiTaoBonService.ps1 -ChiTaoCauHinh
+docker compose up -d --build --wait --wait-timeout 180
+```
+
+Mỗi dịch vụ có `Dockerfile` riêng tại `src/DichVu/<TenDichVu>.Api/Dockerfile`. Container `khoi-tao-sql` chạy idempotent để tạo 4 database và 8 SQL login phân quyền tối thiểu (`api_*`, `migration_*`), sau đó 4 container `migration-*` chạy EF migration và seed Nhân sự trước khi khởi động 4 API và Gateway. Chỉ Gateway mở cổng API `5214` ra host; kiểm tra sức khỏe tại `GET http://localhost:5214/health` và `GET /health/{nhansu|nghiphep|duan|thongbao}`. Không chạy bản SDK/API nguyên khối cổng 5214 cùng Gateway Docker.
 
 Tại repo FE:
 

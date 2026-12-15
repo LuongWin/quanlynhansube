@@ -1,3 +1,4 @@
+using ThongBao.Api.UngDung.Interfaces;
 using System.ComponentModel.DataAnnotations;
 namespace ThongBao.Api.UngDung;
 
@@ -8,5 +9,4 @@ public sealed class LoiNghiepVuException(int maHttp, string thongBao) : Exceptio
 {
     public int MaHttp { get; } = maHttp;
 }
-/// <summary>Sự kiện hiển thị riêng của Thông báo; chỉ phát sau khi hộp thư đã commit qua outbox.</summary>
 public sealed record ThongBaoDaLuuEvent(Guid ThongBaoId);

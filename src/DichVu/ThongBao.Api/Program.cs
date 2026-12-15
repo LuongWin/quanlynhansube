@@ -1,3 +1,6 @@
+using ThongBao.Api.UngDung.Interfaces;
+using ThongBao.Api.HaTang;
+using ThongBao.Api.HaTang.Repositories;
 using System.Security.Cryptography;
 using System.Text;
 using MassTransit;
@@ -20,15 +23,17 @@ if (dangKhoiTao)
     await phamVi.ServiceProvider.GetRequiredService<DuLieuDichVu>().Database.MigrateAsync();
     return;
 }
+builder.Services.AddScoped<IThongBaoRepository, ThongBaoRepository>();
+builder.Services.AddScoped<IDonViCongViec, DonViCongViec>();
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<BangKetNoiThongBao>();
-builder.Services.AddScoped<LuuThongBaoSuKien>();
+builder.Services.AddScoped<ILuuThongBaoSuKien, LuuThongBaoSuKien>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ThongBaoService>();
-builder.Services.AddHttpClient<NguoiNhanClient>(http =>
+builder.Services.AddScoped<IThongBaoService, ThongBaoService>();
+builder.Services.AddHttpClient<INguoiNhanClient, NguoiNhanClient>(http =>
 {
     http.Timeout = TimeSpan.FromSeconds(5);
 });
@@ -110,7 +115,7 @@ app.Use(async (nguCanh, tiepTheo) =>
         nguCanh.Response.StatusCode = loi.MaHttp;
         await nguCanh.Response.WriteAsJsonAsync(new { message = loi.Message });
     }
-    catch (DbUpdateConcurrencyException)
+    catch (LoiXungDotDuLieuException)
     {
         nguCanh.Response.StatusCode = 409;
         await nguCanh.Response.WriteAsJsonAsync(new { message = "Dữ liệu vừa thay đổi. Hãy tải lại." });

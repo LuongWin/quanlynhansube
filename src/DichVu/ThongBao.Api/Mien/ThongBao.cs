@@ -1,6 +1,5 @@
 namespace ThongBao.Api.Mien;
 
-/// <summary>Nội dung và người gửi snapshot, không tham chiếu DB Nhân sự/Dự án.</summary>
 public sealed class ThongBao
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -20,7 +19,6 @@ public sealed class ThongBao
     public List<PhamViThongBao> PhamVi { get; set; } = [];
 }
 
-/// <summary>Hộp thư từng nhân viên, trạng thái đã đọc chỉ thuộc người nhận.</summary>
 public sealed class ThongBaoNguoiNhan
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -31,7 +29,6 @@ public sealed class ThongBaoNguoiNhan
     public DateTime? NgayDoc { get; set; }
 }
 
-/// <summary>Lưu đầy đủ phạm vi khi gửi một tin đến nhiều phòng ban hoặc dự án.</summary>
 public sealed class PhamViThongBao
 {
     public Guid ThongBaoId { get; set; }
@@ -39,7 +36,6 @@ public sealed class PhamViThongBao
     public Guid DoiTuongId { get; set; }
 }
 
-/// <summary>Dấu đã xử lý theo mã sự kiện nghiệp vụ, giữ chống trùng cả khi MessageId thay đổi.</summary>
 public sealed class SuKienDaXuLy
 {
     public Guid MaSuKien { get; set; }

@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using ThongBao.Api.Mien;
 namespace ThongBao.Api;
 
-/// <summary>Database Thông báo riêng chứa hộp thư, phạm vi, dedup và outbox.</summary>
 public sealed class DuLieuDichVu(DbContextOptions<DuLieuDichVu> cauHinh) : DbContext(cauHinh)
 {
     public DbSet<Mien.ThongBao> ThongBao => Set<Mien.ThongBao>();
@@ -11,7 +10,6 @@ public sealed class DuLieuDichVu(DbContextOptions<DuLieuDichVu> cauHinh) : DbCon
     public DbSet<PhamViThongBao> PhamViThongBao => Set<PhamViThongBao>();
     public DbSet<SuKienDaXuLy> SuKienDaXuLy => Set<SuKienDaXuLy>();
 
-    /// <summary>Khóa và quan hệ chỉ nằm trong DB Thông báo; khóa riêng cho retry và nhận lại sự kiện.</summary>
     protected override void OnModelCreating(ModelBuilder moHinh)
     {
         moHinh.Entity<Mien.ThongBao>(d =>

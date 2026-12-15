@@ -1,11 +1,10 @@
+using ThongBao.Api.UngDung.Interfaces;
 using System.Net.Http.Headers;
 using NhanSuMoi.HopDong;
 namespace ThongBao.Api.UngDung;
 
-/// <summary>Gọi API nguồn với JWT người thao tác và khóa nội bộ, không truy cập DB service khác.</summary>
-public sealed class NguoiNhanClient(HttpClient http, IHttpContextAccessor nguCanh, IConfiguration cauHinh)
+public sealed class NguoiNhanClient(HttpClient http, IHttpContextAccessor nguCanh, IConfiguration cauHinh) : INguoiNhanClient
 {
-    /// <summary>Nhân sự xác nhận danh tính; dự án tự xác định quyền và nhóm thành viên của mình.</summary>
     public async Task<NguoiNhanThongBaoResponse> PhanGiaiAsync(int loai, Guid[] ids, CancellationToken huy)
     {
         var nhanSu = await GoiAsync("NhanSuUrl", new(loai == 3 ? 0 : loai, loai == 3 ? [] : ids), huy);
@@ -15,7 +14,7 @@ public sealed class NguoiNhanClient(HttpClient http, IHttpContextAccessor nguCan
         return nhanSu with { NguoiNhanIds = duAn.NguoiNhanIds };
     }
 
-    /// <summary>Chuyển tiếp danh tính và giữ đúng lỗi quyền/validation từ nguồn, không tự retry thao tác gửi tin.</summary>
+    // Chuyển tiếp danh tính và giữ đúng lỗi quyền/validation từ nguồn, không tự retry thao tác gửi tin.
     private async Task<NguoiNhanThongBaoResponse> GoiAsync(string tenUrl, PhanGiaiThongBaoRequest noiDung, CancellationToken huy)
     {
         var url = cauHinh["LienService:" + tenUrl] ?? throw new LoiNghiepVuException(503, "Chưa cấu hình service nguồn.");

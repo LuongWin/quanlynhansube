@@ -1,0 +1,13 @@
+using NghiPhep.Api.UngDung;
+using NghiPhep.Api.Mien;
+using NhanSuMoi.HopDong;
+namespace NghiPhep.Api.UngDung.Interfaces;
+public interface IDonTuService
+{
+    Task<DonTuResponse> TaoAsync(Guid nhanVienId, TaoDonTuRequest yeuCau, string? maYeuCau, CancellationToken huy);
+    Task<object> LayCuaToiAsync(Guid nhanVienId, int trang, int soLuong, CancellationToken huy);
+    Task<object> LayChoDuyetAsync(Guid nhanVienId, bool laQuanTri, int trang, int soLuong, CancellationToken huy);
+    Task<DonTuResponse> DuyetAsync(Guid id, Guid nguoiDuyetId, bool laQuanTri, DuyetDonTuRequest yeuCau, string? phienBan, CancellationToken huy);
+    Task HuyAsync(Guid id, Guid nhanVienId, string? phienBan, CancellationToken huy);
+    Task<object> LayLichSuAsync(Guid id, Guid nhanVienId, bool laQuanTri, CancellationToken huy);
+}

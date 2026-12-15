@@ -1,12 +1,11 @@
+using NghiPhep.Api.UngDung.Interfaces;
 using System.Net;
 using System.Net.Http.Headers;
 using NhanSuMoi.HopDong;
 namespace NghiPhep.Api.UngDung;
 
-/// <summary>Tra cứu danh tính bằng API có JWT người dùng và khóa service; không truy cập DB Nhân sự.</summary>
-public sealed class NhanSuClient(HttpClient http, IHttpContextAccessor nguCanh, IConfiguration cauHinh)
+public sealed class NhanSuClient(HttpClient http, IHttpContextAccessor nguCanh, IConfiguration cauHinh) : INhanSuClient
 {
-    /// <summary>Lấy người nộp hiện tại; không retry POST hoặc tự dùng dữ liệu mặc định khi phụ thuộc lỗi.</summary>
     public async Task<NguoiNopDonResponse> LayNguoiNopAsync(CancellationToken huy)
     {
         var yeuCau = nguCanh.HttpContext!.Request;

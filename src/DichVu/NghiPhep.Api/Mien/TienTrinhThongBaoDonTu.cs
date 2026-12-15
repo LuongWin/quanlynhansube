@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace NghiPhep.Api.Mien;
 
-/// <summary>Tiến trình bền của mỗi thay đổi đơn; chỉ hoàn tất sau xác nhận từ database Thông báo.</summary>
 public sealed class TienTrinhThongBaoDonTu
 {
     public Guid MaSuKien { get; set; }

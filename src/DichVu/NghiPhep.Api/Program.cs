@@ -1,3 +1,6 @@
+using NghiPhep.Api.UngDung.Interfaces;
+using NghiPhep.Api.HaTang;
+using NghiPhep.Api.HaTang.Repositories;
 using System.Security.Cryptography;
 using System.Text;
 using MassTransit;
@@ -20,13 +23,15 @@ if (dangKhoiTao)
     await phamVi.ServiceProvider.GetRequiredService<DuLieuDichVu>().Database.MigrateAsync();
     return;
 }
+builder.Services.AddScoped<IDonTuRepository, DonTuRepository>();
+builder.Services.AddScoped<IDonViCongViec, DonViCongViec>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<DonTuService>();
-builder.Services.AddScoped<TienTrinhThongBaoService>();
-builder.Services.AddHttpClient<NhanSuClient>(http =>
+builder.Services.AddScoped<IDonTuService, DonTuService>();
+builder.Services.AddScoped<ITienTrinhThongBaoService, TienTrinhThongBaoService>();
+builder.Services.AddHttpClient<INhanSuClient, NhanSuClient>(http =>
 {
     http.BaseAddress = new Uri(builder.Configuration["LienService:NhanSuUrl"] ?? "http://localhost:5215/");
     http.Timeout = TimeSpan.FromSeconds(5);
@@ -89,7 +94,7 @@ app.Use(async (nguCanh, tiepTheo) =>
         nguCanh.Response.StatusCode = loi.MaHttp;
         await nguCanh.Response.WriteAsJsonAsync(new { message = loi.Message });
     }
-    catch (DbUpdateConcurrencyException)
+    catch (LoiXungDotDuLieuException)
     {
         nguCanh.Response.StatusCode = 409;
         await nguCanh.Response.WriteAsJsonAsync(new { message = "Đơn vừa được người khác xử lý. Hãy tải lại." });

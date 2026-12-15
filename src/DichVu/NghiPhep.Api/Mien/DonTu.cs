@@ -4,7 +4,6 @@ namespace NghiPhep.Api.Mien;
 public enum LoaiDon { NghiPhep, NghiOm, NghiKhongLuong, CongTac, NghiCheDo, Khac }
 public enum TrangThaiDon { ChoXetDuyet, DaDuyet, TuChoi, DaHuy }
 
-/// <summary>Đơn và snapshot người nộp/người duyệt do service Nghỉ phép sở hữu; không có FK sang Nhân sự.</summary>
 public sealed class DonTu
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -29,7 +28,6 @@ public sealed class DonTu
     [Timestamp] public byte[] PhienBan { get; set; } = [];
 }
 
-/// <summary>Lịch sử bất biến của việc nộp và xử lý đơn, lưu trong cùng transaction với đơn.</summary>
 public sealed class LichSuDonTu
 {
     public Guid Id { get; set; } = Guid.NewGuid();

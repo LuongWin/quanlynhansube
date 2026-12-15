@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MassTransit;
 using NghiPhep.Api.Mien;
 namespace NghiPhep.Api;
-/// <summary>Lưu đơn, lịch sử và outbox trong database Nghỉ phép; không có entity Nhân sự.</summary>
+// Lưu đơn, lịch sử và outbox trong database Nghỉ phép; không có entity Nhân sự.
 public class DuLieuDichVu : DbContext
 {
     public DuLieuDichVu(DbContextOptions<DuLieuDichVu> cauHinh) : base(cauHinh) { }
@@ -10,7 +10,6 @@ public class DuLieuDichVu : DbContext
     public DbSet<LichSuDonTu> LichSuDonTu => Set<LichSuDonTu>();
     public DbSet<TienTrinhThongBaoDonTu> TienTrinhThongBaoDonTu => Set<TienTrinhThongBaoDonTu>();
 
-    /// <summary>Cấu hình quan hệ nội bộ, khóa retry và phiên bản đồng thời.</summary>
     protected override void OnModelCreating(ModelBuilder moHinh)
     {
         moHinh.Entity<DonTu>(don =>

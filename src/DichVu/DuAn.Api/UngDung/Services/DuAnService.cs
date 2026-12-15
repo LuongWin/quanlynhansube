@@ -356,8 +356,8 @@ public sealed partial class DuAnService(
             d.NgayBatDau,
             d.NgayKetThucDuKien,
             d.NgayKetThucThucTe,
-            TrangThaiDuAn = d.TrangThaiDuAn.ToString(),
-            LoaiDuAn = d.LoaiDuAn.ToString(),
+            TrangThaiDuAn = (int)d.TrangThaiDuAn,
+            LoaiDuAn = (int)d.LoaiDuAn,
             d.NguoiTaoId,
             d.TenNguoiTao,
             SoLuongThanhVien = d.DanhSachThanhVien.Count(t => !t.DaXoa),
@@ -398,10 +398,16 @@ public sealed partial class DuAnService(
 
     private static void KiemTraDuAn(TaoDuAnRequest y)
     {
-        if (string.IsNullOrWhiteSpace(y.TenDuAn) || y.NgayBatDau == default ||
-            !Enum.IsDefined(y.TrangThaiDuAn) || !Enum.IsDefined(y.LoaiDuAn) ||
-            (y.NgayKetThucDuKien.HasValue && y.NgayKetThucDuKien < y.NgayBatDau))
-            throw new LoiNghiepVuException(400, "Thông tin dự án không hợp lệ.");
+        if (string.IsNullOrWhiteSpace(y.TenDuAn))
+            throw new LoiNghiepVuException(400, "Tên dự án không được để trống.");
+        if (y.NgayBatDau == default)
+            throw new LoiNghiepVuException(400, "Ngày bắt đầu dự án không hợp lệ.");
+        if (!Enum.IsDefined(y.TrangThaiDuAn))
+            throw new LoiNghiepVuException(400, "Trạng thái dự án không hợp lệ.");
+        if (!Enum.IsDefined(y.LoaiDuAn))
+            throw new LoiNghiepVuException(400, "Loại dự án không hợp lệ.");
+        if (y.NgayKetThucDuKien.HasValue && y.NgayKetThucDuKien < y.NgayBatDau)
+            throw new LoiNghiepVuException(400, "Ngày kết thúc dự kiến phải lớn hơn hoặc bằng ngày bắt đầu.");
     }
 
     private static string BamYeuCau(object duLieu, string? khoa)
@@ -419,7 +425,7 @@ public sealed partial class DuAnService(
 
     private static void KiemTraPhanTrang(int trang, int soLuong)
     {
-        if (trang < 1 || trang > 10000 || soLuong is < 1 or > 100)
+        if (trang < 1 || trang > 10000 || soLuong is < 1 or > 200)
             throw new LoiNghiepVuException(400, "Phân trang không hợp lệ.");
     }
 }

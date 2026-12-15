@@ -1,9 +1,29 @@
 using DuAn.Api.Mien;
+using TepTin.DungChung;
 
 namespace DuAn.Api.UngDung;
 
 public sealed partial class DuAnService
 {
+    public async Task<QuyenTepDinhKemResponse> KiemTraQuyenTepDuAnAsync(Guid id, bool canGhi, CancellationToken huy)
+    {
+        var bo = await kiemQuyen.LayBoQuyenAsync(huy);
+        var duAn = await khoDuAn.LayAsync(id, huy)
+            ?? throw new LoiNghiepVuException(404, "Dự án không tồn tại.");
+        if (!BoKiemQuyenDuAn.CoQuyenTrenDuAn(bo, duAn, MaChucNangDuAn.DU_AN, MaHoatDongDuAn.Xem))
+            throw new LoiNghiepVuException(403, "Bạn không có quyền xem tệp đính kèm của dự án này.");
+
+        var duAnDangMo = duAn.TrangThaiDuAn is not (TrangThaiDuAn.HoanThanh or TrangThaiDuAn.Huy);
+        var coQuyenSua = duAnDangMo && BoKiemQuyenDuAn.CoQuyenTrenDuAn(bo, duAn, MaChucNangDuAn.DU_AN, MaHoatDongDuAn.Sua);
+        if (canGhi)
+        {
+            if (!BoKiemQuyenDuAn.CoQuyenTrenDuAn(bo, duAn, MaChucNangDuAn.DU_AN, MaHoatDongDuAn.Sua))
+                throw new LoiNghiepVuException(403, "Bạn không có quyền thay đổi tệp đính kèm của dự án này.");
+            KiemTraDuAnDangMo(duAn);
+        }
+        return new QuyenTepDinhKemResponse(coQuyenSua, coQuyenSua);
+    }
+
     public async Task<bool> KiemTraQuyenTepViecAsync(Guid id, bool canGhi, CancellationToken huy)
     {
         var bo = await kiemQuyen.LayBoQuyenAsync(huy);

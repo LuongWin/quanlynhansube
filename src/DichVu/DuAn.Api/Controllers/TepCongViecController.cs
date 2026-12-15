@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using DuAn.Api.UngDung;
 using DuAn.Api.UngDung.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,11 +7,28 @@ using TepTin.DungChung;
 
 namespace DuAn.Api.Controllers;
 
-[ApiController, Authorize, Route("api/giaoviec/{id:guid}/tep-dinh-kem")]
+[ApiController, Authorize]
+[Route("api/giaoviec/{id:guid}/tep-dinh-kem")]
+[Route("api/cong-viec/{id:guid}/tep-dinh-kem")]
 public sealed class TepCongViecController(IDuAnService dichVu, IKhoTepTin kho) : ControllerBase
 {
     private Guid NguoiDungId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub"), out var id)
         ? id : throw new LoiTepTinException(401, "Phiên đăng nhập không hợp lệ.");
+
+    [HttpGet("quyen")]
+    public async Task<QuyenTepDinhKemResponse> LayQuyenAsync(Guid id, CancellationToken huy)
+    {
+        try
+        {
+            await dichVu.KiemTraQuyenTepViecAsync(id, true, huy);
+            return new QuyenTepDinhKemResponse(true, true);
+        }
+        catch (LoiNghiepVuException loi) when (loi.MaHttp is 403 or 409)
+        {
+            await dichVu.KiemTraQuyenTepViecAsync(id, false, huy);
+            return new QuyenTepDinhKemResponse(false, false);
+        }
+    }
 
     [HttpPost, RequestSizeLimit(26 * 1024 * 1024)]
     public async Task<IActionResult> TaiLenAsync(Guid id, IFormFile file, CancellationToken huy)

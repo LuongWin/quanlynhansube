@@ -102,6 +102,11 @@ app.Use(async (nguCanh, tiepTheo) =>
         nguCanh.Response.StatusCode = loi.MaHttp;
         await nguCanh.Response.WriteAsJsonAsync(new { message = loi.Message });
     }
+    catch (LoiTepTinException loi)
+    {
+        nguCanh.Response.StatusCode = loi.MaHttp;
+        await nguCanh.Response.WriteAsJsonAsync(new { message = loi.Message });
+    }
     catch (LoiXungDotDuLieuException)
     {
         nguCanh.Response.StatusCode = 409;

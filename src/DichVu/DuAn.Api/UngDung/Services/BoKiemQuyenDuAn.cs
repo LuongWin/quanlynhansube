@@ -33,7 +33,25 @@ public sealed record QuyenThaoTacDuAnResponse(
     bool CoTheDuyetDong,
     bool CoTheChuyenGiaiDoan,
     bool LaViewer,
-    string? VaiTroDuAnThucTe);
+    string? VaiTroDuAnThucTe)
+{
+    public bool SuaDuAn => CoTheSuaDuAn;
+    public bool XoaDuAn => CoTheXoaDuAn;
+    public bool QuanLyThanhVien => CoTheQuanLyThanhVien;
+    public bool ChiDinhPM => CoTheChiDinhPM;
+    public bool QuanLyGiaiDoan => CoTheTaoGiaiDoan || CoTheSuaGiaiDoan || CoTheXoaGiaiDoan || CoTheDongGiaiDoan || CoTheMoLaiGiaiDoan;
+    public bool TaoGiaiDoan => CoTheTaoGiaiDoan;
+    public bool SuaGiaiDoan => CoTheSuaGiaiDoan;
+    public bool XoaGiaiDoan => CoTheXoaGiaiDoan;
+    public bool DongGiaiDoan => CoTheDongGiaiDoan;
+    public bool MoLaiGiaiDoan => CoTheMoLaiGiaiDoan;
+    public bool GiaoViec => CoTheGiaoViec;
+    public bool TaoCongViec => CoTheTuTaoViec;
+    public bool DuyetCongViec => CoTheDuyetDong;
+    public bool ChuyenGiaiDoan => CoTheChuyenGiaiDoan;
+    public bool GuiThongBao => CoTheGuiThongBao;
+    public bool XemBaoCao => !LaViewer;
+}
 
 // Đánh giá quyền hoàn toàn trên Read-Model cục bộ + bảng QuyenVaiTroDuAn, không gọi HTTP về Nhân sự.
 public sealed class BoKiemQuyenDuAn(DuLieuDichVu duLieu, IHttpContextAccessor nguCanh)

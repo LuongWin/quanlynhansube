@@ -1,5 +1,6 @@
 using DuAn.Api.Mien;
 using DuAn.Api.UngDung;
+using TepTin.DungChung;
 
 namespace DuAn.Api.UngDung.Interfaces;
 
@@ -38,6 +39,7 @@ public interface IDuAnService
     Task<object> ChuyenGiaiDoanAsync(Guid giaoViecId, ChuyenGiaiDoanRequest yeuCau, CancellationToken huy);
     Task<object> TuHoanTatAsync(Guid giaoViecId, TuHoanTatRequest? yeuCau, CancellationToken huy);
     Task<object> LayChiTietViecAsync(Guid id, CancellationToken huy);
+    Task<QuyenTepDinhKemResponse> KiemTraQuyenTepDuAnAsync(Guid id, bool canGhi, CancellationToken huy);
     Task<bool> KiemTraQuyenTepViecAsync(Guid id, bool canGhi, CancellationToken huy);
     Task<object> CapNhatTrangThaiAsync(Guid id, CapNhatTrangThaiRequest yeuCau, CancellationToken huy);
     Task<object> DuyetDongAsync(Guid id, DuyetVaDongTaskRequest yeuCau, CancellationToken huy);

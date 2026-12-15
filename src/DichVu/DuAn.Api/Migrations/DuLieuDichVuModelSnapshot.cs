@@ -22,6 +22,72 @@ namespace DuAn.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("DuAn.Api.Mien.BangQuyenHeThong", b =>
+                {
+                    b.Property<Guid>("VaiTroId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("MaChucNang")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("HoatDong")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MaVaiTro")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("PhamVi")
+                        .HasColumnType("int");
+
+                    b.HasKey("VaiTroId", "MaChucNang", "HoatDong");
+
+                    b.ToTable("BangQuyenHeThong", (string)null);
+                });
+
+            modelBuilder.Entity("DuAn.Api.Mien.BangTaiKhoanQuyen", b =>
+                {
+                    b.Property<Guid>("TaiKhoanId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("HoatDong")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LaAdminGoc")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LaQuanTriHeThong")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("NhanVienId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("PhienBanDongBo")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("PhongBanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PhongBanPhuTrachIdsJson")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("VaiTroIdsJson")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.HasKey("TaiKhoanId");
+
+                    b.HasIndex("NhanVienId");
+
+                    b.ToTable("BangTaiKhoanQuyen", (string)null);
+                });
+
             modelBuilder.Entity("DuAn.Api.Mien.DuAn", b =>
                 {
                     b.Property<Guid>("Id")
@@ -72,6 +138,9 @@ namespace DuAn.Api.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<Guid?>("PhongBanChuTriId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("TenDuAn")
                         .IsRequired()
                         .HasMaxLength(250)
@@ -82,16 +151,86 @@ namespace DuAn.Api.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<string>("TenPhongBanChuTri")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
                     b.Property<int>("TrangThaiDuAn")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PhongBanChuTriId");
 
                     b.HasIndex("NguoiTaoId", "MaYeuCau")
                         .IsUnique()
                         .HasFilter("[MaYeuCau] IS NOT NULL");
 
                     b.ToTable("DuAn", (string)null);
+                });
+
+            modelBuilder.Entity("DuAn.Api.Mien.GiaiDoanDuAn", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("DaXoa")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("DuAnId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("LyDoMoLai")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("MoTa")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("NgayBatDau")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayHanChot")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("NguoiTaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("PhienBan")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TenGiaiDoan")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("ThuTu")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TrangThai")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DuAnId", "ThuTu")
+                        .IsUnique()
+                        .HasFilter("[DaXoa] = 0");
+
+                    b.HasIndex("DuAnId", "TrangThai");
+
+                    b.ToTable("GiaiDoanDuAn", (string)null);
                 });
 
             modelBuilder.Entity("DuAn.Api.Mien.GiaoViec", b =>
@@ -111,7 +250,10 @@ namespace DuAn.Api.Migrations
                     b.Property<int?>("DiemDanhGia")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("DuAnId")
+                    b.Property<Guid?>("DuAnId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("GiaiDoanId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("MaYeuCau")
@@ -157,6 +299,9 @@ namespace DuAn.Api.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<Guid?>("PhongBanId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("TenNguoiGiaoViec")
                         .IsRequired()
                         .HasMaxLength(250)
@@ -175,9 +320,16 @@ namespace DuAn.Api.Migrations
                     b.Property<int>("TrangThaiViec")
                         .HasColumnType("int");
 
+                    b.Property<bool>("TuHoanTat")
+                        .HasColumnType("bit");
+
                     b.HasKey("Id");
 
+                    b.HasIndex("DuAnId", "GiaiDoanId");
+
                     b.HasIndex("DuAnId", "NgayTao");
+
+                    b.HasIndex("GiaiDoanId", "TrangThaiViec");
 
                     b.HasIndex("NguoiGiaoViecId", "MaYeuCau")
                         .IsUnique()
@@ -185,7 +337,12 @@ namespace DuAn.Api.Migrations
 
                     b.HasIndex("NguoiNhanViecId", "NgayTao");
 
-                    b.ToTable("GiaoViec", (string)null);
+                    b.HasIndex("PhongBanId", "NgayTao");
+
+                    b.ToTable("GiaoViec", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_GiaoViec_DuAn_GiaiDoan", "([DuAnId] IS NULL AND [GiaiDoanId] IS NULL) OR ([DuAnId] IS NOT NULL AND [GiaiDoanId] IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("DuAn.Api.Mien.LichSuDuAn", b =>
@@ -194,7 +351,14 @@ namespace DuAn.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("DuAnId")
+                    b.Property<Guid?>("DuAnId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid?>("GiaiDoanId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("GiaoViecId")
@@ -218,11 +382,62 @@ namespace DuAn.Api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("GiaiDoanId");
+
                     b.HasIndex("GiaoViecId");
 
                     b.HasIndex("DuAnId", "ThoiDiem");
 
                     b.ToTable("LichSuDuAn", (string)null);
+                });
+
+            modelBuilder.Entity("DuAn.Api.Mien.NhatKyQuyenDuAn", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DuLieuCu")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DuLieuMoi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HanhDong")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("TaiKhoanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ThoiDiem")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ThoiDiem");
+
+                    b.ToTable("NhatKyQuyenDuAn", (string)null);
+                });
+
+            modelBuilder.Entity("DuAn.Api.Mien.QuyenVaiTroDuAn", b =>
+                {
+                    b.Property<int>("VaiTroDuAn")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MaChucNang")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("HoatDong")
+                        .HasColumnType("int");
+
+                    b.HasKey("VaiTroDuAn", "MaChucNang", "HoatDong");
+
+                    b.ToTable("QuyenVaiTroDuAn", (string)null);
                 });
 
             modelBuilder.Entity("DuAn.Api.Mien.TepDinhKem", b =>
@@ -306,6 +521,25 @@ namespace DuAn.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("ThanhVienDuAn", (string)null);
+                });
+
+            modelBuilder.Entity("DuAn.Api.Mien.TrangThaiDongBoQuyen", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LanDongBoCuoi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("PhienBanCuoi")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("PhienBanQuyenVaiTroDuAn")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TrangThaiDongBoQuyen", (string)null);
                 });
 
             modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.InboxState", b =>
@@ -480,10 +714,10 @@ namespace DuAn.Api.Migrations
                     b.ToTable("OutboxState");
                 });
 
-            modelBuilder.Entity("DuAn.Api.Mien.GiaoViec", b =>
+            modelBuilder.Entity("DuAn.Api.Mien.GiaiDoanDuAn", b =>
                 {
                     b.HasOne("DuAn.Api.Mien.DuAn", "DuAn")
-                        .WithMany()
+                        .WithMany("DanhSachGiaiDoan")
                         .HasForeignKey("DuAnId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -491,13 +725,35 @@ namespace DuAn.Api.Migrations
                     b.Navigation("DuAn");
                 });
 
+            modelBuilder.Entity("DuAn.Api.Mien.GiaoViec", b =>
+                {
+                    b.HasOne("DuAn.Api.Mien.DuAn", "DuAn")
+                        .WithMany()
+                        .HasForeignKey("DuAnId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DuAn.Api.Mien.GiaiDoanDuAn", "GiaiDoan")
+                        .WithMany()
+                        .HasForeignKey("DuAnId", "GiaiDoanId")
+                        .HasPrincipalKey("DuAnId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("DuAn");
+
+                    b.Navigation("GiaiDoan");
+                });
+
             modelBuilder.Entity("DuAn.Api.Mien.LichSuDuAn", b =>
                 {
                     b.HasOne("DuAn.Api.Mien.DuAn", null)
                         .WithMany()
                         .HasForeignKey("DuAnId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DuAn.Api.Mien.GiaiDoanDuAn", null)
+                        .WithMany()
+                        .HasForeignKey("GiaiDoanId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("DuAn.Api.Mien.GiaoViec", null)
                         .WithMany()
@@ -525,6 +781,8 @@ namespace DuAn.Api.Migrations
 
             modelBuilder.Entity("DuAn.Api.Mien.DuAn", b =>
                 {
+                    b.Navigation("DanhSachGiaiDoan");
+
                     b.Navigation("DanhSachThanhVien");
                 });
 #pragma warning restore 612, 618

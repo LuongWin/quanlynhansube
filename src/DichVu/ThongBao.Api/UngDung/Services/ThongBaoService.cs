@@ -13,7 +13,8 @@ public sealed partial class ThongBaoService(
     IDonViCongViec donViCongViec,
     INguoiNhanClient nguoiNhan,
     IPublishEndpoint phatSuKien,
-    IHttpContextAccessor nguCanh) : IThongBaoService
+    IHttpContextAccessor nguCanh,
+    BoNhoDem.DungChung.CacheSoLieu cache) : IThongBaoService
 {
     private Guid NhanVienId =>
         Guid.TryParse(nguCanh.HttpContext!.User.FindFirstValue("NhanVienId"), out var id) &&
@@ -92,6 +93,8 @@ public sealed partial class ThongBaoService(
             return KiemTraRetry(cu, bam);
         }
 
+        await cache.VoHieuNhieuAsync(danhSachNguoiNhan.Select(id => "ThongBao:chua-doc:" + id.ToString("N")),
+            CancellationToken.None);
         return ChuyenKetQua(tin);
     }
 
@@ -129,7 +132,8 @@ public sealed partial class ThongBaoService(
     public Task<int> DemChuaDocAsync(CancellationToken huy)
     {
         var id = NhanVienId;
-        return khoThongBao.DemChuaDocAsync(id, huy);
+        return cache.LayAsync("ThongBao:chua-doc:" + id.ToString("N"), "so-luong",
+            () => khoThongBao.DemChuaDocAsync(id, huy), huy);
     }
 
     public async Task DanhDauAsync(Guid id, CancellationToken huy)
@@ -138,12 +142,15 @@ public sealed partial class ThongBaoService(
         if (!await khoThongBao.CoHopThuAsync(id, nhanVienId, huy))
             throw new LoiNghiepVuException(404, "Không tìm thấy thông báo trong hộp thư của bạn.");
         await khoThongBao.DanhDauAsync(id, nhanVienId, DateTime.UtcNow, huy);
+        await cache.VoHieuAsync("ThongBao:chua-doc:" + nhanVienId.ToString("N"), CancellationToken.None);
     }
 
-    public Task<int> DanhDauTatCaAsync(CancellationToken huy)
+    public async Task<int> DanhDauTatCaAsync(CancellationToken huy)
     {
         var id = NhanVienId;
-        return khoThongBao.DanhDauAsync(null, id, DateTime.UtcNow, huy);
+        var soDong = await khoThongBao.DanhDauAsync(null, id, DateTime.UtcNow, huy);
+        await cache.VoHieuAsync("ThongBao:chua-doc:" + id.ToString("N"), CancellationToken.None);
+        return soDong;
     }
 
     private static object KiemTraRetry(Mien.ThongBao tin, string bam)

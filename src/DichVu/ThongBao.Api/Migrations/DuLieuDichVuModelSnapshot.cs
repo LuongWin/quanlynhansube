@@ -194,6 +194,214 @@ namespace ThongBao.Api.Migrations
                     b.ToTable("OutboxState");
                 });
 
+            modelBuilder.Entity("ThongBao.Api.Chat.HoiThoaiChat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CapTrucTiep")
+                        .HasMaxLength(65)
+                        .HasColumnType("nvarchar(65)");
+
+                    b.Property<bool>("ChiQuanTriNhanTin")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("GiaiTan")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LaNhom")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("LanThayDoi")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("LuuTru")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MoTa")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("PhienBan")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Ten")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CapTrucTiep")
+                        .IsUnique()
+                        .HasFilter("[CapTrucTiep] IS NOT NULL");
+
+                    b.ToTable("Chat_HoiThoai", (string)null);
+                });
+
+            modelBuilder.Entity("ThongBao.Api.Chat.NhatKyChat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("DoiTuongId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("HanhDong")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("HoiThoaiId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("Ngay")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("NguoiThucHienId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HoiThoaiId", "Ngay");
+
+                    b.ToTable("Chat_NhatKy", (string)null);
+                });
+
+            modelBuilder.Entity("ThongBao.Api.Chat.ThanhVienChat", b =>
+                {
+                    b.Property<Guid>("HoiThoaiId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TaiKhoanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("DaDocDen")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("HoTen")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<bool>("HoatDong")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("NgayThamGia")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("PhienBan")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("VaiTro")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("XemLichSuCu")
+                        .HasColumnType("bit");
+
+                    b.HasKey("HoiThoaiId", "TaiKhoanId");
+
+                    b.HasIndex("TaiKhoanId", "HoatDong");
+
+                    b.ToTable("Chat_ThanhVien", (string)null);
+                });
+
+            modelBuilder.Entity("ThongBao.Api.Chat.TinNhanChat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DauVanTay")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long?>("DungLuong")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("HoiThoaiId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("MaYeuCau")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime>("NgayGui")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("NgaySua")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("NguoiGuiId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("NoiDungBaoVe")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("PhienBan")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TenNguoiGui")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("TenTep")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<Guid?>("TepId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("ThuHoi")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("ThuTu")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ThuTu"));
+
+                    b.Property<Guid?>("TraLoiId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TepId")
+                        .IsUnique()
+                        .HasFilter("[TepId] IS NOT NULL");
+
+                    b.HasIndex("ThuTu")
+                        .IsUnique();
+
+                    b.HasIndex("HoiThoaiId", "ThuTu");
+
+                    b.HasIndex("NguoiGuiId", "MaYeuCau")
+                        .IsUnique()
+                        .HasFilter("[MaYeuCau] IS NOT NULL");
+
+                    b.ToTable("Chat_TinNhan", (string)null);
+                });
+
             modelBuilder.Entity("ThongBao.Api.Mien.PhamViThongBao", b =>
                 {
                     b.Property<Guid>("ThongBaoId")
@@ -328,6 +536,33 @@ namespace ThongBao.Api.Migrations
                     b.ToTable("ThongBaoNguoiNhan", (string)null);
                 });
 
+            modelBuilder.Entity("ThongBao.Api.Chat.NhatKyChat", b =>
+                {
+                    b.HasOne("ThongBao.Api.Chat.HoiThoaiChat", null)
+                        .WithMany()
+                        .HasForeignKey("HoiThoaiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ThongBao.Api.Chat.ThanhVienChat", b =>
+                {
+                    b.HasOne("ThongBao.Api.Chat.HoiThoaiChat", null)
+                        .WithMany("ThanhVien")
+                        .HasForeignKey("HoiThoaiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ThongBao.Api.Chat.TinNhanChat", b =>
+                {
+                    b.HasOne("ThongBao.Api.Chat.HoiThoaiChat", null)
+                        .WithMany()
+                        .HasForeignKey("HoiThoaiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ThongBao.Api.Mien.PhamViThongBao", b =>
                 {
                     b.HasOne("ThongBao.Api.Mien.ThongBao", null)
@@ -355,6 +590,11 @@ namespace ThongBao.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("ThongBao");
+                });
+
+            modelBuilder.Entity("ThongBao.Api.Chat.HoiThoaiChat", b =>
+                {
+                    b.Navigation("ThanhVien");
                 });
 
             modelBuilder.Entity("ThongBao.Api.Mien.ThongBao", b =>

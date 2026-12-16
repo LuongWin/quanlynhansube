@@ -1,6 +1,7 @@
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using ThongBao.Api.Mien;
+using ThongBao.Api.Chat;
 namespace ThongBao.Api;
 
 public sealed class DuLieuDichVu(DbContextOptions<DuLieuDichVu> cauHinh) : DbContext(cauHinh)
@@ -12,6 +13,7 @@ public sealed class DuLieuDichVu(DbContextOptions<DuLieuDichVu> cauHinh) : DbCon
 
     protected override void OnModelCreating(ModelBuilder moHinh)
     {
+        moHinh.ThemChat();
         moHinh.Entity<Mien.ThongBao>(d =>
         {
             d.ToTable("ThongBao"); d.HasKey(n => n.Id);

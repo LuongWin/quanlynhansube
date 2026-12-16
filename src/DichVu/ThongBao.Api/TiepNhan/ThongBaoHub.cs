@@ -47,12 +47,16 @@ public sealed class BangKetNoiThongBao
 }
 
 public sealed class HienThiThongBaoConsumer(IThongBaoRepository khoThongBao, IHubContext<ThongBaoHub> hub,
-    BangKetNoiThongBao bangKetNoi, IDistributedCache cache) : IConsumer<ThongBaoDaLuuEvent>
+    BangKetNoiThongBao bangKetNoi, IDistributedCache cache,
+    BoNhoDem.DungChung.CacheSoLieu cacheSoLieu) : IConsumer<ThongBaoDaLuuEvent>
 {
     public async Task Consume(ConsumeContext<ThongBaoDaLuuEvent> nguCanh)
     {
         var id = nguCanh.Message.ThongBaoId;
         var nguoiNhan = await khoThongBao.LayNguoiNhanAsync(id, nguCanh.CancellationToken);
+        // Sự kiện outbox chỉ đến đây sau khi hộp thư đã commit; áp dụng cả người dùng offline.
+        await cacheSoLieu.VoHieuNhieuAsync(nguoiNhan.Select(n => "ThongBao:chua-doc:" + n.ToString("N")),
+            nguCanh.CancellationToken);
         foreach (var ketNoi in bangKetNoi.LayNguoiNhan(nguoiNhan))
         {
             if (ketNoi.HanToken <= DateTimeOffset.UtcNow.ToUnixTimeSeconds() ||

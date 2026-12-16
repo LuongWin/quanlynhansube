@@ -1,4 +1,6 @@
 using TepTin.DungChung;
+using ThongBao.Api.Chat;
+using Microsoft.AspNetCore.DataProtection;
 using ThongBao.Api.UngDung.Interfaces;
 using ThongBao.Api.HaTang;
 using ThongBao.Api.HaTang.Repositories;
@@ -14,6 +16,7 @@ using ThongBao.Api.UngDung;
 using ThongBao.Api.TiepNhan;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<BoNhoDem.DungChung.CacheSoLieu>();
 var dangKhoiTao = args.Contains("--khoi-tao-db");
 builder.Services.AddDbContext<DuLieuDichVu>(cauHinh => cauHinh.UseSqlServer(
     builder.Configuration.GetConnectionString(dangKhoiTao ? "Migration" : "DefaultConnection")));
@@ -34,6 +37,11 @@ builder.Services.AddScoped<ILuuThongBaoSuKien, LuuThongBaoSuKien>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ChatService>();
+builder.Services.AddSingleton<KetNoiChat>();
+builder.Services.AddHttpClient<IDanhBaChatClient, DanhBaChatClient>(c => c.Timeout = TimeSpan.FromSeconds(5));
+builder.Services.AddDataProtection().SetApplicationName("NhanSuMoi.TruyenThong")
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "DuLieuTep", "KhoaChat")));
 builder.Services.AddScoped<IThongBaoService, ThongBaoService>();
 builder.Services.AddHttpClient<INguoiNhanClient, NguoiNhanClient>(http =>
 {
@@ -71,6 +79,7 @@ builder.Services.AddMassTransit(cauHinh =>
     cauHinh.AddConsumer<DuAnConsumer>();
     cauHinh.AddConsumer<NhanSuConsumer>();
     cauHinh.AddConsumer<HienThiThongBaoConsumer>();
+    cauHinh.AddConsumer<ChatThayDoiConsumer>();
     cauHinh.AddEntityFrameworkOutbox<DuLieuDichVu>(outbox =>
     {
         outbox.UseSqlServer(); outbox.UseBusOutbox(); outbox.QueryDelay = TimeSpan.FromSeconds(1);
@@ -83,6 +92,11 @@ builder.Services.AddMassTransit(cauHinh =>
             taiKhoan.Password(builder.Configuration["RabbitMq:Password"]!);
         });
         // Hàng đợi cố định, durable; inbox/outbox nằm trong cùng transaction consumer.
+        bus.ReceiveEndpoint("nhansu-moi-chat-hienthi", hangDoi =>
+        {
+            hangDoi.UseMessageRetry(r => r.Intervals(200, 1000, 3000));
+            hangDoi.ConfigureConsumer<ChatThayDoiConsumer>(nguCanh);
+        });
         bus.ReceiveEndpoint("nhansu-moi-thongbao-nghiphep", hangDoi =>
         {
             hangDoi.UseMessageRetry(r => r.Intervals(200, 1000, 3000));
@@ -121,6 +135,11 @@ app.Use(async (nguCanh, tiepTheo) =>
     {
         nguCanh.Response.StatusCode = 409;
         await nguCanh.Response.WriteAsJsonAsync(new { message = "Dữ liệu vừa thay đổi. Hãy tải lại." });
+    }
+    catch (LoiTrungDuLieuException)
+    {
+        nguCanh.Response.StatusCode = 409;
+        await nguCanh.Response.WriteAsJsonAsync(new { message = "Dữ liệu đã tồn tại hoặc vừa được xử lý. Hãy tải lại." });
     }
     catch (StackExchange.Redis.RedisException)
     {
@@ -166,6 +185,7 @@ app.MapGet("/health", KiemTraSanSangAsync);
 app.MapGet("/health/live", () => Results.Ok(new { dichVu = "ThongBao" }));
 app.MapGet("/health/ready", KiemTraSanSangAsync);
 app.MapHub<ThongBaoHub>("/thongbaohub", tuyChon => tuyChon.CloseOnAuthenticationExpiration = true);
+app.MapHub<ChatHub>("/chathub", tuyChon => tuyChon.CloseOnAuthenticationExpiration = true);
 app.MapControllers();
 app.Run();
 

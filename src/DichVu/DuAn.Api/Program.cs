@@ -15,6 +15,7 @@ using DuAn.Api;
 using DuAn.Api.UngDung;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<BoNhoDem.DungChung.CacheSoLieu>();
 var dangKhoiTao = args.Contains("--khoi-tao-db");
 builder.Services.AddDbContext<DuLieuDichVu>(cauHinh => cauHinh.UseSqlServer(
     builder.Configuration.GetConnectionString(dangKhoiTao ? "Migration" : "DefaultConnection")));

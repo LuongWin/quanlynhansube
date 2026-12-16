@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DuAn.Api.HaTang.Repositories;
 
-public sealed class DuAnRepository(DuLieuDichVu duLieu) : IDuAnRepository
+public sealed class DuAnRepository(DuLieuDichVu duLieu, BoNhoDem.DungChung.CacheSoLieu cache) : IDuAnRepository
 {
     public Task<Mien.DuAn[]> LayTatCaHoatDongAsync(CancellationToken huy) =>
         duLieu.DuAn
@@ -49,6 +49,14 @@ public sealed class DuAnRepository(DuLieuDichVu duLieu) : IDuAnRepository
 
     public async Task<Dictionary<Guid, ThongKeTienDoDto>> LayThongKeDuAnAsync(Guid[] duAnIds, CancellationToken huy)
     {
+        var ds = await cache.LayNhieuAsync("DuAn:tien-do:du-an", duAnIds.Select(id => id.ToString("N")).ToArray(),
+            async thieu => (await DocThongKeDuAnAsync(thieu.Select(Guid.Parse).ToArray(), huy))
+                .ToDictionary(m => m.Key.ToString("N"), m => m.Value), huy);
+        return ds.ToDictionary(m => Guid.Parse(m.Key), m => m.Value);
+    }
+
+    private async Task<Dictionary<Guid, ThongKeTienDoDto>> DocThongKeDuAnAsync(Guid[] duAnIds, CancellationToken huy)
+    {
         if (duAnIds.Length == 0) return new();
         var ds = await duLieu.GiaoViec.AsNoTracking()
             .Where(g => g.DuAnId.HasValue && duAnIds.Contains(g.DuAnId.Value))
@@ -61,10 +69,20 @@ public sealed class DuAnRepository(DuLieuDichVu duLieu) : IDuAnRepository
                 ChoDuyet = grp.Count(x => x.TrangThaiViec == TrangThaiViec.DanhGia)
             })
             .ToListAsync(huy);
-        return ds.ToDictionary(x => x.Id, x => new ThongKeTienDoDto(x.Tong, x.DaDong, x.ChoDuyet));
+        var ketQua = ds.ToDictionary(x => x.Id, x => new ThongKeTienDoDto(x.Tong, x.DaDong, x.ChoDuyet));
+        foreach (var id in duAnIds) ketQua.TryAdd(id, new ThongKeTienDoDto(0, 0, 0));
+        return ketQua;
     }
 
     public async Task<Dictionary<Guid, ThongKeTienDoDto>> LayThongKeGiaiDoanAsync(Guid[] giaiDoanIds, CancellationToken huy)
+    {
+        var ds = await cache.LayNhieuAsync("DuAn:tien-do:giai-doan", giaiDoanIds.Select(id => id.ToString("N")).ToArray(),
+            async thieu => (await DocThongKeGiaiDoanAsync(thieu.Select(Guid.Parse).ToArray(), huy))
+                .ToDictionary(m => m.Key.ToString("N"), m => m.Value), huy);
+        return ds.ToDictionary(m => Guid.Parse(m.Key), m => m.Value);
+    }
+
+    private async Task<Dictionary<Guid, ThongKeTienDoDto>> DocThongKeGiaiDoanAsync(Guid[] giaiDoanIds, CancellationToken huy)
     {
         if (giaiDoanIds.Length == 0) return new();
         var ds = await duLieu.GiaoViec.AsNoTracking()
@@ -78,7 +96,9 @@ public sealed class DuAnRepository(DuLieuDichVu duLieu) : IDuAnRepository
                 ChoDuyet = grp.Count(x => x.TrangThaiViec == TrangThaiViec.DanhGia)
             })
             .ToListAsync(huy);
-        return ds.ToDictionary(x => x.Id, x => new ThongKeTienDoDto(x.Tong, x.DaDong, x.ChoDuyet));
+        var ketQua = ds.ToDictionary(x => x.Id, x => new ThongKeTienDoDto(x.Tong, x.DaDong, x.ChoDuyet));
+        foreach (var id in giaiDoanIds) ketQua.TryAdd(id, new ThongKeTienDoDto(0, 0, 0));
+        return ketQua;
     }
 
     public Task<GiaiDoanDuAn[]> LayGiaiDoanTheoDuAnAsync(Guid duAnId, CancellationToken huy) =>

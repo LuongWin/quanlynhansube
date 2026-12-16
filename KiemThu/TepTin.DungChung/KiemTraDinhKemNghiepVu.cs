@@ -58,7 +58,7 @@ public class KiemTraDinhKemNghiepVu
             giaLap.NguoiNhanId = nguoiDuyet;
         }
         tao.Services.AddScoped<IDonTuService>(_ => new DonTuService(khoDon, null!, null!, null!));
-        tao.Services.AddScoped<IThongBaoService>(phamVi => new ThongBaoService(khoTin, null!, null!, null!, phamVi.GetRequiredService<IHttpContextAccessor>()));
+        tao.Services.AddScoped<IThongBaoService>(phamVi => new ThongBaoService(khoTin, null!, null!, null!, phamVi.GetRequiredService<IHttpContextAccessor>(), null!));
         boQuet = new BoQuetDoiTrangThai();
         tao.Services.AddSingleton<IQuetTepTin>(boQuet);
         tao.Services.AddAuthentication("Thu").AddScheme<AuthenticationSchemeOptions, NguoiDungThu>("Thu", _ => { });

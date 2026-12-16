@@ -14,6 +14,13 @@ namespace HRM.Api.Middleware
 
         public async Task Invoke(HttpContext context, IDistributedCache cache)
         {
+            // Endpoint vẫn có [Authorize]; cho bước thu hồi SQL chạy dù Redis lỗi.
+            if (HttpMethods.IsPost(context.Request.Method) &&
+                context.Request.Path.Equals(new PathString("/api/xac-thuc/dang-xuat")))
+            {
+                await _next(context);
+                return;
+            }
             var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
 
             if (string.IsNullOrEmpty(token))

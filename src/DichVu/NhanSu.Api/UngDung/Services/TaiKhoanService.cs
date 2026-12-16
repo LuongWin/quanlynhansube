@@ -6,7 +6,6 @@ using HRM.Application.Constants;
 using HRM.Application.DTOs.TaiKhoan;
 using HRM.Application.Exceptions;
 using HRM.Application.Interfaces;
-using HRM.Application.Interfaces.Caching;
 using HRM.Application.Interfaces.Services;
 using HRM.Application.Helpers;
 using HRM.Domain.Entities;
@@ -18,15 +17,13 @@ namespace HRM.Application.Services
     public class TaiKhoanService : ITaiKhoanService
     {
         private readonly IDonViCongViec _donViCongViec;
-        private readonly ICacheService _cacheService;
         private readonly IPublishEndpoint _phatSuKien;
         private readonly DongBoQuyenDuAnService? _dongBoQuyen;
 
-        public TaiKhoanService(IDonViCongViec donViCongViec, ICacheService cacheService,
+        public TaiKhoanService(IDonViCongViec donViCongViec,
             IPublishEndpoint phatSuKien, DongBoQuyenDuAnService? dongBoQuyen = null)
         {
             _donViCongViec = donViCongViec;
-            _cacheService = cacheService;
             _phatSuKien = phatSuKien;
             _dongBoQuyen = dongBoQuyen;
         }
@@ -235,8 +232,6 @@ namespace HRM.Application.Services
                 await _donViCongViec.SaveChangesAsync();
             }
 
-            // Xóa cache xác thực tài khoản để cập nhật quyền mới
-            await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
 
             return new SuaTaiKhoanResponse
             {
@@ -283,8 +278,6 @@ namespace HRM.Application.Services
                 await _donViCongViec.SaveChangesAsync();
             }
 
-            // Xóa cache Redis
-            await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
 
             return new XoaTaiKhoanResponse
             {
@@ -327,8 +320,6 @@ namespace HRM.Application.Services
                 await _donViCongViec.SaveChangesAsync();
             }
 
-            // Xóa cache xác thực tài khoản
-            await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
 
             return new DoiMatKhauResponse
             {
@@ -370,8 +361,6 @@ namespace HRM.Application.Services
                 await _donViCongViec.SaveChangesAsync();
             }
 
-            // Xóa cache xác thực tài khoản
-            await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
 
             return new TaoTaiKhoanResponse
             {
@@ -526,21 +515,5 @@ namespace HRM.Application.Services
                    roleName.Equals("Nhân viên", StringComparison.OrdinalIgnoreCase);
         }
 
-        // Xóa cache tài khoản trên Redis khi có thay đổi mật khẩu, vai trò hoặc trạng thái
-        private async Task XoaCacheTaiKhoanAsync(string tenDangNhap, string? email = null)
-        {
-            try
-            {
-                if (!string.IsNullOrEmpty(tenDangNhap))
-                {
-                    await _cacheService.XoaAsync($"auth_account:{tenDangNhap.ToLowerInvariant()}");
-                }
-                if (!string.IsNullOrEmpty(email))
-                {
-                    await _cacheService.XoaAsync($"auth_account:{email.ToLowerInvariant()}");
-                }
-            }
-            catch { }
-        }
     }
 }

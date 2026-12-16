@@ -50,14 +50,14 @@ namespace HRM.Application.Services
                 t.LaAdminGoc && !t.DaXoa && (t.TenDangNhap == loginIdentifier || t.Email == loginIdentifier));
             var laAdminGoc = dsGoc.Any();
 
-            // BƯỚC 1: KIỂM TRA KHÓA BRUTE-FORCE TRÊN REDIS RAM (Độ trễ < 0.2ms, không chạm SQL Server)
+            // Kiểm tra khóa chống dò mật khẩu trên Redis.
             var rateLimitKey = $"login_lock:{safeIdentifier}";
             if (!laAdminGoc && await _cacheService.TonTaiAsync(rateLimitKey))
             {
                 throw new Exception("Tài khoản đang bị khóa tạm thời do đăng nhập sai nhiều lần. Vui lòng thử lại sau 15 phút.");
             }
 
-            // BƯỚC 2: LẤY THÔNG TIN TÀI KHOẢN TỪ REDIS CACHE (Cache-First: Độ trễ < 0.3ms thay vì 4 query SQL)
+            // SQL quyết định mật khẩu, trạng thái và vai trò; không dùng cache xác thực.
             var taiKhoan = await LayThongTinTaiKhoanXacThucAsync(loginIdentifier);
 
             if (taiKhoan == null)
@@ -102,7 +102,6 @@ namespace HRM.Application.Services
                     WHERE Id = {0}";
 
                 await _donViCongViec.ExecuteSqlRawAsync(sqlUpdate, taiKhoan.TaiKhoanId);
-                await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
 
                 if (failCount >= 5)
                     throw new Exception("Tài khoản đang bị khóa tạm thời do đăng nhập sai nhiều lần. Vui lòng thử lại sau 15 phút.");
@@ -117,16 +116,8 @@ namespace HRM.Application.Services
             // Reset login attempts nếu trước đó có lỗi
             if (taiKhoan.SoLanDangNhapSai > 0 || taiKhoan.ThoiGianKhoa.HasValue)
             {
-                _ = Task.Run(async () =>
-                {
-                    try
-                    {
-                        var sqlReset = "UPDATE TaiKhoan SET SoLanDangNhapSai = 0, ThoiGianKhoa = NULL WHERE Id = {0}";
-                        await _donViCongViec.ExecuteSqlRawAsync(sqlReset, taiKhoan.TaiKhoanId);
-                        await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
-                    }
-                    catch { }
-                });
+                var sqlReset = "UPDATE TaiKhoan SET SoLanDangNhapSai = 0, ThoiGianKhoa = NULL WHERE Id = {0}";
+                await _donViCongViec.ExecuteSqlRawAsync(sqlReset, taiKhoan.TaiKhoanId);
             }
 
             var accessToken = TaoAccessToken(taiKhoan.TaiKhoanId, taiKhoan.TenDangNhap, taiKhoan.RoleStr, taiKhoan.NhanVienId ?? "", taiKhoan.PhongBanId);
@@ -135,7 +126,7 @@ namespace HRM.Application.Services
             var refreshExpDays = int.Parse(_configuration["Jwt:RefreshTokenExpirationDays"] ?? "7");
             var accessExpMins = int.Parse(_configuration["Jwt:AccessTokenExpirationMinutes"] ?? "15");
 
-            // Lưu Refresh Token vào CSDL và Redis
+            // Lưu hash refresh token trong SQL để kiểm tra thu hồi và chống dùng lại.
             var hashedRt = BamhToken(refreshToken);
             var rt = new RefreshToken
             {
@@ -147,8 +138,6 @@ namespace HRM.Application.Services
             await _donViCongViec.Repository<RefreshToken>().AddAsync(rt);
             await _donViCongViec.SaveChangesAsync();
 
-            // Cache RefreshToken trên Redis để xác thực nhanh khi refresh token
-            await _cacheService.DatAsync($"refresh_token:{hashedRt}", taiKhoan.TaiKhoanId.ToString(), TimeSpan.FromDays(refreshExpDays));
 
             return new DangNhapResponse
             {
@@ -368,31 +357,19 @@ namespace HRM.Application.Services
                 return;
             }
 
-            try
+            // Thu hồi bền trước; lỗi Redis không được bỏ qua bước SQL.
+            if (!string.IsNullOrEmpty(refreshToken))
             {
-                var jwtToken = handler.ReadJwtToken(accessToken);
-                var exp = jwtToken.ValidTo;
-
-                var expiryTime = exp - DateTime.UtcNow;
-                if (expiryTime > TimeSpan.Zero)
-                {
-                    await _cache.SetStringAsync($"blacklist_{BamhToken(accessToken)}", "true", new DistributedCacheEntryOptions
-                    {
-                        AbsoluteExpirationRelativeToNow = expiryTime
-                    });
-                }
-
-                // Revoke Refresh Token if provided
-                if (!string.IsNullOrEmpty(refreshToken))
-                {
-                    var hashedRt = BamhToken(refreshToken);
-                    var sqlUpdate = "UPDATE RefreshToken SET NgayThuHoi = GETUTCDATE(), LyDoThuHoi = 'Logout' WHERE Token = {0} AND NgayThuHoi IS NULL";
-                    await _donViCongViec.ExecuteSqlRawAsync(sqlUpdate, hashedRt);
-                }
+                var hashedRt = BamhToken(refreshToken);
+                var sqlUpdate = "UPDATE RefreshToken SET NgayThuHoi = GETUTCDATE(), LyDoThuHoi = 'Logout' WHERE Token = {0} AND NgayThuHoi IS NULL";
+                await _donViCongViec.ExecuteSqlRawAsync(sqlUpdate, hashedRt);
             }
-            catch (Exception)
+            var expiryTime = handler.ReadJwtToken(accessToken).ValidTo - DateTime.UtcNow;
+            if (expiryTime > TimeSpan.Zero)
             {
-                // Không log exception chứa raw token để tránh rò rỉ (Masking)
+                // Lỗi ghi blacklist phải được trả ra, không báo đã thu hồi toàn bộ phiên.
+                await _cache.SetStringAsync($"blacklist_{BamhToken(accessToken)}", "true",
+                    new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = expiryTime });
             }
         }
 
@@ -461,8 +438,6 @@ namespace HRM.Application.Services
             await taiKhoanRepo.UpdateAsync(taiKhoan);
             await _donViCongViec.SaveChangesAsync();
 
-            // Xóa cache để lượt đăng nhập tiếp theo lấy mật khẩu mới nhất
-            await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
         }
 
         public async Task DoiMatKhauAsync(Guid userId, HRM.Application.DTOs.TaiKhoan.DoiMatKhauRequest request)
@@ -489,24 +464,11 @@ namespace HRM.Application.Services
             await taiKhoanRepo.UpdateAsync(taiKhoan);
             await _donViCongViec.SaveChangesAsync();
 
-            // Xóa cache tài khoản
-            await XoaCacheTaiKhoanAsync(taiKhoan.TenDangNhap, taiKhoan.Email);
         }
 
-        // Lấy thông tin tài khoản đăng nhập theo cơ chế Cache-First (Redis RAM: 0.2ms) Tránh nghẽn SQL Server khi có hàng ngàn người dùng đăng nhập đồng thời.
+        // Luôn đọc SQL để không chấp nhận mật khẩu hoặc trạng thái tài khoản cũ.
         private async Task<TaiKhoanXacThucCacheDto?> LayThongTinTaiKhoanXacThucAsync(string loginIdentifier)
         {
-            var safeIdentifier = loginIdentifier.ToLowerInvariant();
-            var cacheKey = $"auth_account:{safeIdentifier}";
-
-            // 1. Thử lấy từ Redis RAM Cache (Độ trễ ~0.2ms)
-            var cached = await _cacheService.LayAsync<TaiKhoanXacThucCacheDto>(cacheKey);
-            if (cached != null)
-            {
-                return cached;
-            }
-
-            // 2. Cache miss -> Truy vấn từ SQL Server
             var taiKhoanRepo = _donViCongViec.Repository<TaiKhoan>();
             var accounts = await taiKhoanRepo.GetAsync(
                 x => !x.DaXoa && (x.TenDangNhap == loginIdentifier || x.Email == loginIdentifier),
@@ -568,30 +530,7 @@ namespace HRM.Application.Services
                 RoleStr = roleStr
             };
 
-            // Lưu vào Redis Cache trong 30 phút
-            await _cacheService.DatAsync(cacheKey, dto, TimeSpan.FromMinutes(30));
-            if (!string.IsNullOrEmpty(dto.Email) && !dto.Email.Equals(dto.TenDangNhap, StringComparison.OrdinalIgnoreCase))
-            {
-                await _cacheService.DatAsync($"auth_account:{dto.Email.ToLowerInvariant()}", dto, TimeSpan.FromMinutes(30));
-            }
-
             return dto;
-        }
-
-        private async Task XoaCacheTaiKhoanAsync(string tenDangNhap, string? email = null)
-        {
-            try
-            {
-                if (!string.IsNullOrEmpty(tenDangNhap))
-                {
-                    await _cacheService.XoaAsync($"auth_account:{tenDangNhap.ToLowerInvariant()}");
-                }
-                if (!string.IsNullOrEmpty(email))
-                {
-                    await _cacheService.XoaAsync($"auth_account:{email.ToLowerInvariant()}");
-                }
-            }
-            catch { }
         }
 
         private string TaoAccessToken(TaiKhoan taiKhoan, string vaiTro, string nhanVienId, string? phongBanId = null)

@@ -14,14 +14,14 @@ namespace HRM.Api.Controllers
         private readonly IXacThucService _xacThucService;
         private readonly IConfiguration _configuration;
         private readonly IWebHostEnvironment _environment;
-        private readonly Microsoft.Extensions.Caching.Distributed.IDistributedCache _cache;
+        private readonly StackExchange.Redis.IConnectionMultiplexer _redis;
 
-        public XacThucController(IXacThucService xacThucService, IConfiguration configuration, IWebHostEnvironment environment, Microsoft.Extensions.Caching.Distributed.IDistributedCache cache)
+        public XacThucController(IXacThucService xacThucService, IConfiguration configuration, IWebHostEnvironment environment, StackExchange.Redis.IConnectionMultiplexer redis)
         {
             _xacThucService = xacThucService;
             _configuration = configuration;
             _environment = environment;
-            _cache = cache;
+            _redis = redis;
         }
 
         [HttpPost("dang-nhap")]
@@ -45,6 +45,7 @@ namespace HRM.Api.Controllers
                     RefreshToken = response.RefreshToken
                 });
             }
+            catch (StackExchange.Redis.RedisException) { throw; }
             catch (Exception ex)
             {
                 return BadRequest(new { message = ex.Message });
@@ -72,6 +73,7 @@ namespace HRM.Api.Controllers
                     RefreshToken = response.RefreshToken
                 });
             }
+            catch (StackExchange.Redis.RedisException) { throw; }
             catch (Exception ex)
             {
                 return BadRequest(new { message = ex.Message });
@@ -88,18 +90,12 @@ namespace HRM.Api.Controllers
                 return Unauthorized(new { message = "Không tìm thấy Refresh Token trong cookie." });
             }
 
-            // Rate Limit: Khóa 2 giây để chống Concurrent Refresh
-            var cacheKey = $"rt_lock_{BamhToken(refreshToken)}";
-            var isLocked = await _cache.GetStringAsync(cacheKey);
-            if (!string.IsNullOrEmpty(isLocked))
-            {
+            // Chỉ giảm request trùng; SQL vẫn quyết định token được sử dụng một lần.
+            var cacheKey = $"BonService_NhanSu_rt_lock_{BamhToken(refreshToken)}";
+            var daDat = await _redis.GetDatabase().StringSetAsync(cacheKey, "locked",
+                TimeSpan.FromSeconds(2), StackExchange.Redis.When.NotExists);
+            if (!daDat)
                 return StatusCode(429, new { message = "Bạn đang yêu cầu cấp lại token quá nhanh. Vui lòng thử lại sau giây lát." });
-            }
-            await _cache.SetStringAsync(cacheKey, "locked", new Microsoft.Extensions.Caching.Distributed.DistributedCacheEntryOptions
-            {
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(2)
-            });
-
             var response = await _xacThucService.LamMoiTokenAsync(refreshToken);
 
             SetTokenCookie(response.AccessToken, response.RefreshToken, true);
@@ -158,6 +154,7 @@ namespace HRM.Api.Controllers
                 await _xacThucService.DatLaiMatKhauAsync(request);
                 return Ok(new { message = "Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới." });
             }
+            catch (StackExchange.Redis.RedisException) { throw; }
             catch (Exception ex)
             {
                 return BadRequest(new { message = ex.Message });
@@ -179,6 +176,7 @@ namespace HRM.Api.Controllers
                 await _xacThucService.DoiMatKhauAsync(userId, request);
                 return Ok(new { message = "Đổi mật khẩu thành công." });
             }
+            catch (StackExchange.Redis.RedisException) { throw; }
             catch (Exception ex)
             {
                 return BadRequest(new { message = ex.Message });

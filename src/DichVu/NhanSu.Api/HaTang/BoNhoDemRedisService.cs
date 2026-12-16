@@ -55,6 +55,7 @@ public class BoNhoDemRedisService : IBoNhoDemService, ICacheService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Loi dat cache voi key: {Key}", key);
+            throw;
         }
     }
 
@@ -63,17 +64,16 @@ public class BoNhoDemRedisService : IBoNhoDemService, ICacheService
         key = "BonService_NhanSu:" + key;
         try
         {
-            var val = await _database.StringIncrementAsync(key);
-            if (val == 1 && thoiGianHetHan.HasValue)
-            {
-                await _database.KeyExpireAsync(key, thoiGianHetHan.Value);
-            }
-            return val;
+            if (!thoiGianHetHan.HasValue)
+                return await _database.StringIncrementAsync(key);
+            const string lua = "local n=redis.call('INCR',KEYS[1]); if n==1 or redis.call('PTTL',KEYS[1])<0 then redis.call('PEXPIRE',KEYS[1],ARGV[1]); end; return n";
+            return (long)await _database.ScriptEvaluateAsync(lua, new RedisKey[] { key },
+                new RedisValue[] { Math.Max(1L, (long)thoiGianHetHan.Value.TotalMilliseconds) });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Loi tang gia tri cache key: {Key}", key);
-            return 1;
+            throw;
         }
     }
 
@@ -121,7 +121,7 @@ public class BoNhoDemRedisService : IBoNhoDemService, ICacheService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Loi kiem tra ton tai cache key: {Key}", key);
-            return false;
+            throw;
         }
     }
 

@@ -42,6 +42,10 @@ namespace HRM.Api.Middleware
 
             switch (exception)
             {
+                case StackExchange.Redis.RedisException:
+                    statusCode = 503;
+                    message = "Không xác nhận được trạng thái phiên đăng nhập. Vui lòng thử lại.";
+                    break;
                 case SqlException sql when sql.Number == 51001:
                 case DbUpdateException { InnerException: SqlException { Number: 51001 } }:
                     statusCode = 409;

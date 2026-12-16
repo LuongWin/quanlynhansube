@@ -1,0 +1,363 @@
+﻿{
+  "info": {
+    "name": "PTIT-SOA - Service Thong Bao (ThongBao.Api)",
+    "description": "Bo kiem thu API cho phan he Thong bao qua API Gateway (cong 5214)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "gatewayHost", "value": "http://localhost:5214" },
+    { "key": "baseUrl", "value": "http://localhost:5214/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "phongBanId", "value": "" },
+    { "key": "idempotencyKey", "value": "" },
+    { "key": "thongBaoId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check Service Thong Bao",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - Service ThongBao san sang', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const res = pm.response.json();",
+              "    pm.expect(res.dichVu).to.eql('ThongBao');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": "{{gatewayHost}}/health/thongbao"
+      }
+    },
+    {
+      "name": "02. Dang nhap Admin (Tu dong luu JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - Dang nhap thanh cong va co token', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const res = pm.response.json();",
+              "    pm.expect(res.accessToken).to.be.a('string').and.not.be.empty;",
+              "    pm.collectionVariables.set('accessToken', res.accessToken);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenDangNhap\": \"admin\",\n  \"matKhau\": \"Admin@123\",\n  \"ghiNhoDangNhap\": false\n}"
+        },
+        "url": "{{baseUrl}}/xac-thuc/dang-nhap"
+      }
+    },
+    {
+      "name": "03. Lay danh sach Phong ban (Lay ID test)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - Lay duoc danh sach phong ban', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const res = pm.response.json();",
+              "    const list = Array.isArray(res) ? res : (res.danhSach || []);",
+              "    pm.expect(list.length).to.be.above(0);",
+              "    pm.collectionVariables.set('phongBanId', list[0].id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/phong-ban"
+      }
+    },
+    {
+      "name": "04. [Loi 401] Doc hop thu khi chua dang nhap",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401 - Chan truy cap chua xac thuc', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/thong-bao/cua-toi"
+      }
+    },
+    {
+      "name": "05. Gui thong bao toi Phong ban (Idempotency-Key)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const khoa = pm.variables.replaceIn('{{$guid}}');",
+              "pm.collectionVariables.set('idempotencyKey', khoa);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - Gui thong bao thanh cong', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const res = pm.response.json();",
+              "    pm.expect(res.id).to.be.a('string').and.not.be.empty;",
+              "    pm.collectionVariables.set('thongBaoId', res.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tieuDe\": \"Thong bao kiem thu Postman\",\n  \"noiDung\": \"Noi dung kiem thu tu dong qua API Gateway\",\n  \"loaiDoiTuong\": 2,\n  \"doiTuongIds\": [\"{{phongBanId}}\"]\n}"
+        },
+        "url": "{{baseUrl}}/thong-bao/gui-tin"
+      }
+    },
+    {
+      "name": "06. [Idempotency 200] Gui lai trung Idempotency-Key",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - Retry tra dung ID thong bao cu', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const res = pm.response.json();",
+              "    pm.expect(res.id).to.eql(pm.collectionVariables.get('thongBaoId'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tieuDe\": \"Thong bao kiem thu Postman\",\n  \"noiDung\": \"Noi dung kiem thu tu dong qua API Gateway\",\n  \"loaiDoiTuong\": 2,\n  \"doiTuongIds\": [\"{{phongBanId}}\"]\n}"
+        },
+        "url": "{{baseUrl}}/thong-bao/gui-tin"
+      }
+    },
+    {
+      "name": "07. [Idempotency 409] Chan khoa cu khac noi dung",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409 - Chan tai su dung khoa voi noi dung khac', function () {",
+              "    pm.response.to.have.status(409);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tieuDe\": \"Thong bao kiem thu Postman\",\n  \"noiDung\": \"Noi dung bi thay doi khac ban goc\",\n  \"loaiDoiTuong\": 2,\n  \"doiTuongIds\": [\"{{phongBanId}}\"]\n}"
+        },
+        "url": "{{baseUrl}}/thong-bao/gui-tin"
+      }
+    },
+    {
+      "name": "08. [Loi 400] Chan gui thong bao tieu de rong",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400 - Chan du lieu dau vao khong hop le', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tieuDe\": \"\",\n  \"noiDung\": \"Noi dung hop le\",\n  \"loaiDoiTuong\": 2,\n  \"doiTuongIds\": [\"{{phongBanId}}\"]\n}"
+        },
+        "url": "{{baseUrl}}/thong-bao/gui-tin"
+      }
+    },
+    {
+      "name": "09. Lay hop thu cua toi",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - Lay hop thu cua toi thanh cong', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/thong-bao/cua-toi?trang=1&soLuong=10"
+      }
+    },
+    {
+      "name": "10. Dem so luong thong bao chua doc",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - Tra ve unreadCount hop le', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const res = pm.response.json();",
+              "    pm.expect(res).to.have.property('unreadCount');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/thong-bao/so-luong-chua-doc"
+      }
+    },
+    {
+      "name": "11. Loc timeline thong bao theo Phong ban",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - Loc danh sach thong bao theo phong ban', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/thong-bao?phongBanId={{phongBanId}}&trang=1&soLuong=10"
+      }
+    },
+    {
+      "name": "12. Xem lich su thong bao da gui",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - Lay lich su gui thanh cong', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/thong-bao/lich-su-gui?trang=1&soLuong=10"
+      }
+    },
+    {
+      "name": "13. Danh dau tat ca thong bao la da doc",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - Danh dau da doc tat ca thanh cong', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": "{{baseUrl}}/thong-bao/da-doc-tat-ca"
+      }
+    }
+  ]
+}

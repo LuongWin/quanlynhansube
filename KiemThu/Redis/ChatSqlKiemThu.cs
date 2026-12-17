@@ -70,6 +70,86 @@ public class ChatSqlKiemThu
         await Service(db, owner).TaoNhomAsync(new("Nhóm kiểm thử", [deputy, member], "Mô tả"), default);
 
     [Test]
+    public async Task GioTinSauDocSqlVanLaUtcVaKhongMatQuyenSuaTrongMuoiLamPhut()
+    {
+        await using var db = new ThongBao.Api.DuLieuDichVu(options); var nhom = await Tao(db);
+        var gui = await Service(db, owner).GuiAsync(new(nhom.Id, "Giờ UTC"), null, default);
+        db.ChangeTracker.Clear();
+        var doc = await Service(db, owner).LayTinAsync(gui.Id, default);
+        Assert.That(doc.ThoiGianGui.Kind, Is.EqualTo(DateTimeKind.Utc));
+        Assert.That(doc.ThoiGianGui, Is.EqualTo(gui.ThoiGianGui));
+        Assert.That(JsonSystem(doc), Does.Contain("Z\""));
+        await Service(db, owner).SuaAsync(gui.Id, "Đọc lại vẫn sửa được", false, default);
+        db.ChangeTracker.Clear();
+        var sua = await Service(db, owner).LayTinAsync(gui.Id, default);
+        Assert.That(sua.NgayCapNhat!.Value.Kind, Is.EqualTo(DateTimeKind.Utc));
+        Assert.That(DateTime.UtcNow - sua.ThoiGianGui, Is.LessThan(TimeSpan.FromMinutes(15)));
+    }
+
+    [Test]
+    public async Task DongBoDocDuNhieuTrangVaCapNhatTinCu()
+    {
+        await using var db = new ThongBao.Api.DuLieuDichVu(options); var nhom = await Tao(db);
+        var baoVe = protector.CreateProtector("TruyenThong.Chat.NoiDung.v1");
+        db.Set<TinNhanChat>().AddRange(Enumerable.Range(1, 151).Select(so => new TinNhanChat {
+            HoiThoaiId = nhom.Id, NguoiGuiId = owner, TenNguoiGui = "Kiểm thử", NoiDungBaoVe = baoVe.Protect("Tin " + so) }));
+        await db.SaveChangesAsync();
+        var dichVu = Service(db, owner);
+        var lichSu = await dichVu.LichSuAsync(nhom.Id, 0, 100, null, default);
+        var dau = await db.Set<TinNhanChat>().Where(t => t.HoiThoaiId == nhom.Id).OrderBy(t => t.ThuTu).FirstAsync();
+        await dichVu.SuaAsync(dau.Id, null, true, default);
+        var chiTiet = await dichVu.ChiTietAsync(nhom.Id, default);
+        var trangDau = await dichVu.DongBoAsync(nhom.Id, dau.ThuTu, null, chiTiet.PhienBan, 100, default);
+        var trangTiep = await dichVu.DongBoAsync(nhom.Id, dau.ThuTu, trangDau.Sau, trangDau.PhienBan, 100, default);
+        Assert.That(lichSu.Length, Is.EqualTo(100)); Assert.That(trangDau.ConTiep, Is.True);
+        Assert.That(trangDau.DuLieu[0].DaThuHoi, Is.True); Assert.That(trangDau.DuLieu[0].NoiDung, Is.EqualTo("Tin nhắn đã thu hồi"));
+        Assert.That(trangDau.DuLieu.Concat(trangTiep.DuLieu).Select(t => t.Id).Distinct().Count(), Is.EqualTo(151));
+        Assert.That(trangTiep.ConTiep, Is.False); Assert.That(trangTiep.ConTinCu, Is.False);
+    }
+
+    [Test]
+    public async Task DongBoTuChoiPhienBanCuVaNguoiBiXoa()
+    {
+        await using var db = new ThongBao.Api.DuLieuDichVu(options); var nhom = await Tao(db); var dichVu = Service(db, owner);
+        var tin = await dichVu.GuiAsync(new(nhom.Id, "Trước khi sửa"), null, default);
+        var chiTiet = await dichVu.ChiTietAsync(nhom.Id, default);
+        await dichVu.SuaAsync(tin.Id, "Sau khi sửa", false, default);
+        Assert.That(Assert.ThrowsAsync<LoiNghiepVuException>(() => dichVu.DongBoAsync(nhom.Id, tin.ThuTu, null, chiTiet.PhienBan, 100, default))!.MaHttp, Is.EqualTo(409));
+        await dichVu.XoaAsync(nhom.Id, member, default);
+        Assert.That(Assert.ThrowsAsync<LoiNghiepVuException>(() => Service(db, member).DongBoAsync(nhom.Id, null, null, null, 100, default))!.MaHttp, Is.EqualTo(403));
+    }
+
+    [Test]
+    public async Task DongBoTonTrongMocThamGiaVaKhoaGuiChiTraChoNguoiGui()
+    {
+        await using var db = new ThongBao.Api.DuLieuDichVu(options); var nhom = await Tao(db); var dichVu = Service(db, owner);
+        var cu = await dichVu.GuiAsync(new(nhom.Id, "Tin cũ"), "khoa-rieng-" + Guid.NewGuid(), default);
+        await dichVu.ThemAsync(nhom.Id, new([outsider], false), default);
+        var moi = await dichVu.GuiAsync(new(nhom.Id, "Tin mới", TraLoiId: cu.Id), Guid.NewGuid().ToString(), default);
+        var trang = await Service(db, outsider).DongBoAsync(nhom.Id, null, null, null, 100, default);
+        Assert.That(trang.DuLieu.Select(t => t.Id), Is.EquivalentTo(new[] { moi.Id }));
+        Assert.That(trang.DuLieu[0].TrichDan, Is.EqualTo("Tin nhắn trước khi bạn tham gia"));
+        Assert.That(trang.DuLieu[0].MaYeuCau, Is.Null); Assert.That(trang.ConTinCu, Is.False);
+        Assert.That((await dichVu.LayTinAsync(moi.Id, default)).MaYeuCau, Is.Not.Null);
+    }
+
+    [Test]
+    public async Task PhanTrangHoiThoaiVuotMotTramVaKhongTraNhomNguoiKhac()
+    {
+        await using var db = new ThongBao.Api.DuLieuDichVu(options); var tuKhoa = "KT_DongBo_" + Guid.NewGuid().ToString("N");
+        db.Set<HoiThoaiChat>().AddRange(Enumerable.Range(1, 105).Select(so => {
+            var nhom = new HoiThoaiChat { LaNhom = true, Ten = tuKhoa + so };
+            nhom.ThanhVien.Add(new ThanhVienChat { HoiThoaiId = nhom.Id, TaiKhoanId = owner, HoTen = "Kiểm thử" }); return nhom;
+        }));
+        await db.SaveChangesAsync(); var dichVu = Service(db, owner);
+        var dau = await dichVu.DanhSachTrangAsync(0, 100, tuKhoa, default);
+        var tiep = await dichVu.DanhSachTrangAsync(dau.BoQuaTiep, 100, tuKhoa, default);
+        Assert.That(dau.DuLieu.Length, Is.EqualTo(100)); Assert.That(dau.ConTiep, Is.True);
+        Assert.That(tiep.DuLieu.Length, Is.EqualTo(5)); Assert.That(tiep.ConTiep, Is.False);
+        Assert.That((await Service(db, outsider).DanhSachTrangAsync(0, 100, tuKhoa, default)).DuLieu, Is.Empty);
+    }
+
+    [Test]
     public async Task GuiRetrySuaThuHoiVaNoiDungKhongLuuRo()
     {
         await using var db = new ThongBao.Api.DuLieuDichVu(options); var h = await Tao(db); var service = Service(db, owner);

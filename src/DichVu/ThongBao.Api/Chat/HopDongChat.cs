@@ -15,12 +15,14 @@ public sealed record TrangThaiNhomChat(bool Bat);
 public sealed record TinChatDto(Guid Id, Guid CuocTroChuyenId, Guid NguoiGuiId, string TenNguoiGui,
     string NoiDung, string LoaiNoiDung, DateTime ThoiGianGui, bool DaThuHoi, bool DaChinhSua,
     DateTime? NgayCapNhat, bool TuyenBoCuaToi, long ThuTu, Guid? TraLoiId,
-    string? TrichDan, Guid? TepId, string? FileUrl, string? FileName, long? FileSize);
+    string? TrichDan, Guid? TepId, string? FileUrl, string? FileName, long? FileSize, string? MaYeuCau = null);
 public sealed record ThanhVienChatDto(Guid TaiKhoanId, string HoTen, VaiTroChat VaiTro, bool XemLichSuCu);
 public sealed record HoiThoaiChatDto(Guid Id, int LoaiCuocTroChuyen, string TenCuocTroChuyen,
     string? MieuTa, Guid? NguoiTaoId, Guid[] ThanhVienIds, ThanhVienChatDto[] ThanhVien,
     TinChatDto? TinNhanMoiNhat, int SoTinNhanChuaDoc, VaiTroChat VaiTroCuaToi,
-    bool DaLuuTru, bool ChiQuanTriNhanTin, string PhienBan);
+    bool DaLuuTru, bool ChiQuanTriNhanTin, string PhienBan, long DaDocDen = 0);
+public sealed record DanhSachHoiThoaiChatResponse(HoiThoaiChatDto[] DuLieu, bool ConTiep, int BoQuaTiep);
+public sealed record DongBoTinChatResponse(TinChatDto[] DuLieu, string PhienBan, bool ConTiep, long? Sau, bool ConTinCu);
 public sealed record ChatThayDoiEvent(Guid MaSuKien, Guid HoiThoaiId, Guid? TinNhanId, string HanhDong, Guid[] NguoiNhanIds);
 
 public interface IDanhBaChatClient

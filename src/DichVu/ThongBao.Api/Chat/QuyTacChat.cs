@@ -5,6 +5,9 @@ namespace ThongBao.Api.Chat;
 // Chuyển các quy tắc tương ứng ChatRules/ChatGroupRules/ChatInteractionRules của VPDT.
 public static class QuyTacChat
 {
+    // SQL datetime2 giữ giá trị UTC nhưng không giữ Kind; JSON phải luôn có hậu tố Z.
+    public static DateTime GioUtc(DateTime gio) => gio.Kind == DateTimeKind.Local
+        ? gio.ToUniversalTime() : DateTime.SpecifyKind(gio, DateTimeKind.Utc);
     public static string TenNhom(string? ten) => VanBan(ten, 255, "Tên nhóm");
     public static string VanBan(string? text, int max, string ten = "Nội dung")
     {

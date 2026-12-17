@@ -8,6 +8,7 @@ public sealed class ChatController(ChatService chat, IDanhBaChatClient danhBa) :
 {
     [HttpGet("danh-ba")] public Task<NhanSuMoi.HopDong.TaiKhoanChatDto[]> DanhBa(CancellationToken ct, string? q = null) => danhBa.TimAsync(q, ct);
     [HttpGet("cuoc-tro-chuyen")] public Task<HoiThoaiChatDto[]> DanhSach(CancellationToken ct) => chat.DanhSachAsync(ct);
+    [HttpGet("cuoc-tro-chuyen/phan-trang")] public Task<DanhSachHoiThoaiChatResponse> DanhSachTrangAsync(CancellationToken ct, int boQua = 0, int soLuong = 30, string? q = null) => chat.DanhSachTrangAsync(boQua, soLuong, q, ct);
     [HttpGet("cuoc-tro-chuyen/{id:guid}")] public Task<HoiThoaiChatDto> ChiTiet(Guid id, CancellationToken ct) => chat.ChiTietAsync(id, ct);
     [HttpPost("cuoc-tro-chuyen/truc-tiep")] public Task<HoiThoaiChatDto> TrucTiep(TaoChatRieng req, CancellationToken ct) => chat.TrucTiepAsync(req.ReceiverId, ct);
     [HttpPost("cuoc-tro-chuyen/nhom")] public Task<HoiThoaiChatDto> Nhom(TaoNhomChat req, CancellationToken ct) => chat.TaoNhomAsync(req, ct);
@@ -20,6 +21,7 @@ public sealed class ChatController(ChatService chat, IDanhBaChatClient danhBa) :
     [HttpPut("cuoc-tro-chuyen/{id:guid}/chi-quan-tri-nhan-tin")] public Task<HoiThoaiChatDto> CheDo(Guid id, TrangThaiNhomChat req, CancellationToken ct) => chat.CaiDatAsync(id, "chi-quan-tri", req.Bat, ct);
     [HttpDelete("cuoc-tro-chuyen/{id:guid}")] public async Task<IActionResult> GiaiTan(Guid id, CancellationToken ct) { await chat.GiaiTanAsync(id, ct); return NoContent(); }
     [HttpGet("cuoc-tro-chuyen/{id:guid}/tin-nhan")] public Task<TinChatDto[]> LichSu(Guid id, CancellationToken ct, int skip = 0, int take = 50, long? truoc = null) => chat.LichSuAsync(id, skip, take, truoc, ct);
+    [HttpGet("cuoc-tro-chuyen/{id:guid}/dong-bo")] public Task<DongBoTinChatResponse> DongBoAsync(Guid id, CancellationToken ct, long? tu = null, long? sau = null, string? phienBan = null, int soLuong = 100) => chat.DongBoAsync(id, tu, sau, phienBan, soLuong, ct);
     [HttpPost("tin-nhan")] public Task<TinChatDto> Gui(GuiChat req, CancellationToken ct) => chat.GuiAsync(req, Request.Headers["Idempotency-Key"].FirstOrDefault(), ct);
     [HttpGet("tin-nhan/{id:guid}")] public Task<TinChatDto> LayTin(Guid id, CancellationToken ct) => chat.LayTinAsync(id, ct);
     [HttpPut("tin-nhan/{id:guid}")] public Task<TinChatDto> Sua(Guid id, SuaChat req, CancellationToken ct) => chat.SuaAsync(id, req.NoiDung, false, ct);

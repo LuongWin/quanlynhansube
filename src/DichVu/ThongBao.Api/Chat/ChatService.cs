@@ -66,7 +66,7 @@ public sealed partial class ChatService(DuLieuDichVu db, IDonViCongViec uow, IDa
         return new(h.Id, h.LaNhom ? 1 : 0, h.LaNhom ? h.Ten : active.FirstOrDefault(t => t.TaiKhoanId != UserId)?.HoTen ?? "Hội thoại riêng",
             h.MoTa, active.FirstOrDefault(t => t.VaiTro == VaiTroChat.TruongNhom)?.TaiKhoanId,
             active.Select(t => t.TaiKhoanId).ToArray(), active.Select(t => new ThanhVienChatDto(t.TaiKhoanId, t.HoTen, t.VaiTro, t.XemLichSuCu)).ToArray(),
-            latest == null ? null : await ChuyenTinAsync(latest, tv, ct), unread, tv.VaiTro, h.LuuTru, h.ChiQuanTriNhanTin, Convert.ToBase64String(h.PhienBan));
+            latest == null ? null : await ChuyenTinAsync(latest, tv, ct), unread, tv.VaiTro, h.LuuTru, h.ChiQuanTriNhanTin, Convert.ToBase64String(h.PhienBan), tv.DaDocDen);
     }
 
     private async Task<TinChatDto> ChuyenTinAsync(TinNhanChat t, ThanhVienChat tv, CancellationToken ct)
@@ -79,10 +79,11 @@ public sealed partial class ChatService(DuLieuDichVu db, IDonViCongViec uow, IDa
                 goc.ThuHoi ? "Tin nhắn đã thu hồi" : NoiDung(goc)[..Math.Min(120, NoiDung(goc).Length)];
         }
         return new(t.Id, t.HoiThoaiId, t.NguoiGuiId, t.TenNguoiGui, t.ThuHoi ? "Tin nhắn đã thu hồi" : NoiDung(t),
-            t.TepId.HasValue ? "file" : "text", t.NgayGui, t.ThuHoi, t.NgaySua.HasValue, t.NgaySua, t.NguoiGuiId == UserId,
+            t.TepId.HasValue ? "file" : "text", QuyTacChat.GioUtc(t.NgayGui), t.ThuHoi, t.NgaySua.HasValue,
+            t.NgaySua.HasValue ? QuyTacChat.GioUtc(t.NgaySua.Value) : null, t.NguoiGuiId == UserId,
             t.ThuTu, t.TraLoiId, trichDan, t.ThuHoi ? null : t.TepId,
             t.ThuHoi || !t.TepId.HasValue ? null : $"/api/chat/cuoc-tro-chuyen/{t.HoiThoaiId}/tep/{t.TepId}",
-            t.ThuHoi ? null : t.TenTep, t.ThuHoi ? null : t.DungLuong);
+            t.ThuHoi ? null : t.TenTep, t.ThuHoi ? null : t.DungLuong, t.NguoiGuiId == UserId ? t.MaYeuCau : null);
     }
     private string NoiDung(TinNhanChat tin) => protector.Unprotect(tin.NoiDungBaoVe);
 

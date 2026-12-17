@@ -49,6 +49,7 @@ public sealed class TinNhanChat
     public DateTime NgayGui { get; set; } = DateTime.UtcNow;
     public DateTime? NgaySua { get; set; }
     public bool ThuHoi { get; set; }
+    public bool LaChuyenTiep { get; set; }
     [Timestamp] public byte[] PhienBan { get; set; } = [];
 }
 public sealed class NhatKyChat

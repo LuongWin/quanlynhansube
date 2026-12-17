@@ -38,7 +38,11 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ChatService>();
+builder.Services.AddScoped<NhacHenChatXuLy>();
+builder.Services.AddHostedService<NhacHenChatNen>();
 builder.Services.AddSingleton<KetNoiChat>();
+builder.Services.AddSingleton<NhipNhapChat>();
+builder.Services.AddHttpClient<CongViecChatClient>(c=>c.Timeout=TimeSpan.FromSeconds(5));
 builder.Services.AddHttpClient<IDanhBaChatClient, DanhBaChatClient>(c => c.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddDataProtection().SetApplicationName("NhanSuMoi.TruyenThong")
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "DuLieuTep", "KhoaChat")));

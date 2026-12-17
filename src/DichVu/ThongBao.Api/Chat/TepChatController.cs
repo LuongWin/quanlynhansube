@@ -29,7 +29,8 @@ public sealed class TepChatController(ChatService chat, DuLieuDichVu db, IKhoTep
     {
         await chat.XacNhanTaiKhoanAsync(ct);
         var (_, tv) = await chat.LayAsync(id, ct);
-        var tin = await db.Set<TinNhanChat>().AsNoTracking().SingleOrDefaultAsync(t => t.HoiThoaiId == id && t.TepId == tepId, ct);
+        var tin = await db.Set<TinNhanChat>().AsNoTracking().SingleOrDefaultAsync(t => t.HoiThoaiId == id &&
+            (t.TepId == tepId || db.Set<TepTinChat>().Any(tep=>tep.TinNhanId==t.Id && tep.TepId==tepId)), ct);
         if (tin == null || tin.ThuHoi || !QuyTacChat.XemTin(tv, tin)) throw new LoiNghiepVuException(404, "Tệp không tồn tại hoặc không được phép xem.");
         var tep = await kho.MoAsync(new("chat", id), tepId, ct);
         Response.Headers.CacheControl = "private, no-store"; Response.Headers["X-Content-Type-Options"] = "nosniff";

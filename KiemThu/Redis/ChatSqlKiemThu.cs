@@ -15,7 +15,7 @@ using ThongBao.Api.UngDung;
 namespace KiemThu.Chat;
 
 [TestFixture, NonParallelizable]
-public class ChatSqlKiemThu
+public partial class ChatSqlKiemThu
 {
     private DbContextOptions<ThongBao.Api.DuLieuDichVu> options = null!;
     private readonly Guid owner = Guid.NewGuid(), deputy = Guid.NewGuid(), member = Guid.NewGuid(), outsider = Guid.NewGuid();

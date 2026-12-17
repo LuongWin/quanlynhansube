@@ -1,0 +1,24 @@
+namespace ThongBao.Api.Chat;
+
+public sealed record TepTinChatResponse(Guid TepId, string FileName, long FileSize);
+public sealed record BieuCamChatResponse(string Ma, int SoLuong, bool CuaToi);
+public sealed record DoiBieuCamChatRequest(string Ma);
+public sealed record DoiGhimChatRequest(bool Ghim);
+public sealed record TuyChonChatRequest(bool? Ghim = null, bool? TatThongBao = null, bool? ChuaDoc = null);
+public sealed record TrangTinChatResponse(TinChatDto[] DuLieu, bool ConTiep, long? Sau);
+public sealed record NguCanhTinChatResponse(TinChatDto[] DuLieu, Guid HoiThoaiId, bool ConTinCu, bool ConTinMoi);
+public sealed record ChuyenTiepChatRequest(Guid[] DichIds, Guid[] TinNhanIds, string Khoa);
+public sealed record KetQuaChuyenTiepChatResponse(Guid DichId, Guid TinNhanId, TinChatDto? TinMoi, string? Loi);
+public sealed record NhanChatRequest(string Ten, string Mau);
+public sealed record NhanChatResponse(Guid Id, string Ten, string Mau);
+public sealed record GanNhanChatRequest(Guid[] NhanIds);
+public sealed record MauTinChatRequest(string Ten, string NoiDung);
+public sealed record MauTinChatResponse(Guid Id, string Ten, string NoiDung);
+public sealed record NhacHenChatRequest(Guid HoiThoaiId, Guid? TinNhanId, string NoiDung, DateTimeOffset GioNhac, Guid? Id = null);
+public sealed record NhacHenChatResponse(Guid Id, Guid HoiThoaiId, Guid? TinNhanId, string NoiDung, DateTime GioNhac, bool DaGui, bool DaHuy);
+public sealed record TaoBinhChonChatRequest(Guid HoiThoaiId, string TieuDe, string[] LuaChon, bool NhieuLuaChon, bool ChoThemLuaChon, DateTimeOffset? HanChot, string Khoa);
+public sealed record BoPhieuChatRequest(Guid[] LuaChonIds);
+public sealed record ThemLuaChonChatRequest(string NoiDung);
+public sealed record LuaChonChatResponse(Guid Id, string NoiDung, int SoPhieu, bool DaChon);
+public sealed record BinhChonChatResponse(Guid Id, Guid TinNhanId, Guid NguoiTaoId, string TieuDe, bool NhieuLuaChon, bool ChoThemLuaChon, bool DaDong, DateTime? HanChot, LuaChonChatResponse[] LuaChon);
+public sealed record LienKetNhiemVuChatRequest(Guid CongViecId);

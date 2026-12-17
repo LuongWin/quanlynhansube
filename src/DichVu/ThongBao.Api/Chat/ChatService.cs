@@ -60,13 +60,18 @@ public sealed partial class ChatService(DuLieuDichVu db, IDonViCongViec uow, IDa
 
     private async Task<HoiThoaiChatDto> ChuyenAsync(HoiThoaiChat h, ThanhVienChat tv, CancellationToken ct)
     {
+        var tuyChon = await db.Set<TuyChonChat>().AsNoTracking().SingleOrDefaultAsync(x=>x.HoiThoaiId==h.Id && x.TaiKhoanId==UserId,ct);
+        var nhan = await (from gan in db.Set<NhanHoiThoaiChat>() join n in db.Set<NhanChat>() on gan.NhanId equals n.Id
+            where gan.HoiThoaiId==h.Id && n.TaiKhoanId==UserId select new NhanChatResponse(n.Id,n.Ten,n.Mau)).ToArrayAsync(ct);
         var latest = await TinDuocXem(tv).OrderByDescending(t => t.ThuTu).FirstOrDefaultAsync(ct);
         var unread = await TinDuocXem(tv).CountAsync(t => t.ThuTu > tv.DaDocDen && t.NguoiGuiId != UserId && !t.ThuHoi, ct);
         var active = h.ThanhVien.Where(t => t.HoatDong).ToArray();
         return new(h.Id, h.LaNhom ? 1 : 0, h.LaNhom ? h.Ten : active.FirstOrDefault(t => t.TaiKhoanId != UserId)?.HoTen ?? "Hội thoại riêng",
             h.MoTa, active.FirstOrDefault(t => t.VaiTro == VaiTroChat.TruongNhom)?.TaiKhoanId,
-            active.Select(t => t.TaiKhoanId).ToArray(), active.Select(t => new ThanhVienChatDto(t.TaiKhoanId, t.HoTen, t.VaiTro, t.XemLichSuCu)).ToArray(),
-            latest == null ? null : await ChuyenTinAsync(latest, tv, ct), unread, tv.VaiTro, h.LuuTru, h.ChiQuanTriNhanTin, Convert.ToBase64String(h.PhienBan), tv.DaDocDen);
+            active.Select(t => t.TaiKhoanId).ToArray(), active.Select(t => new ThanhVienChatDto(t.TaiKhoanId, t.HoTen, t.VaiTro, t.XemLichSuCu, t.DaDocDen)).ToArray(),
+            latest == null ? null : await ChuyenTinAsync(latest, tv, ct), tuyChon?.ChuaDocThuCong==true ? Math.Max(1,unread) : unread,
+            tv.VaiTro, h.LuuTru, h.ChiQuanTriNhanTin, Convert.ToBase64String(h.PhienBan), tv.DaDocDen,
+            tuyChon?.Ghim==true,tuyChon?.TatThongBao==true,tuyChon?.ChuaDocThuCong==true,nhan);
     }
 
     private async Task<TinChatDto> ChuyenTinAsync(TinNhanChat t, ThanhVienChat tv, CancellationToken ct)
@@ -83,7 +88,11 @@ public sealed partial class ChatService(DuLieuDichVu db, IDonViCongViec uow, IDa
             t.NgaySua.HasValue ? QuyTacChat.GioUtc(t.NgaySua.Value) : null, t.NguoiGuiId == UserId,
             t.ThuTu, t.TraLoiId, trichDan, t.ThuHoi ? null : t.TepId,
             t.ThuHoi || !t.TepId.HasValue ? null : $"/api/chat/cuoc-tro-chuyen/{t.HoiThoaiId}/tep/{t.TepId}",
-            t.ThuHoi ? null : t.TenTep, t.ThuHoi ? null : t.DungLuong, t.NguoiGuiId == UserId ? t.MaYeuCau : null);
+            t.ThuHoi ? null : t.TenTep, t.ThuHoi ? null : t.DungLuong, t.NguoiGuiId == UserId ? t.MaYeuCau : null,
+            t.ThuHoi ? [] : await LayTepTinAsync(t,ct), t.ThuHoi ? [] : await LayBieuCamAsync(t.Id,ct),
+            !t.ThuHoi && await db.Set<GhimTinChat>().AnyAsync(g=>g.TinNhanId==t.Id,ct), t.LaChuyenTiep,
+            t.ThuHoi ? null : await db.Set<BinhChonChat>().Where(b=>b.TinNhanId==t.Id).Select(b=>(Guid?)b.Id).SingleOrDefaultAsync(ct),
+            null);
     }
     private string NoiDung(TinNhanChat tin) => protector.Unprotect(tin.NoiDungBaoVe);
 
@@ -141,12 +150,19 @@ public sealed partial class ChatService(DuLieuDichVu db, IDonViCongViec uow, IDa
         return result.ToArray();
     }
 
-    public async Task<TinChatDto> GuiAsync(GuiChat req, string? khoa, CancellationToken ct)
+    public Task<TinChatDto> GuiAsync(GuiChat req, string? khoa, CancellationToken ct) => GuiNoiBoAsync(req,khoa,false,ct);
+
+    private async Task<TinChatDto> GuiNoiBoAsync(GuiChat req, string? khoa, bool chuyenTiep, CancellationToken ct)
     {
         var danhTinh = await XacNhanAsync([], ct);
         var (h, tv) = await LayAsync(req.CuocTroChuyenId, ct);
         QuyTacChat.Ghi(h, tv, true);
-        if (req.LoaiNoiDung is not ("text" or "file") || (req.LoaiNoiDung == "file") != req.TepId.HasValue)
+        if (req.TepIds?.Length==0) req=req with {TepIds=null};
+        if (req.TepId.HasValue && req.TepIds!=null) throw new LoiNghiepVuException(400,"Chỉ dùng một dạng danh sách tệp.");
+        var idsTep = req.TepIds ?? (req.TepId.HasValue ? [req.TepId.Value] : Array.Empty<Guid>());
+        if (idsTep.Length>10 || idsTep.Contains(Guid.Empty) || idsTep.Distinct().Count()!=idsTep.Length)
+            throw new LoiNghiepVuException(400,"Mỗi tin tối đa 10 tệp khác nhau, ID phải hợp lệ.");
+        if (req.LoaiNoiDung is not ("text" or "file") || (req.LoaiNoiDung == "file") != (idsTep.Length>0))
             throw new LoiNghiepVuException(400, "Loại tin nhắn hoặc tệp không hợp lệ.");
         var content = QuyTacChat.VanBan(req.NoiDung, 4000);
         if (khoa != null && (string.IsNullOrWhiteSpace(khoa) || khoa.Length > 128)) throw new LoiNghiepVuException(400, "Khóa gửi lại không hợp lệ.");
@@ -161,18 +177,22 @@ public sealed partial class ChatService(DuLieuDichVu db, IDonViCongViec uow, IDa
             var goc = await TinDuocXem(tv).SingleOrDefaultAsync(t => t.Id == req.TraLoiId, ct);
             if (goc == null || goc.ThuHoi) throw new LoiNghiepVuException(400, "Không thể trả lời tin nhắn không được phép xem hoặc đã thu hồi.");
         }
-        TepTinResponse? file = null;
-        if (req.TepId.HasValue)
+        var danhSachTep = new List<TepTinResponse>();
+        if (idsTep.Length>0)
         {
-            if (await TinNhan.AnyAsync(t => t.TepId == req.TepId, ct))
+            if (await TinNhan.AnyAsync(t => t.TepId.HasValue && idsTep.Contains(t.TepId.Value), ct)
+                || await db.Set<TepTinChat>().AnyAsync(t=>idsTep.Contains(t.TepId),ct))
                 throw new LoiNghiepVuException(409, "Tệp đã được gắn vào một tin nhắn. Hãy tải lại nếu cần gửi thêm.");
-            file = (await tep.LayDanhSachAsync(new("chat", h.Id), ct)).SingleOrDefault(t => t.Id == req.TepId && t.NguoiTaiLenId == UserId)
-                ?? throw new LoiNghiepVuException(400, "Tệp không thuộc lượt tải lên của bạn trong hội thoại này.");
+            var tepDaTai = await tep.LayDanhSachAsync(new("chat",h.Id),ct);
+            foreach(var tepId in idsTep) danhSachTep.Add(tepDaTai.SingleOrDefault(t=>t.Id==tepId && t.NguoiTaiLenId==UserId)
+                ?? throw new LoiNghiepVuException(400,"Tệp không thuộc lượt tải lên của bạn trong hội thoại này."));
         }
+        var file=danhSachTep.FirstOrDefault();
         var tin = new TinNhanChat { HoiThoaiId = h.Id, NguoiGuiId = UserId, TenNguoiGui = danhTinh.NguoiGoi.HoTen,
             NoiDungBaoVe = protector.Protect(content), TraLoiId = req.TraLoiId, TepId = file?.Id, TenTep = file?.TenTep,
-            DungLuong = file?.DungLuong, MaYeuCau = khoa, DauVanTay = fingerprint };
+            DungLuong = file?.DungLuong, MaYeuCau = khoa, DauVanTay = fingerprint, LaChuyenTiep=chuyenTiep };
         TinNhan.Add(tin);
+        db.Set<TepTinChat>().AddRange(danhSachTep.Select(t=>new TepTinChat{TepId=t.Id,TinNhanId=tin.Id,TenTep=t.TenTep,DungLuong=t.DungLuong}));
         try { await LuuAsync(h, "TinMoi", tin.Id, null, ct); }
         catch (Exception loi) when (khoa != null && loi is LoiTrungDuLieuException or LoiXungDotDuLieuException)
         {
@@ -197,6 +217,7 @@ public sealed partial class ChatService(DuLieuDichVu db, IDonViCongViec uow, IDa
         var (h, tv) = await LayAsync(tin.HoiThoaiId, ct);
         QuyTacChat.SuaTin(h, tv, tin, DateTime.UtcNow);
         if (!thuHoi && tin.TepId.HasValue) throw new LoiNghiepVuException(400, "Chỉ sửa được tin nhắn văn bản.");
+        if(!thuHoi&&await db.Set<BinhChonChat>().AnyAsync(b=>b.TinNhanId==id,ct))throw new LoiNghiepVuException(400,"Bình chọn không hỗ trợ sửa nội dung tin nguồn.");
         tin.NoiDungBaoVe = protector.Protect(thuHoi ? "Tin nhắn đã thu hồi" : QuyTacChat.VanBan(noiDung, 4000));
         tin.ThuHoi = thuHoi; tin.NgaySua = DateTime.UtcNow;
         await LuuAsync(h, thuHoi ? "ThuHoi" : "SuaTin", tin.Id, null, ct);
@@ -210,6 +231,12 @@ public sealed partial class ChatService(DuLieuDichVu db, IDonViCongViec uow, IDa
         var query = TinDuocXem(tv);
         if (den.HasValue) query = query.Where(t => t.ThuTu <= den.Value);
         var max = await query.Select(t => (long?)t.ThuTu).MaxAsync(ct) ?? 0;
-        if (max > tv.DaDocDen) { tv.DaDocDen = max; await uow.LuuAsync(ct); }
+        var tuyChon = await db.Set<TuyChonChat>().SingleOrDefaultAsync(t=>t.HoiThoaiId==id && t.TaiKhoanId==UserId,ct);
+        if (max > tv.DaDocDen || tuyChon?.ChuaDocThuCong==true) {
+            tv.DaDocDen = Math.Max(max,tv.DaDocDen); if(tuyChon!=null)tuyChon.ChuaDocThuCong=false;
+            var nguoiNhan=await db.Set<ThanhVienChat>().Where(t=>t.HoiThoaiId==id && t.HoatDong).Select(t=>t.TaiKhoanId).ToArrayAsync(ct);
+            await publish.Publish(new ChatThayDoiEvent(Guid.NewGuid(),id,null,"DaDoc",nguoiNhan),ct);
+            await uow.LuuAsync(ct);
+        }
     }
 }

@@ -14,6 +14,7 @@ public sealed class DuLieuDichVu(DbContextOptions<DuLieuDichVu> cauHinh) : DbCon
     protected override void OnModelCreating(ModelBuilder moHinh)
     {
         moHinh.ThemChat();
+        moHinh.ThemChatMoRong();
         moHinh.Entity<Mien.ThongBao>(d =>
         {
             d.ToTable("ThongBao"); d.HasKey(n => n.Id);

@@ -5,6 +5,18 @@
     "version": "1.0"
   },
   "paths": {
+    "/api/don-tu/danh-muc": {
+      "get": {
+        "tags": [
+          "DonTu"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/don-tu/tao-moi": {
       "post": {
         "tags": [
@@ -43,6 +55,13 @@
         ],
         "parameters": [
           {
+            "name": "trangThai",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TrangThaiDon"
+            }
+          },
+          {
             "name": "trang",
             "in": "query",
             "schema": {
@@ -75,6 +94,13 @@
         ],
         "parameters": [
           {
+            "name": "trangThai",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TrangThaiDon"
+            }
+          },
+          {
             "name": "trang",
             "in": "query",
             "schema": {
@@ -90,6 +116,29 @@
               "type": "integer",
               "format": "int32",
               "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/don-tu/{id}": {
+      "get": {
+        "tags": [
+          "DonTu"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -158,6 +207,38 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/don-tu/{id}/tu-choi": {
+      "put": {
+        "tags": [
+          "DonTu"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TuChoiDonTuRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK"
@@ -794,6 +875,53 @@
         ],
         "type": "integer",
         "format": "int32"
+      },
+      "TuChoiDonTuRequest": {
+        "type": "object",
+        "properties": {
+          "ghiChu": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ghiChu"
+        ],
+        "additionalProperties": false
+      },
+      "LichSuDonTuResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "donTuId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nguoiThucHienId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenNguoiThucHien": {
+            "type": "string"
+          },
+          "hanhDong": {
+            "type": "string"
+          },
+          "trangThai": {
+            "type": "string"
+          },
+          "ghiChu": {
+            "type": "string",
+            "nullable": true
+          },
+          "thoiDiem": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
       }
     }
   }

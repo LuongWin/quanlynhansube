@@ -26,6 +26,8 @@ public sealed partial class DonTuService(
             yeuCau.DenNgay.Date < yeuCau.TuNgay.Date ||
             string.IsNullOrWhiteSpace(yeuCau.LyDo))
             throw new LoiNghiepVuException(400, "Loại đơn, khoảng ngày hoặc lý do không hợp lệ.");
+        if ((yeuCau.DenNgay.Date - yeuCau.TuNgay.Date).TotalDays + 1 > 365)
+            throw new LoiNghiepVuException(400, "Khoảng ngày nghỉ phép không được vượt quá 365 ngày.");
         if (maYeuCau != null && (maYeuCau.Length > 128 || string.IsNullOrWhiteSpace(maYeuCau)))
             throw new LoiNghiepVuException(400, "Idempotency-Key phải có từ 1 đến 128 ký tự.");
         var dauVanTay = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
@@ -45,6 +47,8 @@ public sealed partial class DonTuService(
         var nguoiNop = await nhanSu.LayNguoiNopAsync(huy);
         if (nguoiNop.NhanVienId != nhanVienId || nguoiNop.NguoiDuyetId == nhanVienId)
             throw new LoiNghiepVuException(422, "Danh tính hoặc người duyệt không hợp lệ.");
+        if (await khoDonTu.CoDonTrungKhoangNgayAsync(nhanVienId, yeuCau.TuNgay.Date, yeuCau.DenNgay.Date, huy))
+            throw new LoiNghiepVuException(409, "Bạn đã có đơn nghỉ phép trùng khoảng ngày này.");
         var don = new DonTu
         {
             NhanVienId = nhanVienId,
@@ -80,21 +84,35 @@ public sealed partial class DonTuService(
         return ChuyenResponse(don);
     }
 
+    public async Task<DonTuResponse> LayChiTietAsync(
+        Guid id,
+        Guid nhanVienId,
+        bool laQuanTri,
+        CancellationToken huy)
+    {
+        var don = await LayDonAsync(id, huy);
+        if (!laQuanTri && don.NhanVienId != nhanVienId && don.NguoiDuyetId != nhanVienId)
+            throw new LoiNghiepVuException(403, "Bạn không có quyền xem đơn nghỉ phép này.");
+        return ChuyenResponse(don);
+    }
+
     public async Task<object> LayCuaToiAsync(
         Guid nhanVienId,
+        TrangThaiDon? trangThai,
         int trang,
         int soLuong,
         CancellationToken huy) =>
-        await LayDanhSachAsync(nhanVienId, false, false, trang, soLuong, huy);
+        await LayDanhSachAsync(nhanVienId, false, false, trangThai, trang, soLuong, huy);
 
-    // Chỉ liệt kê đơn đang chờ thuộc trách nhiệm duyệt; admin/giám đốc có phạm vi công ty.
+    // Chỉ liệt kê đơn thuộc trách nhiệm duyệt (mặc định đang chờ); admin/giám đốc có phạm vi công ty.
     public async Task<object> LayChoDuyetAsync(
         Guid nhanVienId,
         bool laQuanTri,
+        TrangThaiDon? trangThai,
         int trang,
         int soLuong,
         CancellationToken huy) =>
-        await LayDanhSachAsync(nhanVienId, true, laQuanTri, trang, soLuong, huy);
+        await LayDanhSachAsync(nhanVienId, true, laQuanTri, trangThai, trang, soLuong, huy);
 
     // Phê duyệt/từ chối đơn đang chờ, ngăn tự duyệt và ghi đè quyết định đồng thời.
     public async Task<DonTuResponse> DuyetAsync(
@@ -110,9 +128,12 @@ public sealed partial class DonTuService(
             throw new LoiNghiepVuException(403, "Bạn không có quyền duyệt đơn này.");
         if (yeuCau.TrangThai is not (TrangThaiDon.DaDuyet or TrangThaiDon.TuChoi))
             throw new LoiNghiepVuException(400, "Quyết định chỉ được là Duyệt hoặc Từ chối.");
+        if (yeuCau.TrangThai == TrangThaiDon.TuChoi && string.IsNullOrWhiteSpace(yeuCau.GhiChu))
+            throw new LoiNghiepVuException(400, "Vui lòng nhập lý do khi từ chối đơn.");
         KiemTraPhienBan(don, phienBan);
         if (don.TrangThaiDon != TrangThaiDon.ChoXetDuyet)
             throw new LoiNghiepVuException(409, "Đơn đã được xử lý hoặc hủy.");
+        don.NguoiDuyetId = nguoiDuyetId;
         don.TrangThaiDon = yeuCau.TrangThai;
         don.NgayDuyet = DateTime.UtcNow;
         don.GhiChuCuaNguoiDuyet = yeuCau.GhiChu?.Trim();
@@ -138,7 +159,7 @@ public sealed partial class DonTuService(
         await donViCongViec.LuuAsync(huy);
     }
 
-    public async Task<object> LayLichSuAsync(
+    public async Task<LichSuDonTuResponse[]> LayLichSuAsync(
         Guid id,
         Guid nhanVienId,
         bool laQuanTri,
@@ -148,15 +169,19 @@ public sealed partial class DonTuService(
         if (!laQuanTri && don.NhanVienId != nhanVienId && don.NguoiDuyetId != nhanVienId)
             throw new LoiNghiepVuException(403, "Bạn không có quyền xem lịch sử đơn này.");
         return (await khoDonTu.LayLichSuAsync(id, huy))
-            .Select(l => new
-            {
+            .Select(l => new LichSuDonTuResponse(
                 l.Id,
+                l.DonTuId,
                 l.NguoiThucHienId,
+                l.NguoiThucHienId == don.NhanVienId
+                    ? don.TenNhanVien
+                    : l.NguoiThucHienId == don.NguoiDuyetId && !string.IsNullOrWhiteSpace(don.TenNguoiDuyet)
+                        ? don.TenNguoiDuyet
+                        : "Quản trị viên",
                 l.HanhDong,
-                TrangThai = l.TrangThai.ToString(),
+                l.TrangThai.ToString(),
                 l.GhiChu,
-                l.ThoiDiem
-            })
+                l.ThoiDiem))
             .ToArray();
     }
 
@@ -206,13 +231,14 @@ public sealed partial class DonTuService(
         Guid nhanVienId,
         bool choDuyet,
         bool laQuanTri,
+        TrangThaiDon? trangThai,
         int trang,
         int soLuong,
         CancellationToken huy)
     {
         if (trang < 1 || trang > 100000 || soLuong < 1 || soLuong > 100)
             throw new LoiNghiepVuException(400, "Phân trang không hợp lệ (1–100 dòng).");
-        var (danhSach, tong) = await khoDonTu.LayDanhSachAsync(nhanVienId, choDuyet, laQuanTri, trang, soLuong, huy);
+        var (danhSach, tong) = await khoDonTu.LayDanhSachAsync(nhanVienId, choDuyet, laQuanTri, trangThai, trang, soLuong, huy);
         return new
         {
             danhSach = danhSach.Select(ChuyenResponse),

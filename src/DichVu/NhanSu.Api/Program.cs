@@ -77,6 +77,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
             if (!nguCanh.Request.Headers.ContainsKey("Authorization"))
                 nguCanh.Token = nguCanh.Request.Cookies["AccessToken"];
             return Task.CompletedTask;
+        },
+        OnChallenge = async nguCanh =>
+        {
+            nguCanh.HandleResponse();
+            nguCanh.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await nguCanh.Response.WriteAsJsonAsync(new { message = "Phiên đăng nhập đã hết hạn hoặc chưa xác thực." });
+        },
+        OnForbidden = async nguCanh =>
+        {
+            nguCanh.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await nguCanh.Response.WriteAsJsonAsync(new { message = "Bạn không có quyền truy cập chức năng này." });
         }
     };
 });

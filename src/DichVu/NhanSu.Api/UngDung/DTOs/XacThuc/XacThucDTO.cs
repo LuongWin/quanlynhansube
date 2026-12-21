@@ -56,4 +56,34 @@ public class QuenMatKhauRequest
         [EmailAddress(ErrorMessage = "Email không hợp lệ")]
         public string Email { get; set; } = string.Empty;
     }
+
+public class DangKyRequest
+    {
+        [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập")]
+        [StringLength(50, MinimumLength = 3, ErrorMessage = "Tên đăng nhập phải từ 3 đến 50 ký tự.")]
+        [RegularExpression(@"^[a-zA-Z0-9._-]+$", ErrorMessage = "Tên đăng nhập chỉ được chứa chữ, số, dấu chấm, gạch dưới hoặc gạch ngang.")]
+        public string TenDangNhap { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Vui lòng nhập email")]
+        [EmailAddress(ErrorMessage = "Email không hợp lệ.")]
+        [StringLength(150, ErrorMessage = "Email tối đa 150 ký tự.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
+        [MinLength(8, ErrorMessage = "Mật khẩu phải dài ít nhất 8 ký tự.")]
+        public string MatKhau { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Vui lòng xác nhận mật khẩu")]
+        [Compare(nameof(MatKhau), ErrorMessage = "Xác nhận mật khẩu không khớp.")]
+        public string XacNhanMatKhau { get; set; } = string.Empty;
+    }
+
+public class DangKyResponse
+    {
+        public Guid TaiKhoanId { get; set; }
+        public string TenDangNhap { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string VaiTro { get; set; } = string.Empty;
+        public DateTime NgayTao { get; set; }
+    }
 }

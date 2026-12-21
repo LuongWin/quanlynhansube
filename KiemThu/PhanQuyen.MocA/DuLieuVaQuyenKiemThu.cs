@@ -21,12 +21,13 @@ public sealed class DuLieuVaQuyenKiemThu : CoSoKiemThu
         await KhoiTaoAsync();
         await using var duLieu = MoDuLieu();
         Assert.That(duLieu.Database.HasPendingModelChanges(), Is.False);
-        Assert.That(await duLieu.ChucNang.CountAsync(), Is.EqualTo(1));
-        Assert.That(await duLieu.VaiTro_Quyen.CountAsync(), Is.EqualTo(14));
-        Assert.That(await duLieu.VaiTro.AllAsync(v => v.PhienBanKhoiTaoQuyen == 1), Is.True);
+        Assert.That(await duLieu.ChucNang.CountAsync(), Is.EqualTo(6));
+        Assert.That(await duLieu.VaiTro_Quyen.CountAsync(q => q.ChucNang.MaChucNang == DanhMucChucNang.PHONG_BAN), Is.EqualTo(14));
+        Assert.That(await duLieu.VaiTro.AllAsync(v => v.PhienBanKhoiTaoQuyen == 1 && v.PhienBanKhoiTaoQuyenDuAn == 1), Is.True);
         foreach (var maVaiTro in new[] { "ADMIN", "DIRECTOR", "MANAGER", "USER" })
         {
-            var quyen = await duLieu.VaiTro_Quyen.Where(q => q.VaiTro.MaVaiTro == maVaiTro)
+            var quyen = await duLieu.VaiTro_Quyen
+                .Where(q => q.VaiTro.MaVaiTro == maVaiTro && q.ChucNang.MaChucNang == DanhMucChucNang.PHONG_BAN)
                 .Select(q => q.HoatDong).ToArrayAsync();
             Assert.That(quyen, Is.EquivalentTo(DanhMucChucNang.LayQuyenMacDinh(maVaiTro)), maVaiTro);
         }
@@ -67,13 +68,13 @@ public sealed class DuLieuVaQuyenKiemThu : CoSoKiemThu
         await duLieu.VaiTro_Quyen.Where(q => q.VaiTro.MaVaiTro == "ADMIN" ||
             (q.VaiTro.MaVaiTro == "DIRECTOR" && q.HoatDong == HoatDong.Xoa)).ExecuteDeleteAsync();
         var vaiTroUser = await duLieu.VaiTro.SingleAsync(v => v.MaVaiTro == "USER");
-        var chucNang = await duLieu.ChucNang.SingleAsync();
+        var chucNang = await duLieu.ChucNang.SingleAsync(c => c.MaChucNang == DanhMucChucNang.PHONG_BAN);
         duLieu.VaiTro_Quyen.Add(new VaiTro_Quyen { VaiTroId = vaiTroUser.Id, ChucNangId = chucNang.Id, HoatDong = HoatDong.Xem });
         await duLieu.SaveChangesAsync();
         await KhoiTaoDuLieu.SeedAsync(duLieu);
         Assert.That(await duLieu.VaiTro_Quyen.CountAsync(q => q.VaiTro.MaVaiTro == "ADMIN"), Is.Zero);
         Assert.That(await duLieu.VaiTro_Quyen.AnyAsync(q => q.VaiTro.MaVaiTro == "DIRECTOR" && q.HoatDong == HoatDong.Xoa), Is.False);
-        Assert.That(await duLieu.VaiTro_Quyen.CountAsync(q => q.VaiTroId == vaiTroUser.Id), Is.EqualTo(1));
+        Assert.That(await duLieu.VaiTro_Quyen.CountAsync(q => q.VaiTroId == vaiTroUser.Id && q.ChucNangId == chucNang.Id), Is.EqualTo(1));
         Assert.That(await DocDuLieuCuAsync(duLieu), Is.EqualTo(anhChup));
     }
 
@@ -149,7 +150,7 @@ public sealed class DuLieuVaQuyenKiemThu : CoSoKiemThu
         await using var duLieu = MoDuLieu();
         var taiKhoan = await TaoTaiKhoanAsync(duLieu, "USER");
         var user = await duLieu.VaiTro.SingleAsync(v => v.MaVaiTro == "USER");
-        var cn = await duLieu.ChucNang.SingleAsync();
+        var cn = await duLieu.ChucNang.SingleAsync(c => c.MaChucNang == DanhMucChucNang.PHONG_BAN);
         duLieu.VaiTro_Quyen.Add(new VaiTro_Quyen { VaiTroId = user.Id, ChucNangId = cn.Id, HoatDong = HoatDong.Them });
         await duLieu.SaveChangesAsync();
         var dichVu = TaoDichVu(duLieu, taiKhoan.Id);
@@ -208,7 +209,7 @@ public sealed class DuLieuVaQuyenKiemThu : CoSoKiemThu
         await KhoiTaoAsync();
         await using var duLieu = MoDuLieu();
         var vaiTro = await duLieu.VaiTro.SingleAsync(v => v.MaVaiTro == "ADMIN");
-        var cn = await duLieu.ChucNang.SingleAsync();
+        var cn = await duLieu.ChucNang.SingleAsync(c => c.MaChucNang == DanhMucChucNang.PHONG_BAN);
         duLieu.VaiTro_Quyen.Add(new VaiTro_Quyen
         {
             VaiTroId = truongHop == "SaiVaiTro" ? Guid.NewGuid() : vaiTro.Id,

@@ -64,8 +64,25 @@ public sealed class DuAnConsumer(ILuuThongBaoSuKien luu) : IConsumer<DuAnThayDoi
             "GiaoViec" => "Bạn được giao công việc", "NopBaoCao" => "Có báo cáo công việc chờ duyệt",
             "NhanHoacTraViec" => "Trạng thái công việc thay đổi", "DuyetDongViec" => "Công việc đã được duyệt đóng",
             _ => throw new ArgumentException("Hành động dự án chưa hỗ trợ.") };
+        var tenDa = string.IsNullOrWhiteSpace(s.TenDuAn) ? "" : $" \"{s.TenDuAn.Trim()}\"";
+        var tenViec = string.IsNullOrWhiteSpace(s.TenCongViec) ? "" : $" \"{s.TenCongViec.Trim()}\"";
+        var trongDa = string.IsNullOrWhiteSpace(s.TenDuAn) ? "" : $" trong dự án \"{s.TenDuAn.Trim()}\"";
+        var noiDung = s.HanhDong switch
+        {
+            "TaoDuAn" => $"Dự án{tenDa} vừa được khởi tạo. Mở mục Dự án để xem kế hoạch và thành viên.",
+            "ThemThanhVien" => $"Bạn vừa được thêm vào dự án{tenDa}. Mở mục Dự án để xem vai trò và nhiệm vụ.",
+            "XoaThanhVien" => $"Danh sách thành viên của dự án{tenDa} vừa thay đổi. Mở mục Dự án để kiểm tra.",
+            "DoiVaiTro" => $"Vai trò của bạn trong dự án{tenDa} đã được cập nhật. Mở mục Dự án để xem quyền hạn mới.",
+            "CapNhatDuAn" => $"Thông tin dự án{tenDa} đã được cập nhật. Mở mục Dự án để xem chi tiết.",
+            "XoaDuAn" => $"Dự án{tenDa} đã được đóng hoặc hủy bỏ.",
+            "GiaoViec" => $"Bạn được giao công việc{tenViec}{trongDa}. Mở mục Công việc để tiếp nhận và thực hiện.",
+            "NopBaoCao" => $"Công việc{tenViec}{trongDa} đã nộp báo cáo kết quả và đang chờ duyệt. Mở mục Dự án để xét duyệt.",
+            "NhanHoacTraViec" => $"Trạng thái công việc{tenViec}{trongDa} đã thay đổi. Mở mục Công việc để xem chi tiết.",
+            "DuyetDongViec" => $"Công việc{tenViec}{trongDa} đã được duyệt đóng hoàn tất. Mở mục Công việc để xem nhận xét và đánh giá.",
+            _ => "Có thay đổi liên quan đến dự án hoặc công việc của bạn. Mở mục Dự án để xem chi tiết."
+        };
         return luu.LuuAsync(s.MaSuKien, s.PhienBan, s.ThoiDiemPhatSinh, "DuAn", s.GiaoViecId ?? s.DuAnId, s.DuAnId,
-            s.NguoiNhanIds, tieuDe, "Có thay đổi liên quan đến dự án hoặc công việc của bạn. Mở mục Dự án để xem chi tiết.", nguCanh.CancellationToken);
+            s.NguoiNhanIds, tieuDe, noiDung, nguCanh.CancellationToken);
     }
 }
 

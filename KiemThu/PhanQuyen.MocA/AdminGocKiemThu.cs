@@ -31,7 +31,7 @@ public sealed partial class HttpVaHoiQuyKiemThu
         Assert.That(tao.StatusCode, Is.EqualTo(HttpStatusCode.Created));
         await HRM.Infrastructure.Data.KhoiTaoDuLieu.SeedAsync(db);
         Assert.That(await db.TaiKhoan.CountAsync(t => t.LaAdminGoc), Is.EqualTo(1));
-        Assert.That(await db.VaiTro_Quyen.CountAsync(q => q.VaiTroId == id), Is.Zero);
+        Assert.That(await db.VaiTro_Quyen.CountAsync(q => q.VaiTroId == id && q.ChucNang.MaChucNang == HRM.Application.Constants.DanhMucChucNang.PHONG_BAN), Is.Zero);
     }
 
     [Test]

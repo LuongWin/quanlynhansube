@@ -67,6 +67,7 @@ public sealed partial class HttpVaHoiQuyKiemThu : CoSoKiemThu
                 dichVu.AddSingleton<IJwtKeyManager, JwtKeyManager>();
                 dichVu.AddScoped<IXuatNhapExcelService, XuatNhapExcelService>();
                 dichVu.AddSingleton<ICacheService, BoNhoDemThu>();
+                dichVu.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(_ => TaoRedisThu());
                 dichVu.AddDistributedMemoryCache();
                 dichVu.AddMassTransit(c => c.UsingInMemory((_, _) => { }));
                 dichVu.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(c =>
@@ -134,7 +135,7 @@ public sealed partial class HttpVaHoiQuyKiemThu : CoSoKiemThu
         Assert.That((await khach.GetAsync("/kiem-thu-quyen/kep")).StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
         Assert.That((await khach.GetAsync("/kiem-thu-quyen/sai")).StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
         var vaiTro = await duLieu.VaiTro.SingleAsync(v => v.MaVaiTro == "MANAGER");
-        var cn = await duLieu.ChucNang.SingleAsync();
+        var cn = await duLieu.ChucNang.SingleAsync(c => c.MaChucNang == DanhMucChucNang.PHONG_BAN);
         duLieu.VaiTro_Quyen.Add(new VaiTro_Quyen { VaiTroId = vaiTro.Id, ChucNangId = cn.Id, HoatDong = HoatDong.Sua });
         await duLieu.SaveChangesAsync();
         Assert.That((await khach.GetAsync("/kiem-thu-quyen/kep")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -180,7 +181,7 @@ public sealed partial class HttpVaHoiQuyKiemThu : CoSoKiemThu
         using var mayChu = TaoMayChu();
         using var khach = mayChu.CreateClient();
         var dangNhap = await khach.PostAsJsonAsync("/api/xac-thuc/dang-nhap", new { tenDangNhap = "admin", matKhau = "Admin@123" });
-        Assert.That(dangNhap.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(dangNhap.StatusCode, Is.EqualTo(HttpStatusCode.OK), await dangNhap.Content.ReadAsStringAsync());
         var duLieu = await dangNhap.Content.ReadFromJsonAsync<JsonElement>();
         var token = duLieu.GetProperty("accessToken").GetString()!;
         var refresh = duLieu.GetProperty("refreshToken").GetString()!;
@@ -254,6 +255,48 @@ public sealed partial class HttpVaHoiQuyKiemThu : CoSoKiemThu
             return Task.CompletedTask;
         }
         public Task<bool> TonTaiAsync(string ma) => Task.FromResult(duLieu.TryGetValue(ma, out var v) && v.HetHan > DateTime.UtcNow);
+    }
+
+    private static StackExchange.Redis.IConnectionMultiplexer TaoRedisThu()
+    {
+        var db = System.Reflection.DispatchProxy.Create<StackExchange.Redis.IDatabase, RedisDbThu>();
+        var mux = System.Reflection.DispatchProxy.Create<StackExchange.Redis.IConnectionMultiplexer, RedisMuxThu>();
+        ((RedisMuxThu)(object)mux).Db = db;
+        return mux;
+    }
+
+    public class RedisMuxThu : System.Reflection.DispatchProxy
+    {
+        public StackExchange.Redis.IDatabase Db { get; set; } = null!;
+        protected override object? Invoke(System.Reflection.MethodInfo? ham, object?[]? thamSo) => ham?.Name switch
+        {
+            "GetDatabase" => Db,
+            "Dispose" => null,
+            "DisposeAsync" => ValueTask.CompletedTask,
+            _ => throw new NotImplementedException(ham?.Name)
+        };
+    }
+
+    public class RedisDbThu : System.Reflection.DispatchProxy
+    {
+        private readonly ConcurrentDictionary<string, DateTime> khoa = new();
+        protected override object? Invoke(System.Reflection.MethodInfo? ham, object?[]? thamSo)
+        {
+            if (ham?.Name == "StringSetAsync" && thamSo is { Length: >= 2 })
+            {
+                var key = thamSo[0]?.ToString() ?? string.Empty;
+                var now = DateTime.UtcNow;
+                var hetHan = thamSo.OfType<TimeSpan?>().FirstOrDefault(t => t.HasValue) ?? TimeSpan.FromSeconds(2);
+                var thanhCong = true;
+                khoa.AddOrUpdate(key, now + hetHan, (_, cu) =>
+                {
+                    if (cu > now) { thanhCong = false; return cu; }
+                    return now + hetHan;
+                });
+                return Task.FromResult(thanhCong);
+            }
+            throw new NotImplementedException(ham?.Name);
+        }
     }
 }
 

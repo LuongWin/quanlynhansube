@@ -330,7 +330,8 @@ public sealed partial class DuAnService(
             Guid.NewGuid(), 1, DateTime.UtcNow,
             duAn?.Id ?? giaoViec?.Id ?? Guid.NewGuid(),
             giaoViec?.Id, hanhDong, nguoiThucHienId, dsNhan,
-            trangThai, giaoViec?.MaYeuCau ?? duAn?.MaYeuCau ?? (giaoViec?.Id ?? duAn?.Id ?? Guid.NewGuid()).ToString()), huy);
+            trangThai, giaoViec?.MaYeuCau ?? duAn?.MaYeuCau ?? (giaoViec?.Id ?? duAn?.Id ?? Guid.NewGuid()).ToString(),
+            duAn?.TenDuAn, giaoViec?.TieuDe), huy);
     }
 
     private static int TinhPhanTramTienDo(ThongKeTienDoDto? tk)

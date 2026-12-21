@@ -840,6 +840,58 @@
         }
       }
     },
+    "/noi-bo/chat/danh-ba": {
+      "get": {
+        "tags": [
+          "NoiBoChat"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/noi-bo/chat/tai-khoan": {
+      "post": {
+        "tags": [
+          "NoiBoChat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/XacNhanChatRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/XacNhanChatRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/XacNhanChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/noi-bo/du-an/dong-bo-quyen": {
       "get": {
         "tags": [
@@ -1194,9 +1246,6 @@
               }
             }
           },
-          "400": {
-            "description": "Ma trận không hợp lệ"
-          },
           "401": {
             "description": "Chưa xác thực"
           },
@@ -1205,6 +1254,9 @@
           },
           "404": {
             "description": "Không tìm thấy vai trò"
+          },
+          "400": {
+            "description": "Ma trận không hợp lệ"
           },
           "412": {
             "description": "Cần đọc lại phiên bản mới"
@@ -3296,6 +3348,20 @@
           },
           "tenVaiTro": {
             "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "XacNhanChatRequest": {
+        "type": "object",
+        "properties": {
+          "taiKhoanIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
             "nullable": true
           }
         },

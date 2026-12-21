@@ -4,6 +4,7 @@ using DuAn.Api.Mien;
 using DuAn.Api.UngDung;
 using DuAn.Api.UngDung.Interfaces;
 using Microsoft.AspNetCore.Http;
+using NhanSuMoi.HopDong;
 using NUnit.Framework;
 
 namespace KiemThu.TepTin;
@@ -17,7 +18,7 @@ public class KiemTraQuyenTepCongViec
     [TestCase("PM", false, false, true, 0)]
     [TestCase("TeamLead", false, false, true, 0)]
     [TestCase("NgoaiDuAn", false, false, false, 403)]
-    [TestCase("NgoaiDuAn", false, true, false, 0)]
+    [TestCase("NgoaiDuAn", false, true, false, 403)]
     [TestCase("NgoaiDuAn", false, true, true, 403)]
     public async Task PhamViDocVaGhiTheoQuyenDuAnAsync(string vaiTro, bool laNguoiNhan, bool congKhai, bool canGhi, int maLoi)
     {
@@ -53,9 +54,33 @@ public class KiemTraQuyenTepCongViec
         ((KhoDuAnThu)(object)kho).Viec = viec;
         var nguCanh = new HttpContextAccessor
         {
-            HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim("NhanVienId", nguoiDung.ToString()) }, "Thu")) }
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, nguoiDung.ToString()),
+                    new Claim("NhanVienId", nguoiDung.ToString())
+                }, "Thu"))
+            }
         };
-        return (new DuAnService(kho, null!, null!, null!, nguCanh), duAn, viec);
+        var kiemQuyen = new BoKiemQuyenDuAn(null!, nguCanh);
+        var quyenHeThong = new Dictionary<(string MaChucNang, int HoatDong), PhamViQuyenDuAn>
+        {
+            [(MaChucNangDuAn.DU_AN, MaHoatDongDuAn.Xem)] = PhamViQuyenDuAn.DuAnThamGiaHoacCongKhai,
+            [(MaChucNangDuAn.GIAI_DOAN_DU_AN, MaHoatDongDuAn.Xem)] = PhamViQuyenDuAn.DuAnThamGiaHoacCongKhai,
+            [(MaChucNangDuAn.CONG_VIEC_CA_NHAN, MaHoatDongDuAn.Xem)] = PhamViQuyenDuAn.DuAnThamGiaHoacCongKhai,
+            [(MaChucNangDuAn.CONG_VIEC_CA_NHAN, MaHoatDongDuAn.TuTao)] = PhamViQuyenDuAn.DuAnThamGiaHoacCongKhai,
+            [(MaChucNangDuAn.CONG_VIEC_CA_NHAN, MaHoatDongDuAn.NhanViec)] = PhamViQuyenDuAn.DuAnThamGiaHoacCongKhai,
+            [(MaChucNangDuAn.CONG_VIEC_CA_NHAN, MaHoatDongDuAn.NopBaoCao)] = PhamViQuyenDuAn.DuAnThamGiaHoacCongKhai
+        };
+        var quyenVaiTro = Enum.GetValues<VaiTroDuAn>()
+            .ToDictionary(v => v, v => MaHoatDongDuAn.MacDinhVaiTroDuAn(v).ToHashSet());
+        var boQuyen = new BoQuyenNguoiDung(
+            nguoiDung, nguoiDung, false, false, null, Array.Empty<Guid>(), quyenHeThong, quyenVaiTro);
+        typeof(BoKiemQuyenDuAn)
+            .GetField("_cacheTrongRequest", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(kiemQuyen, boQuyen);
+        return (new DuAnService(kho, null!, null!, null!, nguCanh, kiemQuyen), duAn, viec);
     }
 }
 

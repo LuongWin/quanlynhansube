@@ -24,6 +24,7 @@ namespace HRM.Application.Services
             return query.Select(x => new VaiTroDto
             {
                 Id = x.Id,
+                MaVaiTro = x.MaVaiTro,
                 TenVaiTro = x.TenVaiTro
             }).ToList();
         }

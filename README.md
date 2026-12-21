@@ -1,5 +1,15 @@
 # Quản lý nhân sự — Backend
 
+## Swagger qua API Gateway
+
+Mở [Swagger UI](http://localhost:5214/swagger) sau khi Docker khởi động. Nếu máy còn dùng image Gateway cũ và bốn service đã chạy, cập nhật riêng bằng `docker compose up -d --build --no-deps --wait gateway`.
+
+Chọn dịch vụ ở **Select a definition** để xem [Nhân sự](http://localhost:5214/swagger/nhansu/swagger.json), [Nghỉ phép](http://localhost:5214/swagger/nghiphep/swagger.json), [Dự án](http://localhost:5214/swagger/duan/swagger.json) hoặc [Thông báo](http://localhost:5214/swagger/thongbao/swagger.json). Gateway lấy OpenAPI trực tiếp từ dịch vụ tương ứng. Các tệp đầy đủ dùng để nộp nằm trong [TaiLieu-Doc/OpenAPI](TaiLieu-Doc/OpenAPI).
+
+Để thử API cần quyền, chọn Nhân sự, mở `POST /api/xac-thuc/dang-nhap`, chọn **Try it out**, điền tài khoản thử và chọn **Execute**. Sao chép riêng giá trị accessToken, chọn dịch vụ cần thử và dán vào **Authorize**. Dùng GET để minh họa. Che token, mật khẩu và dữ liệu cá nhân khi chụp màn hình.
+
+Swagger UI chỉ liệt kê thao tác đi qua Gateway. Đường dẫn tệp cá nhân được thêm tiền tố phân hệ và health/ready được ánh xạ sang health/{service}. Các route nội bộ và health trực tiếp vẫn nằm trong đặc tả riêng. Compose cục bộ bật `Swagger__Enabled` cho Gateway và chạy các API ở Development. Đặt `Swagger__Enabled=false` để tắt giao diện và các đặc tả tại Gateway.
+
 Backend hiện chạy bằng bốn service Nhân sự, Nghỉ phép, Dự án/công việc, Thông báo và Gateway trong [`src/DichVu`](src/DichVu). Mã backend nguyên khối cũ đã được bỏ khỏi cây nguồn hiện tại; có thể tra cứu trong lịch sử Git và tag `ban-nen-chay-on`.
 
 ## Chạy trên máy mới

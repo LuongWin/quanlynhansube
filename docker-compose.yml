@@ -267,6 +267,7 @@ services:
       dockerfile: src/DichVu/Gateway.Api/Dockerfile
     ports: ["127.0.0.1:5214:8080"]
     environment:
+      Swagger__Enabled: "true"
       ReverseProxy__Clusters__NhanSu__Destinations__chinh__Address: http://nhansu:8080/
       ReverseProxy__Clusters__NghiPhep__Destinations__chinh__Address: http://nghiphep:8080/
       ReverseProxy__Clusters__DuAn__Destinations__chinh__Address: http://duan:8080/

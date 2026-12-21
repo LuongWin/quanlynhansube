@@ -1,15 +1,17 @@
-<# .SYNOPSIS Tạo cấu hình và mật khẩu riêng trên từng máy; không khởi động dịch vụ. #>
+﻿<# .SYNOPSIS Tạo cấu hình và mật khẩu riêng trên từng máy; không khởi động dịch vụ. #>
 [CmdletBinding()]
 param()
 $ErrorActionPreference = 'Stop'
 $gocDuAn = Split-Path -Parent $PSScriptRoot
 $tepEnv = Join-Path $gocDuAn '.env'
-$tepCauHinh = Join-Path $gocDuAn 'src/Backend/HRM.Api/appsettings.Development.json'
+$thuMucLocal = Join-Path $gocDuAn 'KiemTraChay/BonService'
+$tepCauHinh = Join-Path $thuMucLocal 'CauHinhNen.json'
 $tepTurn = Join-Path $gocDuAn 'docker/coturn/turnserver.local.conf'
 
 # Giữ nguyên cấu hình đã tạo, tránh đổi mật khẩu khi volume đã có dữ liệu.
 if (Test-Path -LiteralPath $tepEnv) {
-    if ((Test-Path -LiteralPath $tepCauHinh) -and (Test-Path -LiteralPath $tepTurn)) {
+    $daCoCauHinhDichVu = Test-Path -LiteralPath (Join-Path $gocDuAn 'src/DichVu/NhanSu.Api/appsettings.Development.json')
+    if (((Test-Path -LiteralPath $tepCauHinh) -or $daCoCauHinhDichVu) -and (Test-Path -LiteralPath $tepTurn)) {
         Write-Host 'Cấu hình local đã tồn tại; không đổi khóa hoặc mật khẩu.'
         exit 0
     }
@@ -34,22 +36,36 @@ $matKhauRabbitMq = TaoChuoiNgauNhien
 $khoaJwt = TaoChuoiNgauNhien 32
 $khoaMaHoa = TaoChuoiNgauNhien 32
 $matKhauTurn = TaoChuoiNgauNhien
-$tepMau = Join-Path $gocDuAn 'src/Backend/HRM.Api/appsettings.Development.example.json'
-$cauHinh = Get-Content -LiteralPath $tepMau -Raw -Encoding UTF8 | ConvertFrom-Json
-$cauHinh.ConnectionStrings.DefaultConnection = "Server=127.0.0.1,14335;Database=NhanSuMoiNen;User Id=sa;Password=$matKhauSql;TrustServerCertificate=True;Encrypt=False"
-$cauHinh.ConnectionStrings.Redis = "127.0.0.1:6381,password=$matKhauRedis,abortConnect=false"
-$cauHinh.Jwt.Key = $khoaJwt
-$cauHinh.Security.EncryptionKey = $khoaMaHoa
-$cauHinh.EncryptionSettings.Key = $khoaMaHoa
-$cauHinh.RabbitMq.Password = $matKhauRabbitMq
-$cauHinh.WebRtcSettings.IceServers = @(
-    @{ Urls = @('stun:127.0.0.1:3479') },
-    @{ Urls = @('turn:127.0.0.1:3479?transport=udp', 'turn:127.0.0.1:3479?transport=tcp'); Username = 'nhansu'; Credential = $matKhauTurn }
-)
+$cauHinh = @{
+    ConnectionStrings = @{
+        Redis = "127.0.0.1:6381,password=$matKhauRedis,abortConnect=false"
+    }
+    Jwt = @{
+        Key = $khoaJwt
+        Issuer = 'NhanSuMoi.NhanSu'
+        Audience = 'NhanSuMoi.BonService'
+        ExpireMinutes = 60
+    }
+    Security = @{ EncryptionKey = $khoaMaHoa }
+    EncryptionSettings = @{ Key = $khoaMaHoa }
+    RabbitMq = @{
+        Host = '127.0.0.1'
+        Port = '5673'
+        Username = 'nhansu'
+        Password = $matKhauRabbitMq
+    }
+    WebRtcSettings = @{
+        IceServers = @(
+            @{ Urls = @('stun:127.0.0.1:3479') },
+            @{ Urls = @('turn:127.0.0.1:3479?transport=udp', 'turn:127.0.0.1:3479?transport=tcp'); Username = 'nhansu'; Credential = $matKhauTurn }
+        )
+    }
+}
+New-Item -ItemType Directory -Path $thuMucLocal -Force | Out-Null
 if (Test-Path -LiteralPath $tepCauHinh) {
     $thuMucLuu = Join-Path $gocDuAn 'KiemTraChay/TruocKhoiTao'
     New-Item -ItemType Directory -Path $thuMucLuu -Force | Out-Null
-    $tepLuu = Join-Path $thuMucLuu ('appsettings.Development.' + [guid]::NewGuid().ToString('N') + '.json')
+    $tepLuu = Join-Path $thuMucLuu ('CauHinhNen.' + [guid]::NewGuid().ToString('N') + '.json')
     Copy-Item -LiteralPath $tepCauHinh -Destination $tepLuu
 }
 $maHoaUtf8 = New-Object System.Text.UTF8Encoding($false)

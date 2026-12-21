@@ -7,7 +7,8 @@ $dungSqlWindows = Test-Path (Join-Path $gocDuAn 'KiemTraChay/ChuyenSqlWindows/Da
 $thuMucLocal = Join-Path $gocDuAn 'KiemTraChay/BonService'
 New-Item -ItemType Directory -Path $thuMucLocal -Force | Out-Null
 $tepBiMat = Join-Path $thuMucLocal 'CauHinh.json'
-$cauHinhNen = Join-Path $gocDuAn 'src/Backend/HRM.Api/appsettings.Development.json'
+$cauHinhNhanSu = Join-Path $gocDuAn 'src/DichVu/NhanSu.Api/appsettings.Development.json'
+$cauHinhNen = if (Test-Path $cauHinhNhanSu) { $cauHinhNhanSu } else { Join-Path $thuMucLocal 'CauHinhNen.json' }
 if (-not (Test-Path $cauHinhNen)) { & (Join-Path $PSScriptRoot 'KhoiTaoMoiTruong.ps1') }
 $nen = Get-Content -Raw $cauHinhNen | ConvertFrom-Json
 if (-not (Test-Path $tepBiMat)) {

@@ -1,7 +1,0 @@
-<Solution>
-  <Project Path="HRM.Api/HRM.Api.csproj" />
-  <Project Path="HRM.Application/HRM.Application.csproj" />
-  <Project Path="HRM.Domain/HRM.Domain.csproj" />
-  <Project Path="HRM.Infrastructure/HRM.Infrastructure.csproj" />
-  <Project Path="HRM.Worker/HRM.Worker.csproj" />
-</Solution>

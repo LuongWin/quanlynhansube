@@ -134,6 +134,7 @@ namespace HRM.Application.DTOs.NhanVien
     {
         public Guid Id { get; set; }
         public Guid TaiKhoanId { get; set; }
+        public bool TrangThai { get; set; }
         public string TenDangNhap { get; set; } = string.Empty;
         public string MaNhanVien { get; set; } = string.Empty;
         public string HoTen { get; set; } = string.Empty;

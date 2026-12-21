@@ -294,6 +294,7 @@ namespace HRM.Application.Services
                     {
                         Id = Guid.Empty,
                         TaiKhoanId = taiKhoanOnly.Id,
+                        TrangThai = taiKhoanOnly.TrangThai,
                         TenDangNhap = taiKhoanOnly.TenDangNhap,
                         MaNhanVien = "ADMIN",
                         HoTen = "Quản trị viên",
@@ -335,6 +336,7 @@ namespace HRM.Application.Services
             {
                 Id = nhanVien.Id,
                 TaiKhoanId = nhanVien.TaiKhoanId,
+                TrangThai = taiKhoan?.TrangThai ?? false,
                 TenDangNhap = taiKhoan?.TenDangNhap ?? "",
                 MaNhanVien = nhanVien.MaNhanVien,
                 HoTen = nhanVien.HoTen,
